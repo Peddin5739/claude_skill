@@ -12,9 +12,9 @@ This repo includes an AI agent skill that works with **Claude Code** and **GitHu
 
 ```
 idea ──► story.json (script, 4 languages, scenes, characters)
-     ──► character sheets + scene images   (Gemini Nano Banana → OpenAI fallback)
-     ──► optional motion clips             (Google Veo image-to-video)
+     ──► character sheets + shot keyframes (Gemini Nano Banana → OpenAI fallback)
      ──► narration + word timings          (Edge TTS, free Indian voices)
+     ──► AI-animated video clips per shot  (Google Veo image-to-video)
      ──► Remotion render                   (camera moves, particles, karaoke captions,
                                              transitions, title + moral card)
      ──► out/<slug>_<lang>_<format>.mp4 + .srt
@@ -22,6 +22,16 @@ idea ──► story.json (script, 4 languages, scenes, characters)
 
 Scene timing is synced across languages, so all 4 versions are the same length. On YouTube you can
 upload one video and add the other languages as extra audio tracks.
+
+## Quality tiers
+
+| `tier` | Result | Cost |
+|--------|--------|------|
+| `motion-comic` | AI-painted stills with camera moves, particles, cuts; Veo only on chosen scenes | images only |
+| `cinematic` | Every shot is a real AI-animated clip, with multi-shot scenes and cuts | Veo, billed per second (`gen_clips.py --dry-run` shows the total) |
+
+Cinematic styles: `blockbuster-realistic` (photoreal live-action look) and `anime-action` (action-anime look).
+The example story uses `cinematic` + `anime-action`. Change one line to `blockbuster-realistic` for live action.
 
 ## Setup
 
@@ -33,6 +43,8 @@ source .venv/bin/activate
 export GEMINI_API_KEY=...      # primary image provider (billing must be enabled)
 export OPENAI_API_KEY=...      # fallback image provider (optional)
 ```
+
+Or put the keys in a `.env` file in the repo root (gitignored). The pipeline loads it automatically.
 
 ## Use with an AI agent
 
@@ -51,8 +63,9 @@ python pipeline/new_story.py the-thirsty-crow --source "Panchatantra"
 # edit stories/the-thirsty-crow/story.json
 python pipeline/validate.py   stories/the-thirsty-crow
 python pipeline/gen_images.py stories/the-thirsty-crow            # --provider placeholder = free test frames
-python pipeline/gen_clips.py  stories/the-thirsty-crow            # optional, paid (scenes with "animate": true)
 python pipeline/gen_voice.py  stories/the-thirsty-crow
+python pipeline/gen_clips.py  stories/the-thirsty-crow --dry-run  # shows clips + seconds of video (cost)
+python pipeline/gen_clips.py  stories/the-thirsty-crow            # paid: Veo animation
 python pipeline/render.py     stories/the-thirsty-crow --preview --lang en --format portrait
 python pipeline/render.py     stories/the-thirsty-crow            # all languages × formats
 ```

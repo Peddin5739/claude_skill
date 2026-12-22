@@ -10,6 +10,7 @@ def main() -> None:
     ap.add_argument("slug", help="kebab-case name, e.g. the-thirsty-crow")
     ap.add_argument("--source", default="", help='e.g. "Panchatantra, Book 1"')
     ap.add_argument("--style", default="storybook-3d")
+    ap.add_argument("--tier", default="motion-comic", choices=["motion-comic", "cinematic"])
     a = ap.parse_args()
 
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.slug):
@@ -23,6 +24,7 @@ def main() -> None:
         "slug": a.slug,
         "source": a.source,
         "style": a.style,
+        "tier": a.tier,
         "languages": ["en", "hi", "te", "ta"],
         "formats": ["portrait", "landscape"],
         "fps": 30,

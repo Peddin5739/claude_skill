@@ -27,11 +27,18 @@ export type CaptionPosition = 'bottom' | 'middle' | 'top';
 /** Word timing in seconds, relative to the start of the narration clip. */
 export type Word = {text: string; start: number; end: number};
 
-export type SceneProps = {
+/** One camera shot inside a scene: a Veo clip, or a still animated with a camera move. */
+export type ShotProps = {
 	id: string;
 	image: string;
 	clip: string | null;
 	clipDuration: number;
+	durationInFrames: number;
+};
+
+export type SceneProps = {
+	id: string;
+	shots: ShotProps[];
 	camera: Camera;
 	effect: Effect;
 	transition: TransitionName;

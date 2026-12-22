@@ -2,7 +2,7 @@
 import argparse
 import re
 
-from common import FORMATS, LANGS, STYLES, load_story, story_dir, story_langs
+from common import FORMATS, LANGS, STYLES, TIERS, load_story, scene_shots, story_dir, story_langs, story_tier
 
 CAMERAS = {"zoom-in", "zoom-out", "pan-left", "pan-right", "pan-up", "pan-down",
            "push-in-left", "push-in-right", "static"}
@@ -30,6 +30,9 @@ def main() -> None:
     style = s.get("style", "")
     if style not in STYLES and len(style) < 20:
         warnings.append(f"style {style!r} is not a preset; custom styles should be a full sentence")
+    if s.get("tier", "motion-comic") not in TIERS:
+        errors.append(f"tier must be one of {sorted(TIERS)}")
+    cinematic = story_tier(s) == "cinematic"
 
     def check_text(label: str, texts: dict) -> None:
         for lang in langs:
@@ -51,17 +54,25 @@ def main() -> None:
     scenes = s.get("scenes", [])
     if not scenes:
         errors.append("no scenes")
-    seen, en_words = set(), 0
+    seen, en_words, n_clips = set(), 0, 0
     for sc in scenes:
         sid = sc.get("id", "?")
         if sid in seen:
             errors.append(f"duplicate scene id {sid}")
         seen.add(sid)
-        if not sc.get("visual", "").strip():
-            errors.append(f"{sid}: visual is empty")
-        for cid in sc.get("characters", []):
-            if cid not in char_ids:
-                errors.append(f"{sid}: unknown character {cid!r}")
+        shots = scene_shots(sc)
+        if len(shots) > 4:
+            warnings.append(f"{sid}: {len(shots)} shots - more than 4 cuts in one scene feels frantic")
+        for sh in shots:
+            if not sh["visual"].strip():
+                errors.append(f"{sh['id']}: visual is empty")
+            for cid in sh["characters"]:
+                if cid not in char_ids:
+                    errors.append(f"{sh['id']}: unknown character {cid!r}")
+            if (cinematic or sc.get("animate")) and not sh["motion"].strip():
+                warnings.append(f"{sh['id']}: animated but no motion prompt (action + camera move)")
+        if cinematic or sc.get("animate"):
+            n_clips += len(shots)
         if sc.get("camera", "zoom-in") not in CAMERAS:
             errors.append(f"{sid}: camera must be one of {sorted(CAMERAS)}")
         if sc.get("effect", "none") not in EFFECTS:
@@ -70,8 +81,6 @@ def main() -> None:
             errors.append(f"{sid}: transition must be one of {sorted(TRANSITIONS)}")
         if sc.get("captionPosition", "bottom") not in CAPTION_POS:
             errors.append(f"{sid}: captionPosition must be one of {sorted(CAPTION_POS)}")
-        if sc.get("animate") and not sc.get("motion", "").strip():
-            warnings.append(f"{sid}: animate=true but no motion prompt")
         check_text(f"{sid}.narration", sc.get("narration"))
         en = sc.get("narration", {}).get("en", "")
         words = len(en.split())
@@ -81,6 +90,9 @@ def main() -> None:
 
     est = en_words / WORDS_PER_SEC_EN
     print(f"Scenes: {len(scenes)} | English words: {en_words} | est. English narration: {est:.0f}s")
+    if n_clips:
+        print(f"Tier: {story_tier(s)} | Veo clips per format: {n_clips} "
+              f"(exact seconds: python pipeline/gen_clips.py <story> --dry-run)")
     if "portrait" in s.get("formats", []) and est > 45:
         warnings.append("Short likely exceeds 60s once translated - trim narration")
 

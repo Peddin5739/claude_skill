@@ -14,8 +14,10 @@ a custom style sentence.
 | `madhubani` | Mithila painting: line-filled figures, fish/peacock motifs, no empty space | Folk tales, Sita |
 | `watercolor` | Gentle watercolor, paper texture, pastel | Saints, poets, reflective stories |
 | `cinematic` | Photoreal epic film still, volumetric light, 35mm | Long-form epics, historical figures |
+| `blockbuster-realistic` | Photoreal live-action superhero-blockbuster frame, teal-orange grade, VFX-quality | `cinematic` tier: Mahabharata/Ramayana battles, avatars |
+| `anime-action` | Premium Japanese action-anime feature frame, cel shading, painterly elemental effects | `cinematic` tier: action, youth audience, any fable |
 
-Keep ONE style for the whole story.
+Keep ONE style for the whole story. Do not put studio or franchise names in prompts — describe the look.
 
 ## Character sheets (consistency)
 
@@ -92,6 +94,22 @@ Procedural overlays rendered in Remotion (free, no API):
 
 ## Motion clips (Veo)
 
-Mark at most 1-3 scenes per Short with `"animate": true` plus a `motion` sentence:
-`"motion": "the crocodile slowly swims forward, ripples spreading, monkey's tail swaying"`.
+`motion-comic` tier: mark at most 1-3 scenes per Short with `"animate": true` plus a `motion` sentence.
 Best: subtle, continuous motion. Avoid complex multi-step action and talking mouths.
+
+## Cinematic shots (`tier: "cinematic"`)
+
+Split each scene into `shots` (each becomes its own keyframe image + Veo clip, hard-cut in sequence):
+- Calm/dialogue scene: 1 shot. Action, reveal or twist: 2-3 shots. Max 8 s per shot, so scenes over
+  ~8 s of narration need 2 shots.
+- Classic coverage pattern: wide/establishing → close-up reaction → action/impact.
+- Shot `visual` = the FIRST frame. Shot `motion` = what happens in the next 4-8 s:
+  `[subject action] + [secondary motion: hair, cloth, water, particles] + [camera move] + [pacing]`
+  e.g. `"Hanuman crouches then launches into the sky, dust and stones blast outward, his tail streams behind, camera whips up following him, slow motion at the peak"`.
+- One clear action per shot. No talking mouths, no on-screen text, no gore (safety filters block it).
+
+Anime-action techniques: extreme eye close-ups for shock, elemental swirls (fire, water, wind, lightning)
+around the hero, speed lines/whip pans, a freeze-frame-like slow-motion impact, dramatic backlight.
+
+Blockbuster-realistic techniques: slow-motion hero moments, shallow depth of field, practical fire and
+dust, low-angle hero shots, sweeping crane and drone moves, sun flares, rain and sparks.

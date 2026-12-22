@@ -1,7 +1,8 @@
 {
   "slug": "the-monkey-and-the-crocodile",
   "source": "Panchatantra · Book 4",
-  "style": "storybook-3d",
+  "style": "anime-action",
+  "tier": "cinematic",
   "languages": ["en", "hi", "te", "ta"],
   "formats": ["portrait", "landscape"],
   "fps": 30,
@@ -40,14 +41,23 @@
   "scenes": [
     {
       "id": "s01",
-      "visual": "low angle close-up of the crocodile's eyes and snout just above the river surface, looking up hungrily at the monkey sitting in a jamun tree branch above, late afternoon golden light, ominous mood",
       "characters": ["crocodile", "monkey"],
+      "shots": [
+        {
+          "visual": "extreme close-up of the crocodile's golden eyes rising out of dark river water, droplets sliding off olive-green scales, ominous late-afternoon light",
+          "characters": ["crocodile"],
+          "motion": "the eyes rise out of the water and narrow hungrily, droplets run down the scales, slow push-in toward the eyes"
+        },
+        {
+          "visual": "low angle from the water surface looking up at the monkey sitting happily on a jamun tree branch above the river, golden backlight through the leaves",
+          "characters": ["monkey"],
+          "motion": "the monkey swings his legs and munches a jamun fruit, leaves sway in the breeze, camera tilts up from the water to the branch"
+        }
+      ],
       "camera": "zoom-in",
       "effect": "water",
       "transition": "fade",
       "captionPosition": "bottom",
-      "animate": false,
-      "motion": "",
       "narration": {
         "en": "A crocodile wanted to eat the heart of his best friend... a monkey!",
         "hi": "एक मगरमच्छ अपने ही दोस्त का दिल खाना चाहता था... एक बंदर का!",
@@ -57,14 +67,21 @@
     },
     {
       "id": "s02",
-      "visual": "wide shot of a huge jamun tree heavy with purple fruits leaning over a calm Indian river, the monkey on a low branch happily dropping jamun fruits to the crocodile waiting in the water below, lotus leaves, warm morning sunlight, joyful friendship",
       "characters": ["monkey", "crocodile"],
+      "shots": [
+        {
+          "visual": "wide shot of a huge jamun tree heavy with purple fruits leaning over a calm Indian river, the monkey on a low branch, the crocodile waiting in the water below, lotus leaves, warm morning sunlight",
+          "motion": "camera glides along the river toward the tree, the monkey plucks a purple jamun and tosses it down, the crocodile catches it in his jaws with a splash"
+        },
+        {
+          "visual": "medium shot of the crocodile happily chewing jamun fruits in the water while the monkey laughs on the low branch above, sparkling water, joyful friendship",
+          "motion": "both laugh together, the crocodile's tail swishes making sparkling ripples, slow orbit around them"
+        }
+      ],
       "camera": "pan-right",
       "effect": "dust",
       "transition": "slide",
       "captionPosition": "bottom",
-      "animate": false,
-      "motion": "",
       "narration": {
         "en": "A kind monkey lived by the river. Every day, he shared sweet jamun fruits with his crocodile friend.",
         "hi": "नदी किनारे एक दयालु बंदर रहता था। वह रोज़ अपने दोस्त मगरमच्छ को मीठे जामुन देता था।",
@@ -74,14 +91,22 @@
     },
     {
       "id": "s03",
-      "visual": "medium shot inside a muddy riverbank den lit by evening light, the wife crocodile pointing a claw demandingly at a few purple jamun fruits, the crocodile looking nervous beside her, dramatic warm-and-shadow lighting, greed and tension",
       "characters": ["wife", "crocodile"],
+      "shots": [
+        {
+          "visual": "inside a muddy riverbank den, the wife crocodile tasting a purple jamun fruit, evening light through the den entrance, dramatic shadows",
+          "characters": ["wife"],
+          "motion": "she bites the fruit, purple juice drips, her eyes narrow into a sly greedy glare toward camera, slow push-in on her face"
+        },
+        {
+          "visual": "the wife crocodile pointing a claw demandingly at the nervous crocodile, sharp shadows across both faces, greed and tension",
+          "motion": "she snaps her jaws and jabs her claw at him, the crocodile flinches and backs away, sudden dramatic push-in on her face"
+        }
+      ],
       "camera": "push-in-left",
       "effect": "none",
       "transition": "fade",
       "captionPosition": "bottom",
-      "animate": false,
-      "motion": "",
       "narration": {
         "en": "His greedy wife tasted the fruits and said, \"If these are so sweet, the monkey's heart must be sweeter. Bring it!\"",
         "hi": "लालची पत्नी ने जामुन चखे और बोली, \"फल इतने मीठे हैं, तो बंदर का दिल और भी मीठा होगा। ले आओ!\"",
@@ -97,8 +122,7 @@
       "effect": "mist",
       "transition": "fade",
       "captionPosition": "bottom",
-      "animate": true,
-      "motion": "the crocodile swims slowly forward leaving gentle ripples, the monkey's tail sways, mist drifts across the water",
+      "motion": "the crocodile glides forward through the misty river with the monkey riding happily on his back, wake ripples spread, mist drifts past, slow tracking shot alongside them",
       "narration": {
         "en": "So the crocodile invited the monkey home, carrying him on his back.",
         "hi": "तो मगरमच्छ बंदर को अपनी पीठ पर बिठाकर घर ले चला।",
@@ -108,14 +132,23 @@
     },
     {
       "id": "s05",
-      "visual": "close-up of the monkey's shocked face with wide amber eyes, clinging to the crocodile's back in the middle of deep dark water, the crocodile's head turned back with a guilty look, overcast sky, sudden danger",
       "characters": ["monkey", "crocodile"],
+      "shots": [
+        {
+          "visual": "close-up of the crocodile's head turned back over his shoulder in the middle of dark deep water, guilty conflicted expression, overcast sky",
+          "characters": ["crocodile"],
+          "motion": "the crocodile turns his head back and speaks with a guilty look, dark water churns around him, slow push-in"
+        },
+        {
+          "visual": "extreme close-up of the monkey's wide shocked amber eyes, storm clouds reflected in them, fur on end",
+          "characters": ["monkey"],
+          "motion": "the monkey's pupils shrink in shock and his fur bristles, a sudden fast zoom into the eyes with a dramatic gust of wind"
+        }
+      ],
       "camera": "zoom-in",
       "effect": "water",
       "transition": "none",
       "captionPosition": "bottom",
-      "animate": false,
-      "motion": "",
       "narration": {
         "en": "Midway, the crocodile confessed. \"My wife wants to eat your heart.\"",
         "hi": "बीच नदी में मगरमच्छ बोला, \"मेरी पत्नी तुम्हारा दिल खाना चाहती है।\"",
@@ -125,14 +158,21 @@
     },
     {
       "id": "s06",
-      "visual": "medium shot of the monkey sitting on the crocodile's back with a calm clever smile, one finger raised as if remembering something, the crocodile listening with a puzzled expression, sunlight breaking through clouds",
       "characters": ["monkey", "crocodile"],
+      "shots": [
+        {
+          "visual": "medium shot of the monkey sitting on the crocodile's back, eyes closed, calming himself, sunlight starting to break through the clouds behind him",
+          "motion": "the monkey breathes in calmly, then opens his eyes with a clever smile as sunbeams break through the clouds, slow orbit around him"
+        },
+        {
+          "visual": "the monkey raising one finger as if remembering something important, the crocodile looking back at him with a puzzled expression",
+          "motion": "the monkey raises a finger and talks animatedly, the crocodile tilts his head, then turns and starts swimming back, camera pulls back"
+        }
+      ],
       "camera": "static",
       "effect": "dust",
       "transition": "flip",
       "captionPosition": "bottom",
-      "animate": false,
-      "motion": "",
       "narration": {
         "en": "The monkey stayed calm. \"Oh! My heart is up in the jamun tree. Take me back, I'll fetch it!\"",
         "hi": "बंदर घबराया नहीं। \"अरे! मेरा दिल तो जामुन के पेड़ पर है। वापस चलो, ले आता हूँ!\"",
@@ -142,14 +182,21 @@
     },
     {
       "id": "s07",
-      "visual": "dynamic low angle shot of the monkey leaping high from the river bank up into the jamun tree branches, the crocodile below in the shallow water looking up in disbelief, bright golden sunset sky, triumph",
       "characters": ["monkey", "crocodile"],
+      "shots": [
+        {
+          "visual": "dynamic low angle of the monkey leaping high off the crocodile's back toward the jamun tree, bright golden sunset sky, glittering water spray",
+          "motion": "the monkey launches into a powerful slow-motion leap, water spray glitters in the sunset, camera whips upward following the jump"
+        },
+        {
+          "visual": "the monkey safe on a high jamun branch looking down knowingly, the crocodile below in the shallow water looking up in disbelief, golden sunset",
+          "motion": "the monkey lands and the leaves shake, he looks down with a wise smile, the crocodile sinks slowly back into the water, camera cranes down from the branch to the water"
+        }
+      ],
       "camera": "pan-up",
       "effect": "dust",
       "transition": "fade",
       "captionPosition": "bottom",
-      "animate": true,
-      "motion": "the monkey lands on the branch and the leaves sway, the crocodile slowly sinks back into the water",
       "narration": {
         "en": "The foolish crocodile swam back. The monkey leapt into the tree, and never trusted him again.",
         "hi": "मूर्ख मगरमच्छ लौट आया। बंदर कूदकर पेड़ पर चढ़ गया, और फिर कभी उस पर भरोसा नहीं किया।",

@@ -20,16 +20,35 @@ All commands run from the **repository root**. Python runs in `.venv` (`source .
 | 1. Scaffold | `python pipeline/new_story.py <slug>` | `story.json` template |
 | 2. Write | **You** edit `story.json` (see below) | script in 4 languages |
 | 3. Validate | `python pipeline/validate.py stories/<slug>` | errors / warnings |
-| 4. Images | `python pipeline/gen_images.py stories/<slug>` | `characters/*.png`, `images/<format>/*.png` |
-| 5. Motion (optional, paid) | `python pipeline/gen_clips.py stories/<slug>` | `clips/<format>/*.mp4` |
-| 6. Voice | `python pipeline/gen_voice.py stories/<slug>` | `audio/<lang>/*.mp3` + word timings |
+| 4. Images | `python pipeline/gen_images.py stories/<slug>` | `characters/*.png`, `images/<format>/<shot>.png` |
+| 5. Voice | `python pipeline/gen_voice.py stories/<slug>` | `audio/<lang>/*.mp3` + word timings |
+| 6. Motion (paid) | `python pipeline/gen_clips.py stories/<slug>` (`--dry-run` first) | `clips/<format>/<shot>.mp4` |
 | 7. Preview | `python pipeline/render.py stories/<slug> --preview --lang en --format portrait` | Remotion Studio |
 | 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` + `.srt` |
+
+Voice comes before motion: clip lengths are fitted to the narration length of each scene.
+API keys can live in a gitignored `.env` at the repo root (`GEMINI_API_KEY=...`, `OPENAI_API_KEY=...`).
 
 The title is overlaid on scene 1 (no separate title card — better retention on Shorts).
 
 `/indian-story-video all <idea>` = do steps 1-8 end to end. Other arguments run one step.
 Every script supports `--help`; most accept `--only s03` (one scene) and `--force` (regenerate).
+
+## Quality tiers (`story.json > tier`) — ask the user which one
+
+| tier | What moves | Cost | Use for |
+|------|-----------|------|---------|
+| `motion-comic` (default) | Painted stills with camera moves + particle effects; Veo only on scenes with `"animate": true` | Images only (cents) | Daily Shorts, kids fables, testing |
+| `cinematic` | **Every shot is a real AI-animated video clip** (Veo image-to-video), scenes split into 1-3 shots with cuts | Veo is billed per second of video | Flagship videos, action, mythology epics |
+
+For a cinematic look pick style `blockbuster-realistic` (live-action superhero-film realism) or
+`anime-action` (premium action-anime look). Write a `shots` list for every scene with action
+(see art-direction.md "Cinematic shots"). Always run `gen_clips.py --dry-run` and tell the user the
+total seconds of video (x2 when both formats) before generating; use `--format portrait` to halve cost.
+Model: `VEO_MODEL` env (default `veo-3.1-fast-generate-preview`; best quality `veo-3.1-generate-preview`),
+`VEO_RESOLUTION=1080p` for sharper output. Be honest with the user: AI clips look close to film/anime
+quality for short shots, but character consistency between shots is not studio-perfect — reference
+images + fixed character descriptions keep it close; regenerate bad shots with `--only s03_2 --force`.
 
 ## Step 2: Writing `story.json` (the most important step)
 
@@ -63,17 +82,19 @@ Rules:
   extra limbs, text artifacts or wrong deity iconography appear.
 - Gemini HTTP 400 `FAILED_PRECONDITION` = billing not enabled on the Google project — tell the user, do not retry.
 
-## Step 5: Motion clips (optional)
-
-Real AI animation via Google Veo (image-to-video). Expensive — only for 1-3 key scenes per Short.
-Set `"animate": true` on those scenes. Clips replace the Ken Burns still for that scene; if a clip is
-missing the renderer falls back to the still automatically.
-
-## Step 6: Voice
+## Step 5: Voice
 
 Edge TTS (free). Voices per language are in `story.json > voices` (defaults in languages.md).
 Scene durations are synced across languages (longest narration wins) so all 4 language versions have
 identical timing — this allows one video with multiple audio tracks on YouTube.
+
+## Step 6: Motion clips
+
+Real AI animation via Google Veo (image-to-video), one clip per shot, duration 4/6/8 s chosen from
+the narration length. `cinematic` tier animates every shot; `motion-comic` only scenes with
+`"animate": true`. Clips replace the still for that shot; a missing clip falls back to the animated
+still automatically, so a partially failed run still renders. Failed shots print the safety-filter
+reason — soften violent wording ("strikes" not "kills", no blood) and retry with `--only`.
 
 ## Step 8: Render
 
@@ -99,4 +120,5 @@ After rendering, report the output paths, durations, and the `.srt` files to the
 | Indic captions show boxes | Fonts load from Google Fonts at render time — needs internet |
 | Edge TTS 403 / timeout | Retry; upgrade `pip install -U edge-tts` |
 | Veo model not found | Set `VEO_MODEL` env to a current model id |
+| Veo shot blocked (RAI filter) | Rephrase `motion`/`visual` less graphically, `--only <shot> --force` |
 | Gemini model not found | Set `GEMINI_IMAGE_MODEL` env (default `gemini-3.1-flash-image-preview`) |

@@ -5,6 +5,7 @@
   "slug": "the-monkey-and-the-crocodile",          // folder name, kebab-case
   "source": "Panchatantra, Book 4",                 // shown under the title
   "style": "storybook-3d",                          // preset id or custom style sentence
+  "tier": "motion-comic",                          // motion-comic | cinematic (every shot animated by Veo)
   "languages": ["en", "hi", "te", "ta"],
   "formats": ["portrait", "landscape"],             // portrait = 1080x1920, landscape = 1920x1080
   "fps": 30,
@@ -31,13 +32,19 @@
       "effect": "fireflies",                        // art-direction.md
       "transition": "fade",                         // into the next scene
       "captionPosition": "bottom",                  // bottom | middle | top
-      "animate": false,                             // true = generate a Veo motion clip
-      "motion": "",                                 // Veo motion prompt when animate = true
+      "animate": false,                             // motion-comic tier: true = generate a Veo clip
+      "motion": "",                                 // Veo motion prompt (action + camera move)
+      "shots": [                                    // optional: split the scene into camera cuts
+        { "visual": "...", "motion": "...", "characters": ["monkey"] }  // characters/motion default to the scene's
+      ],
       "narration": { "en": "...", "hi": "...", "te": "...", "ta": "..." }
     }
   ]
 }
 ```
+
+Without `shots` a scene is one shot with id = scene id (`s03`). With `shots`, ids are `s03_1`, `s03_2`, ...
+and the scene's own `visual` is ignored. The scene's narration plays across all its shots, split evenly.
 
 ## Generated files
 
@@ -45,9 +52,9 @@
 stories/<slug>/
   story.json
   characters/<id>.png                 character reference sheets
-  images/portrait/<scene>.png         9:16 stills
-  images/landscape/<scene>.png        16:9 stills
-  clips/<format>/<scene>.mp4          optional Veo clips
+  images/portrait/<shot>.png          9:16 keyframes (s01.png or s03_1.png, ...)
+  images/landscape/<shot>.png         16:9 keyframes
+  clips/<format>/<shot>.mp4           Veo clips
   audio/<lang>/<scene>.mp3            narration
   audio/<lang>/<scene>.json           {duration, words:[{text,start,end}]} seconds
   audio/<lang>/moral.mp3|json         moral narration

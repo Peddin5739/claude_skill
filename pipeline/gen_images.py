@@ -1,7 +1,9 @@
 """Generate character sheets and scene images.
 
 python pipeline/gen_images.py stories/<slug> [--provider auto|gemini|openai|placeholder]
-       [--format portrait,landscape] [--only s01,s03] [--characters-only] [--force]
+       [--format portrait,landscape] [--only s01,s03_2] [--characters-only] [--force]
+
+One image per shot: images/<format>/<shot id>.png (shot id = scene id, or <scene>_<n> for multi-shot scenes).
 
 Env: GEMINI_API_KEY (or GOOGLE_API_KEY), OPENAI_API_KEY,
      GEMINI_IMAGE_MODEL (default gemini-3.1-flash-image-preview), GEMINI_IMAGE_SIZE (default 2K),
@@ -20,7 +22,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from common import FORMATS, NO_TEXT, die, load_story, parse_list, story_dir, story_formats, style_text
+from common import (FORMATS, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir, story_formats,
+                    story_tier, style_text)
 
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
 GEMINI_SIZE = os.environ.get("GEMINI_IMAGE_SIZE", "2K").upper()
@@ -142,8 +145,11 @@ def character_prompt(style: str, desc: str) -> str:
             f"view, neutral standing pose, plain soft cream background, even studio lighting. {NO_TEXT}")
 
 
-def scene_prompt(style: str, scene: dict, chars: list[dict], fmt: str, recompose: bool) -> str:
-    lines = [f"{style}.", f"Scene: {scene['visual']}."]
+def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose: bool, cinematic: bool) -> str:
+    lines = [f"{style}.", f"Scene: {shot['visual']}."]
+    if cinematic:
+        lines.append("This is the first frame of an animated shot: cinematic keyframe, characters mid-action with "
+                     "clear readable poses and faces, strong foreground/background depth, room for camera motion.")
     if chars:
         refs = "; ".join(f"reference image {i + 1} = {c['id']}: {c['description']}" for i, c in enumerate(chars))
         lines.append(f"Characters must match their reference images exactly ({refs}).")
@@ -186,22 +192,24 @@ def main() -> None:
         return
 
     only = set(a.only.split(",")) if a.only else None
+    cinematic = story_tier(s) == "cinematic"
     for fmt in fmts:
-        print(f"Scenes ({fmt})")
+        print(f"Shots ({fmt})")
         for sc in s["scenes"]:
-            if only and sc["id"] not in only:
-                continue
-            out = d / "images" / fmt / f"{sc['id']}.png"
-            if out.exists() and not a.force:
-                continue
-            sc_chars = [chars[c] for c in sc.get("characters", []) if c in chars]
-            refs = [d / "characters" / f"{c['id']}.png" for c in sc_chars]
-            portrait = d / "images" / "portrait" / f"{sc['id']}.png"
-            recompose = fmt == "landscape" and portrait.exists()
-            if recompose:
-                refs.append(portrait)
-            prompt = scene_prompt(style, sc, sc_chars, fmt, recompose)
-            save_png(generate(a.provider, prompt, refs, fmt, f"{sc['id']} {fmt}"), out)
+            for shot in scene_shots(sc):
+                if only and sc["id"] not in only and shot["id"] not in only:
+                    continue
+                out = d / "images" / fmt / f"{shot['id']}.png"
+                if out.exists() and not a.force:
+                    continue
+                sh_chars = [chars[c] for c in shot["characters"] if c in chars]
+                refs = [d / "characters" / f"{c['id']}.png" for c in sh_chars]
+                portrait = d / "images" / "portrait" / f"{shot['id']}.png"
+                recompose = fmt == "landscape" and portrait.exists()
+                if recompose:
+                    refs.append(portrait)
+                prompt = scene_prompt(style, shot, sh_chars, fmt, recompose, cinematic)
+                save_png(generate(a.provider, prompt, refs, fmt, f"{shot['id']} {fmt}"), out)
     print("Done")
 
 

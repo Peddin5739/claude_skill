@@ -15,7 +15,7 @@ import {
 import {Captions} from './Captions';
 import {Effects} from './Effects';
 import {fontFor, fontScale} from './fonts';
-import {Camera, SceneProps, StoryProps} from './types';
+import {Camera, SceneProps, ShotProps, StoryProps} from './types';
 
 type Move = {s0: number; s1: number; x0: number; x1: number; y0: number; y1: number};
 
@@ -31,11 +31,11 @@ const MOVES: Record<Camera, Move> = {
 	static: {s0: 1.04, s1: 1.07, x0: 0, x1: 0, y0: 0, y1: 0},
 };
 
-const KenBurns: React.FC<{scene: SceneProps}> = ({scene}) => {
+const ShotView: React.FC<{shot: ShotProps; camera: Camera}> = ({shot, camera}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
-	const m = MOVES[scene.camera] ?? MOVES['zoom-in'];
-	const p = interpolate(frame, [0, scene.durationInFrames], [0, 1], {
+	const m = MOVES[camera] ?? MOVES['zoom-in'];
+	const p = interpolate(frame, [0, shot.durationInFrames], [0, 1], {
 		easing: Easing.inOut(Easing.sin),
 		extrapolateRight: 'clamp',
 	});
@@ -44,15 +44,15 @@ const KenBurns: React.FC<{scene: SceneProps}> = ({scene}) => {
 	const drift = Math.sin(frame / (fps * 2.2)) * 0.25;
 	const transform = `scale(${lerp(m.s0, m.s1)}) translate(${lerp(m.x0, m.x1)}%, ${lerp(m.y0, m.y1)}%) rotate(${drift * 0.6}deg)`;
 
-	if (scene.clip && scene.clipDuration > 0) {
-		const sceneSec = scene.durationInFrames / fps;
-		const rate = Math.min(1, Math.max(0.6, scene.clipDuration / sceneSec));
-		const loopFrames = Math.max(1, Math.floor((scene.clipDuration / rate) * fps) - 1);
+	if (shot.clip && shot.clipDuration > 0) {
+		const shotSec = shot.durationInFrames / fps;
+		const rate = Math.min(1, Math.max(0.6, shot.clipDuration / shotSec));
+		const loopFrames = Math.max(1, Math.floor((shot.clipDuration / rate) * fps) - 1);
 		return (
-			<AbsoluteFill style={{transform: `scale(${1 + 0.06 * p})`}}>
+			<AbsoluteFill style={{transform: `scale(${1 + 0.04 * p})`}}>
 				<Loop durationInFrames={loopFrames}>
 					<OffthreadVideo
-						src={staticFile(scene.clip)}
+						src={staticFile(shot.clip)}
 						muted
 						playbackRate={rate}
 						style={{width: '100%', height: '100%', objectFit: 'cover'}}
@@ -63,8 +63,34 @@ const KenBurns: React.FC<{scene: SceneProps}> = ({scene}) => {
 	}
 	return (
 		<AbsoluteFill style={{transform, willChange: 'transform'}}>
-			<Img src={staticFile(scene.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+			<Img src={staticFile(shot.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 		</AbsoluteFill>
+	);
+};
+
+// later shots in a scene vary the camera so consecutive stills never repeat the same move
+const ALT_CAMERAS: Camera[] = ['push-in-right', 'zoom-out', 'push-in-left', 'zoom-in'];
+
+const Shots: React.FC<{scene: SceneProps}> = ({scene}) => {
+	const starts = scene.shots.map((_, k) =>
+		scene.shots.slice(0, k).reduce((sum, s) => sum + s.durationInFrames, 0),
+	);
+	return (
+		<>
+			{scene.shots.map((shot, k) => {
+				const last = k === scene.shots.length - 1;
+				const camera = k === 0 ? scene.camera : ALT_CAMERAS[(k - 1) % ALT_CAMERAS.length];
+				return (
+					<Sequence
+						key={shot.id}
+						from={starts[k]}
+						durationInFrames={last ? undefined : shot.durationInFrames}
+					>
+						<ShotView shot={shot} camera={camera} />
+					</Sequence>
+				);
+			})}
+		</>
 	);
 };
 
@@ -128,7 +154,7 @@ const TitleOverlay: React.FC<{story: StoryProps; sceneFrames: number}> = ({story
 
 export const Scene: React.FC<{scene: SceneProps; index: number; story: StoryProps}> = ({scene, index, story}) => (
 	<AbsoluteFill style={{overflow: 'hidden', backgroundColor: '#000'}}>
-		<KenBurns scene={scene} />
+		<Shots scene={scene} />
 		<Effects effect={scene.effect} />
 		{/* cinematic vignette + readability gradient for captions */}
 		<AbsoluteFill

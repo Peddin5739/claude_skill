@@ -12,8 +12,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, story_dir,
-                    story_formats, story_langs, write_json)
+from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_shots,
+                    story_dir, story_formats, story_langs, write_json)
 
 TRANSITION_FRAMES = {"fade": 12, "slide": 15, "wipe": 15, "flip": 18, "none": 0}
 MORAL_HOLD = 1.2  # seconds the moral card stays after narration
@@ -72,14 +72,22 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
             die(f"missing audio/{lang}/{sc['id']}.json - run gen_voice.py")
         audio_start = prev_t + (4 if i == 0 else 3)
         dur = audio_start + math.ceil(synced_duration(d, all_langs, sc["id"]) * fps) + t_out + 5
-        image = f"images/{fmt}/{sc['id']}.png"
-        if not (d / image).exists():
-            die(f"missing {image} - run gen_images.py")
-        clip = d / "clips" / fmt / f"{sc['id']}.mp4"
+        shot_list = scene_shots(sc)
+        base, extra = divmod(dur, len(shot_list))
+        shots = []
+        for k, sh in enumerate(shot_list):
+            image = f"images/{fmt}/{sh['id']}.png"
+            if not (d / image).exists():
+                die(f"missing {image} - run gen_images.py")
+            clip = d / "clips" / fmt / f"{sh['id']}.mp4"
+            shots.append({
+                "id": sh["id"], "image": image,
+                "clip": f"clips/{fmt}/{sh['id']}.mp4" if clip.exists() else None,
+                "clipDuration": clip_duration(clip) if clip.exists() else 0,
+                "durationInFrames": base + (1 if k < extra else 0),
+            })
         scenes.append({
-            "id": sc["id"], "image": image,
-            "clip": f"clips/{fmt}/{sc['id']}.mp4" if clip.exists() else None,
-            "clipDuration": clip_duration(clip) if clip.exists() else 0,
+            "id": sc["id"], "shots": shots,
             "camera": sc.get("camera", "zoom-in"), "effect": sc.get("effect", "none"),
             "transition": tr, "transitionFrames": t_out,
             "captionPosition": sc.get("captionPosition", "bottom"),
@@ -98,7 +106,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
     m_start = prev_t + 6
     moral = {
         "label": MORAL_LABELS[lang], "text": s["moral"][lang], "audio": f"audio/{lang}/moral.mp3",
-        "image": scenes[-1]["image"], "audioStartFrame": m_start, "words": mm["words"],
+        "image": scenes[-1]["shots"][-1]["image"], "audioStartFrame": m_start, "words": mm["words"],
         "durationInFrames": m_start + math.ceil((synced_duration(d, all_langs, "moral") + MORAL_HOLD) * fps),
     }
     a0 = (start + m_start) / fps

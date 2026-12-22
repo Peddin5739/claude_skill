@@ -2,12 +2,29 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_DIR = ROOT / "engine"
 STORIES_DIR = ROOT / "stories"
+
+
+def _load_env_file(path: Path) -> None:
+    """Load KEY=VALUE lines from a gitignored .env without overriding the real environment."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.removeprefix("export ").strip()
+        os.environ.setdefault(key, value.strip().strip("'\""))
+
+
+_load_env_file(ROOT / ".env")
 
 LANGS = ["en", "hi", "te", "ta"]
 FORMATS = {
@@ -39,7 +56,18 @@ STYLES = {
     "children's picture book",
     "cinematic": "Photorealistic epic film still, volumetric light, 35mm anamorphic lens, rich colour grade, "
     "highly detailed costumes and architecture of ancient India",
+    "blockbuster-realistic": "Photorealistic live-action superhero blockbuster film frame, hyper-detailed skin, "
+    "hair, fur, armour and fabric textures, dramatic volumetric god rays and rim light, high-contrast "
+    "teal-and-orange colour grade, anamorphic lens flares, shallow depth of field, premium VFX quality, "
+    "epic scale, ancient India",
+    "anime-action": "Premium Japanese anime feature-film frame, crisp cel-shaded characters with sharp clean "
+    "line art and intense expressive eyes, richly painted detailed backgrounds with 3D depth, dramatic "
+    "high-contrast lighting, stylised flowing elemental effects (water, fire, wind, lightning) as painterly "
+    "swirls, dynamic low and dutch camera angles, ancient India",
 }
+
+# motion-comic: still images + camera moves (cheap). cinematic: every shot animated with Veo (paid).
+TIERS = {"motion-comic", "cinematic"}
 
 NO_TEXT = "No text, no letters, no captions, no watermark, no logo, no frame borders unless part of the style."
 
@@ -66,6 +94,22 @@ def load_story(d: Path) -> dict:
 def style_text(story: dict) -> str:
     s = story.get("style") or "storybook-3d"
     return STYLES.get(s, s)
+
+
+def story_tier(story: dict) -> str:
+    return story.get("tier") if story.get("tier") in TIERS else "motion-comic"
+
+
+def scene_shots(scene: dict) -> list[dict]:
+    """Expand a scene into shots. A scene without "shots" is one shot whose id is the scene id;
+    otherwise shot ids are <scene>_1, <scene>_2, ... Shots inherit characters from the scene."""
+    shots = scene.get("shots") or []
+    if not shots:
+        return [{"id": scene["id"], "visual": scene.get("visual", ""), "motion": scene.get("motion", ""),
+                 "characters": scene.get("characters", [])}]
+    return [{"id": f"{scene['id']}_{i}", "visual": sh.get("visual", ""), "motion": sh.get("motion", ""),
+             "characters": sh.get("characters", scene.get("characters", []))}
+            for i, sh in enumerate(shots, 1)]
 
 
 def parse_list(value: str | None, allowed: list[str], default: list[str]) -> list[str]:

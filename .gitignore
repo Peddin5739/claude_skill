@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Remotion
+engine/node_modules/
+engine/out/
+engine/build/
+
+# Generated media (large) - story.json files ARE committed
+stories/*/images/
+stories/*/characters/
+stories/*/clips/
+stories/*/audio/
+stories/*/out/
+stories/*/music.*
+
+# Secrets
+.env
+*.key
+
+.DS_Store

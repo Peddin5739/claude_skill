@@ -1,0 +1,74 @@
+export type Lang = 'en' | 'hi' | 'te' | 'ta';
+export type Format = 'portrait' | 'landscape';
+export type Camera =
+	| 'zoom-in'
+	| 'zoom-out'
+	| 'pan-left'
+	| 'pan-right'
+	| 'pan-up'
+	| 'pan-down'
+	| 'push-in-left'
+	| 'push-in-right'
+	| 'static';
+export type Effect =
+	| 'none'
+	| 'fireflies'
+	| 'petals'
+	| 'dust'
+	| 'rain'
+	| 'mist'
+	| 'diya'
+	| 'divine'
+	| 'embers'
+	| 'water';
+export type TransitionName = 'fade' | 'slide' | 'wipe' | 'flip' | 'none';
+export type CaptionPosition = 'bottom' | 'middle' | 'top';
+
+/** Word timing in seconds, relative to the start of the narration clip. */
+export type Word = {text: string; start: number; end: number};
+
+export type SceneProps = {
+	id: string;
+	image: string;
+	clip: string | null;
+	clipDuration: number;
+	camera: Camera;
+	effect: Effect;
+	transition: TransitionName;
+	transitionFrames: number;
+	captionPosition: CaptionPosition;
+	durationInFrames: number;
+	audio: string;
+	audioStartFrame: number;
+	words: Word[];
+};
+
+export type MoralProps = {
+	label: string;
+	text: string;
+	audio: string;
+	image: string;
+	audioStartFrame: number;
+	durationInFrames: number;
+	words: Word[];
+};
+
+export type StoryProps = {
+	format: Format;
+	lang: Lang;
+	fps: number;
+	accent: string;
+	title: string;
+	source: string;
+	captions: boolean;
+	music: string | null;
+	musicVolume: number;
+	scenes: SceneProps[];
+	moral: MoralProps;
+	totalFrames: number;
+};
+
+export const SIZES: Record<Format, {width: number; height: number}> = {
+	portrait: {width: 1080, height: 1920},
+	landscape: {width: 1920, height: 1080},
+};

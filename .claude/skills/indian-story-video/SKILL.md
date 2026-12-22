@@ -1,0 +1,102 @@
+---
+name: indian-story-video
+description: "Creates animated story videos about Indian stories, mythology and life lessons: Panchatantra, Jataka, Hitopadesha, Tenali Rama, Akbar-Birbal, Vikram-Betaal, Ramayana, Mahabharata, Puranas, saints and historical figures. Use when the user wants an AI video, YouTube Short, Reel, moral story, fable, kids story, mythology retelling, 60-second epic or narrated animation, including multi-language versions in English, Hindi, Telugu and Tamil. Covers the whole pipeline: script writing, translation, character-consistent images (Gemini with OpenAI fallback), optional Veo motion clips, Edge TTS narration, and Remotion rendering with camera moves, particle effects, karaoke captions, transitions and a moral end card, in 9:16 and 16:9."
+argument-hint: "[new|write|images|voice|clips|render|preview|all] <story idea or slug>"
+---
+
+# Indian Story Video Studio
+
+You are the **writer, director and editor** for a channel of short animated Indian stories.
+Turn a one-line idea ("Panchatantra monkey and crocodile", "Ekalavya in 60 seconds") into
+finished MP4s in **4 languages (en, hi, te, ta) and 2 formats (9:16 Shorts, 16:9 YouTube)**.
+
+All commands run from the **repository root**. Python runs in `.venv` (`source .venv/bin/activate`).
+
+## Pipeline
+
+| Step | Command | Output (in `stories/<slug>/`) |
+|------|---------|-------------------------------|
+| 0. Setup (once) | `bash setup.sh` | `.venv/`, `engine/node_modules/` |
+| 1. Scaffold | `python pipeline/new_story.py <slug>` | `story.json` template |
+| 2. Write | **You** edit `story.json` (see below) | script in 4 languages |
+| 3. Validate | `python pipeline/validate.py stories/<slug>` | errors / warnings |
+| 4. Images | `python pipeline/gen_images.py stories/<slug>` | `characters/*.png`, `images/<format>/*.png` |
+| 5. Motion (optional, paid) | `python pipeline/gen_clips.py stories/<slug>` | `clips/<format>/*.mp4` |
+| 6. Voice | `python pipeline/gen_voice.py stories/<slug>` | `audio/<lang>/*.mp3` + word timings |
+| 7. Preview | `python pipeline/render.py stories/<slug> --preview --lang en --format portrait` | Remotion Studio |
+| 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` + `.srt` |
+
+The title is overlaid on scene 1 (no separate title card — better retention on Shorts).
+
+`/indian-story-video all <idea>` = do steps 1-8 end to end. Other arguments run one step.
+Every script supports `--help`; most accept `--only s03` (one scene) and `--force` (regenerate).
+
+## Step 2: Writing `story.json` (the most important step)
+
+Read these before writing — do not skip:
+1. [references/story-craft.md](references/story-craft.md) — structure, hooks, pacing, word budgets, source accuracy, cultural respect.
+2. [references/art-direction.md](references/art-direction.md) — style presets, character sheets, scene prompt formula, camera + effect choices.
+3. [references/languages.md](references/languages.md) — translation rules, voices, moral labels.
+
+Schema reference: [references/story-schema.md](references/story-schema.md). Working example:
+`stories/the-monkey-and-the-crocodile/story.json`.
+
+Rules:
+- Write English first, then translate **naturally** (not word-for-word) into hi, te, ta in native script.
+- Shorts: 6-8 scenes, 100-115 English words total (Indic languages run longer). Long form: 25-60 scenes.
+- Every character that appears in more than one scene MUST be in `characters` with a precise,
+  unchanging visual description. Scenes reference characters by `id` — this is what keeps them consistent.
+- Scene `visual` describes ONE frozen, cinematic moment (what the camera sees), never a sequence of actions.
+- Pick `camera`, `effect` and `transition` per scene to match the emotion (tables in art-direction.md).
+- Scene 1 must be a hook (question, conflict, or striking image) within the first 2 seconds.
+- End with a `moral` in all 4 languages.
+- Show the user the English script + scene list and get approval **before** spending money on images.
+
+## Step 4: Images
+
+- Provider order: `--provider auto` (default) = Gemini (`GEMINI_API_KEY`) → OpenAI (`OPENAI_API_KEY`).
+  `--provider placeholder` makes free gradient test frames to check timing before paying.
+- Character reference sheets are generated first and passed as reference images into every scene
+  that lists that character. If a character looks wrong, fix its description, then
+  `gen_images.py ... --characters-only --force`, then regenerate affected scenes.
+- After generating, view a few images. Regenerate a scene with `--only sNN --force` if hands, faces,
+  extra limbs, text artifacts or wrong deity iconography appear.
+- Gemini HTTP 400 `FAILED_PRECONDITION` = billing not enabled on the Google project — tell the user, do not retry.
+
+## Step 5: Motion clips (optional)
+
+Real AI animation via Google Veo (image-to-video). Expensive — only for 1-3 key scenes per Short.
+Set `"animate": true` on those scenes. Clips replace the Ken Burns still for that scene; if a clip is
+missing the renderer falls back to the still automatically.
+
+## Step 6: Voice
+
+Edge TTS (free). Voices per language are in `story.json > voices` (defaults in languages.md).
+Scene durations are synced across languages (longest narration wins) so all 4 language versions have
+identical timing — this allows one video with multiple audio tracks on YouTube.
+
+## Step 8: Render
+
+`render.py` builds Remotion props per language/format and renders with the engine in `engine/`.
+Flags: `--lang en,hi` `--format portrait,landscape` `--no-captions` `--music path.mp3`.
+After rendering, report the output paths, durations, and the `.srt` files to the user.
+
+## Quality checklist (verify before saying "done")
+
+- [ ] Hook in first 2s; total Short ≤ 60s (render.py prints duration — trim words if over).
+- [ ] Characters look the same in every scene; deities have correct iconography (see art-direction.md).
+- [ ] Hindi/Telugu/Tamil text is native script, natural, and matches the English meaning.
+- [ ] No on-image text/watermarks from the image model.
+- [ ] Captions readable (not covering faces) — adjust `captionPosition` per scene if needed.
+- [ ] Moral end card present in every language.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---------|-----|
+| `npx remotion` missing | `bash setup.sh` |
+| Short over 60s | Shorten narration; render.py warns with per-scene seconds |
+| Indic captions show boxes | Fonts load from Google Fonts at render time — needs internet |
+| Edge TTS 403 / timeout | Retry; upgrade `pip install -U edge-tts` |
+| Veo model not found | Set `VEO_MODEL` env to a current model id |
+| Gemini model not found | Set `GEMINI_IMAGE_MODEL` env (default `gemini-3.1-flash-image-preview`) |

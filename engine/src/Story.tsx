@@ -1,0 +1,62 @@
+import {Fragment} from 'react';
+import {AbsoluteFill, Audio, Easing, interpolate, staticFile} from 'remotion';
+import {linearTiming, TransitionPresentation, TransitionSeries} from '@remotion/transitions';
+import {fade} from '@remotion/transitions/fade';
+import {flip} from '@remotion/transitions/flip';
+import {slide} from '@remotion/transitions/slide';
+import {wipe} from '@remotion/transitions/wipe';
+import {MoralCard} from './MoralCard';
+import {Scene} from './Scene';
+import {StoryProps, TransitionName} from './types';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const presentation = (name: TransitionName, i: number): TransitionPresentation<any> => {
+	const dir = i % 2 === 0 ? 'from-right' : 'from-left';
+	if (name === 'slide') return slide({direction: dir});
+	if (name === 'wipe') return wipe({direction: dir});
+	if (name === 'flip') return flip({direction: dir});
+	return fade();
+};
+
+export const Story: React.FC<StoryProps> = (props) => {
+	const {scenes, moral, music, musicVolume, totalFrames} = props;
+	return (
+		<AbsoluteFill style={{backgroundColor: '#000'}}>
+			<TransitionSeries>
+				{scenes.map((sc, i) => (
+					<Fragment key={sc.id}>
+						<TransitionSeries.Sequence durationInFrames={sc.durationInFrames}>
+							<Scene scene={sc} index={i} story={props} />
+						</TransitionSeries.Sequence>
+						{sc.transitionFrames > 0 ? (
+							<TransitionSeries.Transition
+								presentation={presentation(sc.transition, i)}
+								timing={linearTiming({
+									durationInFrames: sc.transitionFrames,
+									easing: Easing.inOut(Easing.cubic),
+								})}
+							/>
+						) : null}
+					</Fragment>
+				))}
+				{moral.text ? (
+					<TransitionSeries.Sequence durationInFrames={moral.durationInFrames}>
+						<MoralCard moral={moral} story={props} />
+					</TransitionSeries.Sequence>
+				) : null}
+			</TransitionSeries>
+			{music ? (
+				<Audio
+					src={staticFile(music)}
+					loop
+					volume={(f) =>
+						interpolate(f, [0, 30, totalFrames - 45, totalFrames], [0, musicVolume, musicVolume, 0], {
+							extrapolateLeft: 'clamp',
+							extrapolateRight: 'clamp',
+						})
+					}
+				/>
+			) : null}
+		</AbsoluteFill>
+	);
+};

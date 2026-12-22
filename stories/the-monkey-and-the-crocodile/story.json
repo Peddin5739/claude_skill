@@ -1,0 +1,161 @@
+{
+  "slug": "the-monkey-and-the-crocodile",
+  "source": "Panchatantra · Book 4",
+  "style": "storybook-3d",
+  "languages": ["en", "hi", "te", "ta"],
+  "formats": ["portrait", "landscape"],
+  "fps": 30,
+  "accent": "#FF9933",
+  "voices": {},
+  "voiceRate": "+8%",
+  "voicePitch": "+0Hz",
+  "music": null,
+  "musicVolume": 0.12,
+  "title": {
+    "en": "The Monkey and the Crocodile",
+    "hi": "बंदर और मगरमच्छ",
+    "te": "కోతి మరియు మొసలి",
+    "ta": "குரங்கும் முதலையும்"
+  },
+  "moral": {
+    "en": "Presence of mind can save you from any danger.",
+    "hi": "सूझबूझ से बड़ी से बड़ी मुसीबत टल जाती है।",
+    "te": "సమయస్ఫూర్తి ఉంటే ఎంతటి ఆపదనైనా తప్పించుకోవచ్చు.",
+    "ta": "சமயோசித புத்தி எந்த ஆபத்திலிருந்தும் காப்பாற்றும்."
+  },
+  "characters": [
+    {
+      "id": "monkey",
+      "description": "young grey langur monkey with a cream-white furry face, black face skin, big expressive amber eyes, long curled tail, slim build, a small red cloth band on the left wrist"
+    },
+    {
+      "id": "crocodile",
+      "description": "large friendly-looking male mugger crocodile, olive-green back scales, pale yellow belly, golden eyes, slightly crooked toothy smile, a small notch on the tip of the tail"
+    },
+    {
+      "id": "wife",
+      "description": "female mugger crocodile, slightly smaller, darker green scales, narrow sly golden eyes, a small orange marigold garland around her neck, greedy smirk"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s01",
+      "visual": "low angle close-up of the crocodile's eyes and snout just above the river surface, looking up hungrily at the monkey sitting in a jamun tree branch above, late afternoon golden light, ominous mood",
+      "characters": ["crocodile", "monkey"],
+      "camera": "zoom-in",
+      "effect": "water",
+      "transition": "fade",
+      "captionPosition": "bottom",
+      "animate": false,
+      "motion": "",
+      "narration": {
+        "en": "A crocodile wanted to eat the heart of his best friend... a monkey!",
+        "hi": "एक मगरमच्छ अपने ही दोस्त का दिल खाना चाहता था... एक बंदर का!",
+        "te": "ఒక మొసలి తన ప్రాణ స్నేహితుడి గుండెను తినాలనుకుంది... ఒక కోతి గుండెను!",
+        "ta": "ஒரு முதலை தன் உயிர் நண்பனின் இதயத்தைத் தின்ன விரும்பியது... ஒரு குரங்கின் இதயத்தை!"
+      }
+    },
+    {
+      "id": "s02",
+      "visual": "wide shot of a huge jamun tree heavy with purple fruits leaning over a calm Indian river, the monkey on a low branch happily dropping jamun fruits to the crocodile waiting in the water below, lotus leaves, warm morning sunlight, joyful friendship",
+      "characters": ["monkey", "crocodile"],
+      "camera": "pan-right",
+      "effect": "dust",
+      "transition": "slide",
+      "captionPosition": "bottom",
+      "animate": false,
+      "motion": "",
+      "narration": {
+        "en": "A kind monkey lived by the river. Every day, he shared sweet jamun fruits with his crocodile friend.",
+        "hi": "नदी किनारे एक दयालु बंदर रहता था। वह रोज़ अपने दोस्त मगरमच्छ को मीठे जामुन देता था।",
+        "te": "నది ఒడ్డున ఒక దయగల కోతి ఉండేది. రోజూ తన మొసలి మిత్రుడికి తియ్యని నేరేడు పండ్లు ఇచ్చేది.",
+        "ta": "ஆற்றங்கரையில் ஒரு அன்பான குரங்கு வாழ்ந்தது. தினமும் தன் முதலை நண்பனுக்கு நாவல் பழங்களைக் கொடுத்தது."
+      }
+    },
+    {
+      "id": "s03",
+      "visual": "medium shot inside a muddy riverbank den lit by evening light, the wife crocodile pointing a claw demandingly at a few purple jamun fruits, the crocodile looking nervous beside her, dramatic warm-and-shadow lighting, greed and tension",
+      "characters": ["wife", "crocodile"],
+      "camera": "push-in-left",
+      "effect": "none",
+      "transition": "fade",
+      "captionPosition": "bottom",
+      "animate": false,
+      "motion": "",
+      "narration": {
+        "en": "His greedy wife tasted the fruits and said, \"If these are so sweet, the monkey's heart must be sweeter. Bring it!\"",
+        "hi": "लालची पत्नी ने जामुन चखे और बोली, \"फल इतने मीठे हैं, तो बंदर का दिल और भी मीठा होगा। ले आओ!\"",
+        "te": "అత్యాశగల మొసలి భార్య పండ్లు రుచి చూసి, \"పండ్లే ఇంత తియ్యగా ఉంటే, కోతి గుండె ఇంకా తియ్యగా ఉంటుంది. తీసుకురా!\" అంది.",
+        "ta": "பேராசைக்கார மனைவி பழங்களைச் சுவைத்து, \"பழமே இவ்வளவு இனிப்பு என்றால், குரங்கின் இதயம் இன்னும் இனிக்கும். கொண்டு வா!\" என்றது."
+      }
+    },
+    {
+      "id": "s04",
+      "visual": "wide shot of the monkey happily riding on the crocodile's back across a broad misty river, distant palm trees and a temple silhouette on the far bank, soft pastel morning, peaceful but uneasy",
+      "characters": ["monkey", "crocodile"],
+      "camera": "pan-left",
+      "effect": "mist",
+      "transition": "fade",
+      "captionPosition": "bottom",
+      "animate": true,
+      "motion": "the crocodile swims slowly forward leaving gentle ripples, the monkey's tail sways, mist drifts across the water",
+      "narration": {
+        "en": "So the crocodile invited the monkey home, carrying him on his back.",
+        "hi": "तो मगरमच्छ बंदर को अपनी पीठ पर बिठाकर घर ले चला।",
+        "te": "మొసలి కోతిని తన వీపుపై ఎక్కించుకుని ఇంటికి బయలుదేరింది.",
+        "ta": "முதலை குரங்கைத் தன் முதுகில் ஏற்றிக்கொண்டு வீட்டுக்குப் புறப்பட்டது."
+      }
+    },
+    {
+      "id": "s05",
+      "visual": "close-up of the monkey's shocked face with wide amber eyes, clinging to the crocodile's back in the middle of deep dark water, the crocodile's head turned back with a guilty look, overcast sky, sudden danger",
+      "characters": ["monkey", "crocodile"],
+      "camera": "zoom-in",
+      "effect": "water",
+      "transition": "none",
+      "captionPosition": "bottom",
+      "animate": false,
+      "motion": "",
+      "narration": {
+        "en": "Midway, the crocodile confessed. \"My wife wants to eat your heart.\"",
+        "hi": "बीच नदी में मगरमच्छ बोला, \"मेरी पत्नी तुम्हारा दिल खाना चाहती है।\"",
+        "te": "నది మధ్యలో మొసలి చెప్పింది, \"నా భార్య నీ గుండె తినాలనుకుంటోంది.\"",
+        "ta": "நடு ஆற்றில் முதலை சொன்னது, \"என் மனைவி உன் இதயத்தைத் தின்ன விரும்புகிறாள்.\""
+      }
+    },
+    {
+      "id": "s06",
+      "visual": "medium shot of the monkey sitting on the crocodile's back with a calm clever smile, one finger raised as if remembering something, the crocodile listening with a puzzled expression, sunlight breaking through clouds",
+      "characters": ["monkey", "crocodile"],
+      "camera": "static",
+      "effect": "dust",
+      "transition": "flip",
+      "captionPosition": "bottom",
+      "animate": false,
+      "motion": "",
+      "narration": {
+        "en": "The monkey stayed calm. \"Oh! My heart is up in the jamun tree. Take me back, I'll fetch it!\"",
+        "hi": "बंदर घबराया नहीं। \"अरे! मेरा दिल तो जामुन के पेड़ पर है। वापस चलो, ले आता हूँ!\"",
+        "te": "కోతి కంగారు పడలేదు. \"అయ్యో! నా గుండె నేరేడు చెట్టు మీదే ఉంది. వెనక్కి తీసుకెళ్ళు, తెచ్చిస్తాను!\"",
+        "ta": "குரங்கு பதறவில்லை. \"அடடா! என் இதயம் நாவல் மரத்தில் இருக்கிறது. திரும்ப அழைத்துச் செல், எடுத்து வருகிறேன்!\""
+      }
+    },
+    {
+      "id": "s07",
+      "visual": "dynamic low angle shot of the monkey leaping high from the river bank up into the jamun tree branches, the crocodile below in the shallow water looking up in disbelief, bright golden sunset sky, triumph",
+      "characters": ["monkey", "crocodile"],
+      "camera": "pan-up",
+      "effect": "dust",
+      "transition": "fade",
+      "captionPosition": "bottom",
+      "animate": true,
+      "motion": "the monkey lands on the branch and the leaves sway, the crocodile slowly sinks back into the water",
+      "narration": {
+        "en": "The foolish crocodile swam back. The monkey leapt into the tree, and never trusted him again.",
+        "hi": "मूर्ख मगरमच्छ लौट आया। बंदर कूदकर पेड़ पर चढ़ गया, और फिर कभी उस पर भरोसा नहीं किया।",
+        "te": "తెలివి తక్కువ మొసలి వెనక్కి ఈదుకొచ్చింది. కోతి ఒక్క గెంతులో చెట్టెక్కేసింది, మళ్ళీ ఎప్పుడూ దాన్ని నమ్మలేదు.",
+        "ta": "முட்டாள் முதலை திரும்பி வந்தது. குரங்கு தாவி மரத்தில் ஏறியது, பிறகு அதை ஒருபோதும் நம்பவில்லை."
+      }
+    }
+  ]
+}

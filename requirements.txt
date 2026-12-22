@@ -1,0 +1,5 @@
+edge-tts>=7.0.0
+mutagen>=1.47
+pillow>=9.0
+google-genai>=1.30
+openai>=1.60

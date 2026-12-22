@@ -1,0 +1,76 @@
+# Indian Story Video Studio
+
+Animated videos of **Indian stories, mythology and life lessons**, such as Panchatantra fables, Jataka tales,
+Tenali Rama, Akbar-Birbal, and 60-second retellings of the Ramayana, the Mahabharata and historical figures.
+Every story renders in **4 languages** (English, Hindi, Telugu, Tamil) and **2 formats**
+(9:16 Shorts/Reels and 16:9 YouTube).
+
+This repo includes an AI agent skill that works with **Claude Code** and **GitHub Copilot (VS Code)**:
+`.claude/skills/indian-story-video/`.
+
+## How it works
+
+```
+idea ──► story.json (script, 4 languages, scenes, characters)
+     ──► character sheets + scene images   (Gemini Nano Banana → OpenAI fallback)
+     ──► optional motion clips             (Google Veo image-to-video)
+     ──► narration + word timings          (Edge TTS, free Indian voices)
+     ──► Remotion render                   (camera moves, particles, karaoke captions,
+                                             transitions, title + moral card)
+     ──► out/<slug>_<lang>_<format>.mp4 + .srt
+```
+
+Scene timing is synced across languages, so all 4 versions are the same length. On YouTube you can
+upload one video and add the other languages as extra audio tracks.
+
+## Setup
+
+Requirements: Python 3.10+, Node.js 18+, internet access (TTS, fonts, image APIs).
+
+```bash
+bash setup.sh
+source .venv/bin/activate
+export GEMINI_API_KEY=...      # primary image provider (billing must be enabled)
+export OPENAI_API_KEY=...      # fallback image provider (optional)
+```
+
+## Use with an AI agent
+
+In Claude Code or Copilot Chat:
+
+```
+/indian-story-video all Tenali Rama and the thieves, 60 second short
+```
+
+The agent writes the script, gets your approval, and then generates the images, voice and videos.
+
+## Use manually
+
+```bash
+python pipeline/new_story.py the-thirsty-crow --source "Panchatantra"
+# edit stories/the-thirsty-crow/story.json
+python pipeline/validate.py   stories/the-thirsty-crow
+python pipeline/gen_images.py stories/the-thirsty-crow            # --provider placeholder = free test frames
+python pipeline/gen_clips.py  stories/the-thirsty-crow            # optional, paid (scenes with "animate": true)
+python pipeline/gen_voice.py  stories/the-thirsty-crow
+python pipeline/render.py     stories/the-thirsty-crow --preview --lang en --format portrait
+python pipeline/render.py     stories/the-thirsty-crow            # all languages × formats
+```
+
+Try the included example: `stories/the-monkey-and-the-crocodile`.
+
+## Layout
+
+| Path | Purpose |
+|------|---------|
+| `.claude/skills/indian-story-video/` | Agent skill: workflow plus references for story craft, art direction and languages |
+| `pipeline/` | Python scripts for images, clips, voice and render orchestration |
+| `engine/` | Remotion (React) video engine |
+| `stories/<slug>/story.json` | One story. Generated media is gitignored |
+
+## Licensing notes
+
+- [Remotion](https://www.remotion.dev/license) is free for individuals and companies with 3 or fewer employees.
+  Larger companies need a company license.
+- Edge TTS uses Microsoft's online read-aloud voices. Check the terms before you use it at large commercial scale.
+- Ancient texts are public domain, but modern translations and comic artwork are not. Retell stories in your own words.

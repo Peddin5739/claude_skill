@@ -164,7 +164,7 @@ export const Scene: React.FC<{scene: SceneProps; index: number; story: StoryProp
 					'linear-gradient(to bottom, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 60%, rgba(0,0,0,.45) 100%)',
 			}}
 		/>
-		{index === 0 ? <TitleOverlay story={story} sceneFrames={scene.durationInFrames} /> : null}
+		{index === 0 && story.captions ? <TitleOverlay story={story} sceneFrames={scene.durationInFrames} /> : null}
 		<Sequence from={scene.audioStartFrame} layout="none">
 			<Audio src={staticFile(scene.audio)} />
 		</Sequence>

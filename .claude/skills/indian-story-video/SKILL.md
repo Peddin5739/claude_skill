@@ -24,7 +24,8 @@ All commands run from the **repository root**. Python runs in `.venv` (`source .
 | 5. Voice | `python pipeline/gen_voice.py stories/<slug>` | `audio/<lang>/*.mp3` + word timings |
 | 6. Motion (paid) | `python pipeline/gen_clips.py stories/<slug>` (`--dry-run` first) | `clips/<format>/<shot>.mp4` |
 | 7. Preview | `python pipeline/render.py stories/<slug> --preview --lang en --format portrait` | Remotion Studio |
-| 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` + `out/srt/*.srt` |
+| 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` (one per language) |
+| 4-8 in one go | `python pipeline/make_video.py stories/<slug>` | portrait MP4 per language, resumable |
 
 Voice comes before motion: clip lengths are fitted to the narration length of each scene.
 API keys can live in a gitignored `.env` at the repo root (`GEMINI_API_KEY=...`, `OPENAI_API_KEY=...`).
@@ -33,6 +34,15 @@ The title is overlaid on scene 1 (no separate title card — better retention on
 
 `/indian-story-video all <idea>` = do steps 1-8 end to end. Other arguments run one step.
 Every script supports `--help`; most accept `--only s03` (one scene) and `--force` (regenerate).
+
+## AUTOMATED mode (`./auto.sh "story"` or a prompt that says AUTOMATED)
+
+No questions, no approval step. Defaults: tier `cinematic`, style `anime-action` (or what the prompt
+says), `"formats": ["portrait"]`, languages en/hi/te/ta, 6-8 scenes, every scene has 1-2 `shots`
+with a strong `motion` line (characters move: run, leap, turn, splash - not just "camera pans").
+Write + validate story.json, then `python pipeline/make_video.py stories/<slug>` (unless told the
+caller runs it). If gen_clips stops on credits/billing, report that exactly - never render stills
+silently.
 
 ## Quality tiers (`story.json > tier`) — ask the user which one
 
@@ -100,9 +110,12 @@ reason — soften violent wording ("strikes" not "kills", no blood) and retry wi
 ## Step 8: Render
 
 `render.py` builds Remotion props per language/format and renders with the engine in `engine/`.
-Flags: `--lang en,hi` `--format portrait,landscape` `--no-captions` `--music path.mp3`
-`--multi-audio` (one MP4 with every language as a switchable audio track).
-After rendering, report the output paths, durations, and the `.srt` files to the user.
+Default: one MP4 per language (its own narration, native-language timing) with **no on-screen text**
+(no subtitles, title or moral text). Cinematic stories refuse to render while any shot lacks its AI
+clip. Flags: `--lang en,hi` `--format portrait,landscape` `--captions` (burn in subtitles/title/moral)
+`--allow-stills` `--music path.mp3` `--multi-audio` (one MP4 with switchable audio tracks - most
+players only play the first track, so give users the per-language files).
+After rendering, report the output paths and durations to the user.
 
 ## Quality checklist (verify before saying "done")
 
@@ -110,7 +123,7 @@ After rendering, report the output paths, durations, and the `.srt` files to the
 - [ ] Characters look the same in every scene; deities have correct iconography (see art-direction.md).
 - [ ] Hindi/Telugu/Tamil text is native script, natural, and matches the English meaning.
 - [ ] No on-image text/watermarks from the image model.
-- [ ] Captions readable (not covering faces) — adjust `captionPosition` per scene if needed.
+- [ ] If `--captions` was used: captions readable (not covering faces) - adjust `captionPosition`.
 - [ ] Moral end card present in every language.
 
 ## Troubleshooting

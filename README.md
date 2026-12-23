@@ -15,10 +15,20 @@ idea ──► story.json (script, 4 languages, scenes, characters)
      ──► character sheets + shot keyframes (Gemini Nano Banana → OpenAI fallback)
      ──► narration + word timings          (Edge TTS, free Indian voices)
      ──► AI-animated video clips per shot  (Gemini Omni image-to-video)
-     ──► Remotion render                   (camera moves, particles, karaoke captions,
-                                             transitions, title + moral card)
-     ──► out/<slug>_<lang>_<format>.mp4 + .srt
+     ──► Remotion render                   (camera moves, particles, transitions; captions optional)
+     ──► out/<slug>_<lang>_<format>.mp4    (one video per language, its own narration)
 ```
+
+## Fully automatic: story in, videos out
+
+```bash
+./auto.sh "The story of Ekalavya and Drona"        # or: ./auto.sh -f my_story.txt
+STYLE=blockbuster-realistic ./auto.sh "..."         # live-action look (default anime-action)
+```
+
+Claude Code (headless) writes the cinematic script in en/hi/te/ta. Then `pipeline/make_video.py` makes the
+images, voices and an AI motion clip for every shot, and renders portrait MP4s with no on-screen text.
+This needs Gemini credits for the video clips. If they run out, the run stops; re-run the same command to resume.
 
 Scene timing is synced across languages, so all 4 versions are the same length. On YouTube you can
 upload one video and add the other languages as extra audio tracks.

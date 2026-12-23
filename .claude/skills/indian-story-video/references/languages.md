@@ -40,15 +40,18 @@ After changing voices, run `gen_voice.py` again (it detects the change) and re-r
   If a voice gives no word timings, words are spread proportionally across the clip.
 - Portrait: lower third, 3-5 words per line group. Landscape: bottom, up to 8 words.
 - `scenes[].captionPosition`: `"bottom"` (default), `"top"`, `"middle"` to avoid covering faces.
-- `.srt` files are written to `out/srt/` (kept out of the video folder so players don't auto-load them).
-  For YouTube long form use `--no-captions` and upload all 4 SRTs.
+- Captions are OFF by default (no subtitles, title or moral text on screen); `render.py --captions` burns them in.
+- `.srt` files are always written to `out/srt/` (kept out of the video folder so players don't auto-load them).
+  For YouTube long form upload all 4 SRTs as optional subtitles.
 
 ## Multi-language publishing
 
 Scene timings are synced across languages, so:
-- **One file, switchable languages**: `render.py <story> --multi-audio --no-captions` makes
+- **Default**: `render.py <story>` makes one MP4 per language (`out/<slug>_hi_portrait.mp4` has Hindi
+  narration, etc.). Give users these files.
+- **One file, switchable languages**: `render.py <story> --multi-audio` makes
   `out/<slug>_multi_<format>.mp4` with English/Hindi/Telugu/Tamil audio tracks (switch in VLC:
-  Audio > Audio Track; mpv: `#`). On-screen title/moral text uses the first `--lang`.
+  Audio > Audio Track; mpv: `#`). Most phone/browser players only play the first track.
 - **YouTube long form**: upload the English MP4, then add hi/te/ta as extra audio tracks
   (`out/<slug>_<lang>_landscape.m4a` via `render.py --audio-only`) where the channel has multi-language audio,
   plus all SRTs. Otherwise upload each language as its own video.

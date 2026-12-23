@@ -1,7 +1,12 @@
 """Build Remotion props and render final videos (+ .srt subtitles).
 
 python pipeline/render.py stories/<slug> [--lang en,hi] [--format portrait,landscape]
-       [--no-captions] [--music music.mp3] [--preview] [--audio-only] [--multi-audio] [--props-only]
+       [--captions] [--music music.mp3] [--preview] [--audio-only] [--multi-audio] [--props-only]
+       [--allow-stills]
+
+By default the video has NO on-screen text (no subtitles, title or moral text); --captions adds them.
+Each language is rendered as its own MP4 with that language's narration.
+Cinematic stories refuse to render while any shot is missing its AI motion clip (--allow-stills overrides).
 
 --multi-audio renders one MP4 per format with every language as a switchable audio track
 (out/<slug>_multi_<format>.mp4). Visuals (title/moral text) use the first language.
@@ -17,7 +22,7 @@ import subprocess
 from pathlib import Path
 
 from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_shots,
-                    story_dir, story_formats, story_langs, write_json)
+                    story_dir, story_formats, story_langs, story_tier, write_json)
 
 ISO639 = {"en": "eng", "hi": "hin", "te": "tel", "ta": "tam"}
 LANG_NAMES = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil"}
@@ -171,7 +176,9 @@ def main() -> None:
     ap.add_argument("story")
     ap.add_argument("--lang", default=None)
     ap.add_argument("--format", default=None)
-    ap.add_argument("--no-captions", action="store_true")
+    ap.add_argument("--captions", action="store_true", help="burn in subtitles, title and moral text")
+    ap.add_argument("--no-captions", action="store_true", help=argparse.SUPPRESS)  # default; kept for old commands
+    ap.add_argument("--allow-stills", action="store_true", help="render cinematic stories with missing clips")
     ap.add_argument("--music", default=None, help="audio file (copied into the story folder)")
     ap.add_argument("--preview", action="store_true", help="open Remotion Studio instead of rendering")
     ap.add_argument("--audio-only", action="store_true", help="render narration+music track only (.m4a)")
@@ -186,6 +193,13 @@ def main() -> None:
     fmts = parse_list(a.format, list(FORMATS), story_formats(s))
     if not (ENGINE_DIR / "node_modules").exists():
         die("engine dependencies missing - run: bash setup.sh")
+    captions = a.captions
+    if story_tier(s) == "cinematic" and not (a.allow_stills or a.props_only or a.preview or a.audio_only):
+        missing = [f"{fmt}/{sh['id']}" for fmt in fmts for sc in s["scenes"] for sh in scene_shots(sc)
+                   if not (d / "clips" / fmt / f"{sh['id']}.mp4").exists()]
+        if missing:
+            die(f"{len(missing)} shot(s) have no AI motion clip yet ({', '.join(missing[:6])}"
+                f"{' ...' if len(missing) > 6 else ''}). Run gen_clips.py first, or pass --allow-stills.")
 
     music = None
     if a.music:
@@ -207,13 +221,13 @@ def main() -> None:
     npx = shutil.which("npx") or die("npx not found - install Node.js 18+")
     if a.multi_audio:
         for fmt in fmts:
-            multi_audio(npx, d, s, out_dir, srt_dir, langs, fmt, not a.no_captions, music)
+            multi_audio(npx, d, s, out_dir, srt_dir, langs, fmt, captions, music)
         print("Done")
         return
     for fmt in fmts:
         for lang in langs:
             name = f"{s['slug']}_{lang}_{fmt}"
-            props, srt = build(d, s, lang, fmt, not a.no_captions, music)
+            props, srt = build(d, s, lang, fmt, captions, music)
             props_path = out_dir / f"{name}.props.json"
             write_json(props_path, props)
             (srt_dir / f"{name}.srt").write_text(srt, encoding="utf-8")

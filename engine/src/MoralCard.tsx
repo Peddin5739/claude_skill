@@ -19,15 +19,22 @@ export const MoralCard: React.FC<{moral: MoralProps; story: StoryProps}> = ({mor
 	const totalChars = moral.words.reduce((n, w) => n + w.text.length, 0) || 1;
 	const progress = Math.min(1, spokenChars / totalChars);
 	const textWords = moral.text.split(/\s+/);
+	const showText = story.captions;
 
 	return (
 		<AbsoluteFill style={{backgroundColor: '#120a04', overflow: 'hidden'}}>
 			{moral.image ? (
-				<AbsoluteFill style={{transform: `scale(${zoom})`, filter: 'blur(14px) brightness(.45) saturate(1.2)'}}>
+				<AbsoluteFill
+					style={{
+						transform: `scale(${zoom})`,
+						filter: showText ? 'blur(14px) brightness(.45) saturate(1.2)' : 'brightness(.8) saturate(1.1)',
+					}}
+				>
 					<Img src={staticFile(moral.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				</AbsoluteFill>
 			) : null}
 			<Effects effect="petals" />
+			{showText ? (
 			<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 9%', textAlign: 'center'}}>
 				<div
 					style={{
@@ -65,6 +72,7 @@ export const MoralCard: React.FC<{moral: MoralProps; story: StoryProps}> = ({mor
 					))}
 				</div>
 			</AbsoluteFill>
+			) : null}
 			{moral.audio ? (
 				<Sequence from={moral.audioStartFrame} layout="none">
 					<Audio src={staticFile(moral.audio)} />

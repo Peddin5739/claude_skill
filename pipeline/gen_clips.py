@@ -161,15 +161,29 @@ def main() -> None:
         prompt = motion_prompt(style, shot, cinematic)
         print(f"  {shot['id']} {fmt}: {sec}s ...", flush=True)
         if not USE_VEO:
-            try:
-                data = omni_request(client, prompt, img, FORMATS[fmt]["aspect"], sec)
-            except Exception as e:
-                msg = str(e)
-                if "NOT_FOUND" in msg or "404" in msg:
-                    die(f"{CLIP_MODEL} is not available for this API key ({msg[:200]})")
-                if "FAILED_PRECONDITION" in msg or "billing" in msg.lower():
-                    die("Video generation needs billing enabled on the Google project for this API key")
-                print(f"  {shot['id']} {fmt}: failed ({msg[:300]}) - renderer will use the still image")
+            data = None
+            for wait in (60, 120, 240, 0):
+                try:
+                    data = omni_request(client, prompt, img, FORMATS[fmt]["aspect"], sec)
+                    break
+                except Exception as e:
+                    msg = str(e)
+                    if "NOT_FOUND" in msg or "404" in msg:
+                        die(f"{CLIP_MODEL} is not available for this API key ({msg[:300]})")
+                    if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                        if wait:
+                            print(f"  rate limited, retrying in {wait}s ({msg[:200]})", flush=True)
+                            time.sleep(wait)
+                            continue
+                        die(f"Quota exhausted - re-run later; finished clips are kept ({msg[:400]})")
+                    if "402" in msg or "credits are depleted" in msg:
+                        die("Gemini prepaid credits are used up - add funds at https://aistudio.google.com/projects, "
+                            "then re-run (finished clips are kept)")
+                    if "FAILED_PRECONDITION" in msg:
+                        die(f"Video generation needs billing enabled on this API key's project ({msg[:300]})")
+                    print(f"  {shot['id']} {fmt}: failed ({msg[:300]}) - renderer will use the still image")
+                    break
+            if data is None:
                 continue
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(data)

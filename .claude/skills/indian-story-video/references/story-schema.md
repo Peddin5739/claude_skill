@@ -5,7 +5,7 @@
   "slug": "the-monkey-and-the-crocodile",          // folder name, kebab-case
   "source": "Panchatantra, Book 4",                 // shown under the title
   "style": "storybook-3d",                          // preset id or custom style sentence
-  "tier": "motion-comic",                          // motion-comic | cinematic (every shot animated by Veo)
+  "tier": "motion-comic",                          // motion-comic | cinematic (every shot AI-animated)
   "languages": ["en", "hi", "te", "ta"],
   "formats": ["portrait", "landscape"],             // portrait = 1080x1920, landscape = 1920x1080
   "fps": 30,
@@ -32,8 +32,8 @@
       "effect": "fireflies",                        // art-direction.md
       "transition": "fade",                         // into the next scene
       "captionPosition": "bottom",                  // bottom | middle | top
-      "animate": false,                             // motion-comic tier: true = generate a Veo clip
-      "motion": "",                                 // Veo motion prompt (action + camera move)
+      "animate": false,                             // motion-comic tier: true = generate an AI clip
+      "motion": "",                                 // video motion prompt (action + camera move)
       "shots": [                                    // optional: split the scene into camera cuts
         { "visual": "...", "motion": "...", "characters": ["monkey"] }  // characters/motion default to the scene's
       ],
@@ -54,7 +54,7 @@ stories/<slug>/
   characters/<id>.png                 character reference sheets
   images/portrait/<shot>.png          9:16 keyframes (s01.png or s03_1.png, ...)
   images/landscape/<shot>.png         16:9 keyframes
-  clips/<format>/<shot>.mp4           Veo clips
+  clips/<format>/<shot>.mp4           AI video clips
   audio/<lang>/<scene>.mp3            narration
   audio/<lang>/<scene>.json           {duration, words:[{text,start,end}]} seconds
   audio/<lang>/moral.mp3|json         moral narration

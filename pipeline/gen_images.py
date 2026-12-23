@@ -141,8 +141,11 @@ def save_png(data: bytes, path: Path) -> None:
 
 # ---------------------------------------------------------------- prompts
 def character_prompt(style: str, desc: str) -> str:
-    return (f"{style}. Character reference sheet of {desc}. Single character, full body, front three-quarter "
-            f"view, neutral standing pose, plain soft cream background, even studio lighting. {NO_TEXT}")
+    return (f"Character reference image of {desc}. Exactly ONE full-body figure, front three-quarter view, "
+            f"neutral standing pose, centred, on a plain empty soft cream background with even studio lighting. "
+            f"Rendering look only (ignore any scene, action or effects in it): {style}. "
+            f"No other figures, no multiple views or panels, no close-up insets, no labels, no visual effects, "
+            f"no fire, water, lightning or particles, no scenery, no props not in the description. {NO_TEXT}")
 
 
 def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose: bool, cinematic: bool) -> str:

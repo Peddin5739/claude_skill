@@ -14,7 +14,7 @@ This repo includes an AI agent skill that works with **Claude Code** and **GitHu
 idea ──► story.json (script, 4 languages, scenes, characters)
      ──► character sheets + shot keyframes (Gemini Nano Banana → OpenAI fallback)
      ──► narration + word timings          (Edge TTS, free Indian voices)
-     ──► AI-animated video clips per shot  (Google Veo image-to-video)
+     ──► AI-animated video clips per shot  (Gemini Omni image-to-video)
      ──► Remotion render                   (camera moves, particles, karaoke captions,
                                              transitions, title + moral card)
      ──► out/<slug>_<lang>_<format>.mp4 + .srt
@@ -27,8 +27,8 @@ upload one video and add the other languages as extra audio tracks.
 
 | `tier` | Result | Cost |
 |--------|--------|------|
-| `motion-comic` | AI-painted stills with camera moves, particles, cuts; Veo only on chosen scenes | images only |
-| `cinematic` | Every shot is a real AI-animated clip, with multi-shot scenes and cuts | Veo, billed per second (`gen_clips.py --dry-run` shows the total) |
+| `motion-comic` | AI-painted stills with camera moves, particles, cuts; AI clips only on chosen scenes | images only |
+| `cinematic` | Every shot is a real AI-animated clip, with multi-shot scenes and cuts | Gemini Omni video, billed per clip (`gen_clips.py --dry-run` shows the total) |
 
 Cinematic styles: `blockbuster-realistic` (photoreal live-action look) and `anime-action` (action-anime look).
 The example story uses `cinematic` + `anime-action`. Change one line to `blockbuster-realistic` for live action.
@@ -65,7 +65,7 @@ python pipeline/validate.py   stories/the-thirsty-crow
 python pipeline/gen_images.py stories/the-thirsty-crow            # --provider placeholder = free test frames
 python pipeline/gen_voice.py  stories/the-thirsty-crow
 python pipeline/gen_clips.py  stories/the-thirsty-crow --dry-run  # shows clips + seconds of video (cost)
-python pipeline/gen_clips.py  stories/the-thirsty-crow            # paid: Veo animation
+python pipeline/gen_clips.py  stories/the-thirsty-crow            # paid: AI animation (Gemini Omni)
 python pipeline/render.py     stories/the-thirsty-crow --preview --lang en --format portrait
 python pipeline/render.py     stories/the-thirsty-crow            # all languages × formats
 ```

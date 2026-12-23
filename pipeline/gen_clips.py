@@ -1,4 +1,4 @@
-"""Animate shots with Google Veo (image-to-video). PAID - billed per second of video.
+"""Animate shots with AI video (image-to-video). PAID - billed per generated video.
 
 tier "cinematic": every shot of every scene is animated (full animation).
 tier "motion-comic": only scenes with "animate": true.
@@ -6,13 +6,18 @@ Run gen_voice.py first: clip lengths are matched to the narration of each scene.
 
 python pipeline/gen_clips.py stories/<slug> [--format portrait,landscape] [--only s03,s05_2] [--force] [--dry-run]
 
-Env: GEMINI_API_KEY, VEO_MODEL (default veo-3.1-fast-generate-preview; best quality: veo-3.1-generate-preview),
-     VEO_RESOLUTION (default 720p; 1080p needs 8s clips)
+Env: GEMINI_API_KEY
+     CLIP_MODEL      default gemini-omni-1.2-flash (Gemini API, 3-15 s clips).
+                     Any id starting with "veo" (e.g. veo-3.1-generate-preview) uses Veo instead,
+                     which needs a key/project with Veo access (4/6/8 s clips).
+     CLIP_RESOLUTION default 720p (360p draft, 720p, 1080p, 4k)
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -20,8 +25,9 @@ from pathlib import Path
 from common import (FORMATS, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir, story_formats,
                     story_langs, story_tier, style_text)
 
-VEO_MODEL = os.environ.get("VEO_MODEL", "veo-3.1-fast-generate-preview")
-VEO_RESOLUTION = os.environ.get("VEO_RESOLUTION", "720p")
+CLIP_MODEL = os.environ.get("CLIP_MODEL") or os.environ.get("VEO_MODEL") or "gemini-omni-1.2-flash"
+CLIP_RESOLUTION = os.environ.get("CLIP_RESOLUTION") or os.environ.get("VEO_RESOLUTION") or "720p"
+USE_VEO = CLIP_MODEL.startswith("veo")
 VEO_DURATIONS = (4, 6, 8)
 NEGATIVE = ("text, subtitles, captions, watermark, logo, distorted faces, extra limbs, extra fingers, "
             "morphing or melting characters, changing character design, flicker, low quality, scene cut")
@@ -40,30 +46,57 @@ def scene_seconds(d: Path, s: dict, sc: dict) -> float:
     return len(sc.get("narration", {}).get("en", "").split()) / 2.6 * 1.25 + 0.8
 
 
-def veo_seconds(shot_sec: float) -> int:
-    return next((v for v in VEO_DURATIONS if v >= shot_sec), VEO_DURATIONS[-1])
+def clip_seconds(shot_sec: float) -> int:
+    if USE_VEO:
+        return next((v for v in VEO_DURATIONS if v >= shot_sec), VEO_DURATIONS[-1])
+    return max(3, min(15, math.ceil(shot_sec)))
 
 
 def motion_prompt(style: str, shot: dict, cinematic: bool) -> str:
     if cinematic:
-        return (f"{style}. Fully animated cinematic shot that starts exactly on this frame. "
-                f"Action and camera: {shot['motion'] or shot['visual']}. Fluid, expressive, physically believable "
-                f"motion with acting in the faces and bodies; hair, fur, cloth, water and particles react naturally. "
-                f"Keep every character's design, colours and proportions identical to the frame. One continuous "
-                f"shot, no cuts. {NO_TEXT}")
-    return (f"{style}. Animate this exact image with subtle, smooth, continuous motion: "
-            f"{shot['motion'] or shot['visual']}. Keep characters, colours and composition identical. "
-            f"Slow gentle camera. {NO_TEXT}")
+        p = (f"{style}. Fully animated cinematic shot that starts exactly on this frame. "
+             f"Action and camera: {shot['motion'] or shot['visual']}. Fluid, expressive, physically believable "
+             f"motion with acting in the faces and bodies; hair, fur, cloth, water and particles react naturally. "
+             f"Keep every character's design, colours and proportions identical to the frame. One continuous "
+             f"shot, no cuts. {NO_TEXT}")
+    else:
+        p = (f"{style}. Animate this exact image with subtle, smooth, continuous motion: "
+             f"{shot['motion'] or shot['visual']}. Keep characters, colours and composition identical. "
+             f"Slow gentle camera. {NO_TEXT}")
+    if not USE_VEO:  # Omni has no negative_prompt field and adds cuts/dialogue unless told not to
+        p = ("Use the provided image as the exact first frame. In a single unbroken continuous shot with no "
+             "scene cuts: " + p + " No dialogue, no speaking mouths, no voiceover, no on-screen text.")
+    return p
+
+
+def omni_request(client, prompt: str, img: Path, aspect: str, seconds: int) -> bytes:
+    it = client.interactions.create(
+        model=CLIP_MODEL,
+        input=[
+            {"type": "image", "data": base64.b64encode(img.read_bytes()).decode(), "mime_type": "image/png"},
+            {"type": "text", "text": prompt},
+        ],
+        response_format={"type": "video", "aspect_ratio": aspect, "duration": f"{seconds}s",
+                         "resolution": CLIP_RESOLUTION, "delivery": "uri"},
+        generation_config={"video_config": {"task": "image_to_video"}},
+        timeout=900,
+    )
+    v = it.output_video
+    if v is None:
+        raise RuntimeError(f"no video returned (status={getattr(it, 'status', '?')})")
+    if getattr(v, "uri", None):
+        return client.files.download(file=v.uri)
+    return base64.b64decode(v.data) if isinstance(v.data, str) else v.data
 
 
 def request(client, types, prompt: str, img: Path, aspect: str, seconds: int, full: bool):
     cfg = {"aspect_ratio": aspect, "negative_prompt": NEGATIVE}
     if full:
         cfg["duration_seconds"] = seconds
-        if VEO_RESOLUTION:
-            cfg["resolution"] = VEO_RESOLUTION
+        if CLIP_RESOLUTION:
+            cfg["resolution"] = CLIP_RESOLUTION
     op = client.models.generate_videos(
-        model=VEO_MODEL,
+        model=CLIP_MODEL,
         prompt=prompt,
         image=types.Image(image_bytes=img.read_bytes(), mime_type="image/png"),
         config=types.GenerateVideosConfig(**cfg),
@@ -96,7 +129,7 @@ def main() -> None:
             if not (cinematic or sc.get("animate")):
                 continue
             shots = scene_shots(sc)
-            sec = veo_seconds(scene_seconds(d, s, sc) / len(shots))
+            sec = clip_seconds(scene_seconds(d, s, sc) / len(shots))
             for shot in shots:
                 if only and sc["id"] not in only and shot["id"] not in only:
                     continue
@@ -107,18 +140,18 @@ def main() -> None:
         print("Nothing to animate (all clips exist, or no scenes selected)")
         return
     total = sum(j[2] for j in jobs)
-    print(f"{len(jobs)} clips, {total}s of video with {VEO_MODEL} at {VEO_RESOLUTION}")
+    print(f"{len(jobs)} clips, {total}s of video with {CLIP_MODEL} at {CLIP_RESOLUTION}")
     if a.dry_run:
         for fmt, shot, sec in jobs:
             print(f"  {shot['id']} {fmt}: {sec}s")
         return
 
     if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
-        die("GEMINI_API_KEY is required for Veo (put it in .env)")
+        die("GEMINI_API_KEY is required for video clips (put it in .env)")
     from google import genai
     from google.genai import types
 
-    client = genai.Client()
+    client = genai.Client() if USE_VEO else genai.Client(http_options={"api_version": "v1beta"})
     for fmt, shot, sec in jobs:
         img = d / "images" / fmt / f"{shot['id']}.png"
         out = d / "clips" / fmt / f"{shot['id']}.mp4"
@@ -126,7 +159,22 @@ def main() -> None:
             print(f"  skip {shot['id']} {fmt}: run gen_images.py first")
             continue
         prompt = motion_prompt(style, shot, cinematic)
-        print(f"  {shot['id']} {fmt}: {sec}s ...")
+        print(f"  {shot['id']} {fmt}: {sec}s ...", flush=True)
+        if not USE_VEO:
+            try:
+                data = omni_request(client, prompt, img, FORMATS[fmt]["aspect"], sec)
+            except Exception as e:
+                msg = str(e)
+                if "NOT_FOUND" in msg or "404" in msg:
+                    die(f"{CLIP_MODEL} is not available for this API key ({msg[:200]})")
+                if "FAILED_PRECONDITION" in msg or "billing" in msg.lower():
+                    die("Video generation needs billing enabled on the Google project for this API key")
+                print(f"  {shot['id']} {fmt}: failed ({msg[:300]}) - renderer will use the still image")
+                continue
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+            print(f"  saved {out}", flush=True)
+            continue
         try:
             op = request(client, types, prompt, img, FORMATS[fmt]["aspect"], sec, full=True)
         except Exception as e:

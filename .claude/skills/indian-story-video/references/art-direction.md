@@ -92,18 +92,18 @@ Procedural overlays rendered in Remotion (free, no API):
 
 `fade` (default), `slide` (time skip / place change), `wipe` (chapter change), `flip` (twist), `none` (hard cut for shock).
 
-## Motion clips (Veo)
+## Motion clips (Gemini Omni)
 
 `motion-comic` tier: mark at most 1-3 scenes per Short with `"animate": true` plus a `motion` sentence.
 Best: subtle, continuous motion. Avoid complex multi-step action and talking mouths.
 
 ## Cinematic shots (`tier: "cinematic"`)
 
-Split each scene into `shots` (each becomes its own keyframe image + Veo clip, hard-cut in sequence):
-- Calm/dialogue scene: 1 shot. Action, reveal or twist: 2-3 shots. Max 8 s per shot, so scenes over
-  ~8 s of narration need 2 shots.
+Split each scene into `shots` (each becomes its own keyframe image + AI video clip, hard-cut in sequence):
+- Calm/dialogue scene: 1 shot. Action, reveal or twist: 2-3 shots. Keep shots 3-8 s; longer shots
+  drift off-model.
 - Classic coverage pattern: wide/establishing → close-up reaction → action/impact.
-- Shot `visual` = the FIRST frame. Shot `motion` = what happens in the next 4-8 s:
+- Shot `visual` = the FIRST frame. Shot `motion` = what happens in the next 3-8 s:
   `[subject action] + [secondary motion: hair, cloth, water, particles] + [camera move] + [pacing]`
   e.g. `"Hanuman crouches then launches into the sky, dust and stones blast outward, his tail streams behind, camera whips up following him, slow motion at the peak"`.
 - One clear action per shot. No talking mouths, no on-screen text, no gore (safety filters block it).

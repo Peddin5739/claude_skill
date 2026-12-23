@@ -9,4 +9,4 @@ This repo produces animated Indian story videos (fables, mythology, life lessons
   Regenerate them with the scripts instead.
 - Engine code is in `engine/src` (Remotion + React + TypeScript). Run `cd engine && npx tsc --noEmit` after edits.
 - Never commit API keys or generated media. `.gitignore` already covers them.
-- Get the user's approval of the script before calling paid APIs (images, Veo).
+- Get the user's approval of the script before calling paid APIs (images, video clips).

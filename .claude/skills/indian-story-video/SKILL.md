@@ -1,6 +1,6 @@
 ---
 name: indian-story-video
-description: "Creates animated story videos about Indian stories, mythology and life lessons: Panchatantra, Jataka, Hitopadesha, Tenali Rama, Akbar-Birbal, Vikram-Betaal, Ramayana, Mahabharata, Puranas, saints and historical figures. Use when the user wants an AI video, YouTube Short, Reel, moral story, fable, kids story, mythology retelling, 60-second epic or narrated animation, including multi-language versions in English, Hindi, Telugu and Tamil. Covers the whole pipeline: script writing, translation, character-consistent images (Gemini with OpenAI fallback), optional Veo motion clips, Edge TTS narration, and Remotion rendering with camera moves, particle effects, karaoke captions, transitions and a moral end card, in 9:16 and 16:9."
+description: "Creates animated story videos about Indian stories, mythology and life lessons: Panchatantra, Jataka, Hitopadesha, Tenali Rama, Akbar-Birbal, Vikram-Betaal, Ramayana, Mahabharata, Puranas, saints and historical figures. Use when the user wants an AI video, YouTube Short, Reel, moral story, fable, kids story, mythology retelling, 60-second epic or narrated animation, including multi-language versions in English, Hindi, Telugu and Tamil. Covers the whole pipeline: script writing, translation, character-consistent images (Gemini with OpenAI fallback), AI-animated video clips (Gemini Omni), Edge TTS narration, and Remotion rendering with camera moves, particle effects, karaoke captions, transitions and a moral end card, in 9:16 and 16:9."
 argument-hint: "[new|write|images|voice|clips|render|preview|all] <story idea or slug>"
 ---
 
@@ -38,15 +38,16 @@ Every script supports `--help`; most accept `--only s03` (one scene) and `--forc
 
 | tier | What moves | Cost | Use for |
 |------|-----------|------|---------|
-| `motion-comic` (default) | Painted stills with camera moves + particle effects; Veo only on scenes with `"animate": true` | Images only (cents) | Daily Shorts, kids fables, testing |
-| `cinematic` | **Every shot is a real AI-animated video clip** (Veo image-to-video), scenes split into 1-3 shots with cuts | Veo is billed per second of video | Flagship videos, action, mythology epics |
+| `motion-comic` (default) | Painted stills with camera moves + particle effects; AI clips only on scenes with `"animate": true` | Images only (cents) | Daily Shorts, kids fables, testing |
+| `cinematic` | **Every shot is a real AI-animated video clip** (Gemini Omni image-to-video), scenes split into 1-3 shots with cuts | Video generation is billed per clip | Flagship videos, action, mythology epics |
 
 For a cinematic look pick style `blockbuster-realistic` (live-action superhero-film realism) or
 `anime-action` (premium action-anime look). Write a `shots` list for every scene with action
 (see art-direction.md "Cinematic shots"). Always run `gen_clips.py --dry-run` and tell the user the
 total seconds of video (x2 when both formats) before generating; use `--format portrait` to halve cost.
-Model: `VEO_MODEL` env (default `veo-3.1-fast-generate-preview`; best quality `veo-3.1-generate-preview`),
-`VEO_RESOLUTION=1080p` for sharper output. Be honest with the user: AI clips look close to film/anime
+Model: `CLIP_MODEL` env (default `gemini-omni-1.2-flash`, works with a normal Gemini API key; a `veo-*`
+id switches to Veo, which needs Vertex/enterprise access), `CLIP_RESOLUTION=1080p` for sharper output
+(`360p` for cheap drafts). Be honest with the user: AI clips look close to film/anime
 quality for short shots, but character consistency between shots is not studio-perfect — reference
 images + fixed character descriptions keep it close; regenerate bad shots with `--only s03_2 --force`.
 
@@ -90,8 +91,8 @@ identical timing — this allows one video with multiple audio tracks on YouTube
 
 ## Step 6: Motion clips
 
-Real AI animation via Google Veo (image-to-video), one clip per shot, duration 4/6/8 s chosen from
-the narration length. `cinematic` tier animates every shot; `motion-comic` only scenes with
+Real AI animation via Gemini Omni (image-to-video, Interactions API), one clip per shot, 3-15 s matched
+to the narration length. Generate ONE test shot first (`--only s01_1`) and check quality and billing. `cinematic` tier animates every shot; `motion-comic` only scenes with
 `"animate": true`. Clips replace the still for that shot; a missing clip falls back to the animated
 still automatically, so a partially failed run still renders. Failed shots print the safety-filter
 reason — soften violent wording ("strikes" not "kills", no blood) and retry with `--only`.
@@ -119,6 +120,6 @@ After rendering, report the output paths, durations, and the `.srt` files to the
 | Short over 60s | Shorten narration; render.py warns with per-scene seconds |
 | Indic captions show boxes | Fonts load from Google Fonts at render time — needs internet |
 | Edge TTS 403 / timeout | Retry; upgrade `pip install -U edge-tts` |
-| Veo model not found | Set `VEO_MODEL` env to a current model id |
-| Veo shot blocked (RAI filter) | Rephrase `motion`/`visual` less graphically, `--only <shot> --force` |
+| Video model not found (404) | Set `CLIP_MODEL` env to a current video model id (Veo is not on plain Gemini API keys) |
+| Clip blocked (safety filter) | Rephrase `motion`/`visual` less graphically, `--only <shot> --force` |
 | Gemini model not found | Set `GEMINI_IMAGE_MODEL` env (default `gemini-3.1-flash-image-preview`) |

@@ -1,7 +1,11 @@
 """Build Remotion props and render final videos (+ .srt subtitles).
 
 python pipeline/render.py stories/<slug> [--lang en,hi] [--format portrait,landscape]
-       [--no-captions] [--music music.mp3] [--preview] [--audio-only] [--props-only]
+       [--no-captions] [--music music.mp3] [--preview] [--audio-only] [--multi-audio] [--props-only]
+
+--multi-audio renders one MP4 per format with every language as a switchable audio track
+(out/<slug>_multi_<format>.mp4). Visuals (title/moral text) use the first language.
+Subtitles go to out/srt/ so video players don't load them automatically.
 """
 from __future__ import annotations
 
@@ -15,6 +19,8 @@ from pathlib import Path
 from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_shots,
                     story_dir, story_formats, story_langs, write_json)
 
+ISO639 = {"en": "eng", "hi": "hin", "te": "tel", "ta": "tam"}
+LANG_NAMES = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil"}
 TRANSITION_FRAMES = {"fade": 12, "slide": 15, "wipe": 15, "flip": 18, "none": 0}
 MORAL_HOLD = 1.2  # seconds the moral card stays after narration
 
@@ -127,6 +133,39 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
     return props, srt_text
 
 
+def multi_audio(npx: str, d: Path, s: dict, out_dir: Path, srt_dir: Path, langs: list[str], fmt: str,
+                captions: bool, music: str | None) -> None:
+    """Render the video once, every language's audio separately, then mux them as audio tracks."""
+    tracks = []
+    for i, lang in enumerate(langs):
+        name = f"{s['slug']}_{lang}_{fmt}"
+        props, srt = build(d, s, lang, fmt, captions and i == 0, music)
+        props_path = out_dir / f"{name}.props.json"
+        write_json(props_path, props)
+        (srt_dir / f"{name}.srt").write_text(srt, encoding="utf-8")
+        target = out_dir / (f"{name}.mp4" if i == 0 else f"{name}.m4a")
+        cmd = [npx, "remotion", "render", "src/index.ts", "Story", str(target),
+               f"--props={props_path}", f"--public-dir={d}"]
+        if i:
+            cmd.append("--codec=aac")
+        print(f"{name}: {props['totalFrames'] / props['fps']:.1f}s ({'video' if i == 0 else 'audio'})")
+        subprocess.run(cmd, cwd=ENGINE_DIR, check=True)
+        tracks.append(target)
+
+    out = out_dir / f"{s['slug']}_multi_{fmt}.mp4"
+    cmd = [npx, "remotion", "ffmpeg", "-y", "-v", "error"]
+    for t in tracks:
+        cmd += ["-i", str(t)]
+    cmd += ["-map", "0:v"] + [x for k in range(len(tracks)) for x in ("-map", f"{k}:a")] + ["-c", "copy"]
+    for k, lang in enumerate(langs):
+        cmd += [f"-metadata:s:a:{k}", f"language={ISO639[lang]}",
+                f"-metadata:s:a:{k}", f"title={LANG_NAMES[lang]}",
+                f"-disposition:a:{k}", "default" if k == 0 else "0"]
+    cmd += ["-movflags", "+faststart", str(out)]
+    subprocess.run(cmd, cwd=ENGINE_DIR, check=True)
+    print(f"  -> {out} (audio tracks: {', '.join(LANG_NAMES[l] for l in langs)})")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("story")
@@ -136,6 +175,8 @@ def main() -> None:
     ap.add_argument("--music", default=None, help="audio file (copied into the story folder)")
     ap.add_argument("--preview", action="store_true", help="open Remotion Studio instead of rendering")
     ap.add_argument("--audio-only", action="store_true", help="render narration+music track only (.m4a)")
+    ap.add_argument("--multi-audio", action="store_true",
+                    help="one MP4 per format with all languages as switchable audio tracks")
     ap.add_argument("--props-only", action="store_true", help="write props JSON without rendering")
     a = ap.parse_args()
 
@@ -159,15 +200,23 @@ def main() -> None:
         music = s["music"]
 
     out_dir = d / "out"
-    out_dir.mkdir(exist_ok=True)
+    srt_dir = out_dir / "srt"
+    srt_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.srt"):  # older versions wrote SRTs next to the MP4 (players auto-load them)
+        old.replace(srt_dir / old.name)
     npx = shutil.which("npx") or die("npx not found - install Node.js 18+")
+    if a.multi_audio:
+        for fmt in fmts:
+            multi_audio(npx, d, s, out_dir, srt_dir, langs, fmt, not a.no_captions, music)
+        print("Done")
+        return
     for fmt in fmts:
         for lang in langs:
             name = f"{s['slug']}_{lang}_{fmt}"
             props, srt = build(d, s, lang, fmt, not a.no_captions, music)
             props_path = out_dir / f"{name}.props.json"
             write_json(props_path, props)
-            (out_dir / f"{name}.srt").write_text(srt, encoding="utf-8")
+            (srt_dir / f"{name}.srt").write_text(srt, encoding="utf-8")
             secs = props["totalFrames"] / props["fps"]
             print(f"{name}: {secs:.1f}s, {len(props['scenes'])} scenes")
             if a.props_only:

@@ -79,7 +79,7 @@ async def run(a) -> None:
     s = load_story(d)
     langs = parse_list(a.lang, LANGS, story_langs(s))
     only = set(a.only.split(",")) if a.only else None
-    rate, pitch = s.get("voiceRate", "+8%"), s.get("voicePitch", "+0Hz")
+    rate, pitch = s.get("voiceRate", "+0%"), s.get("voicePitch", "+0Hz")
     sem = asyncio.Semaphore(4)
     tasks = []
     for lang in langs:

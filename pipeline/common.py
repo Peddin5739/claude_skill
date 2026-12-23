@@ -32,11 +32,14 @@ FORMATS = {
     "landscape": {"width": 1920, "height": 1080, "aspect": "16:9", "openai_size": "1536x1024"},
 }
 
+# Ava Multilingual is the most natural free Edge voice and speaks all four languages
+# (one consistent narrator). Native alternatives: en-IN-NeerjaExpressiveNeural, hi-IN-SwaraNeural,
+# te-IN-ShrutiNeural, ta-IN-PallaviNeural.
 DEFAULT_VOICES = {
-    "en": "en-IN-NeerjaNeural",
-    "hi": "hi-IN-SwaraNeural",
-    "te": "te-IN-ShrutiNeural",
-    "ta": "ta-IN-PallaviNeural",
+    "en": "en-US-AvaMultilingualNeural",
+    "hi": "en-US-AvaMultilingualNeural",
+    "te": "en-US-AvaMultilingualNeural",
+    "ta": "en-US-AvaMultilingualNeural",
 }
 
 MORAL_LABELS = {"en": "Moral", "hi": "सीख", "te": "నీతి", "ta": "நீதி"}

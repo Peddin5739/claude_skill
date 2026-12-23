@@ -2,20 +2,25 @@
 
 ## Supported languages
 
-| code | Language | Female voice (default) | Male voice | Caption font | Moral label |
-|------|----------|------------------------|------------|--------------|-------------|
-| `en` | English (India) | `en-IN-NeerjaNeural` | `en-IN-PrabhatNeural` | Baloo 2 | Moral |
-| `hi` | Hindi | `hi-IN-SwaraNeural` | `hi-IN-MadhurNeural` | Baloo 2 (Devanagari) | सीख |
-| `te` | Telugu | `te-IN-ShrutiNeural` | `te-IN-MohanNeural` | Baloo Tammudu 2 | నీతి |
-| `ta` | Tamil | `ta-IN-PallaviNeural` | `ta-IN-ValluvarNeural` | Baloo Thambi 2 | நீதி |
+| code | Language | Default narrator | Native female / male | Caption font | Moral label |
+|------|----------|------------------|----------------------|--------------|-------------|
+| `en` | English | `en-US-AvaMultilingualNeural` | `en-IN-NeerjaExpressiveNeural` / `en-IN-PrabhatNeural` | Baloo 2 | Moral |
+| `hi` | Hindi | `en-US-AvaMultilingualNeural` | `hi-IN-SwaraNeural` / `hi-IN-MadhurNeural` | Baloo 2 (Devanagari) | सीख |
+| `te` | Telugu | `en-US-AvaMultilingualNeural` | `te-IN-ShrutiNeural` / `te-IN-MohanNeural` | Baloo Tammudu 2 | నీతి |
+| `ta` | Tamil | `en-US-AvaMultilingualNeural` | `ta-IN-PallaviNeural` / `ta-IN-ValluvarNeural` | Baloo Thambi 2 | நீதி |
+
+Ava Multilingual is the most natural-sounding free Edge voice and auto-detects the language of the
+text, so one narrator voices every language. If a listener prefers a native Indian accent, switch that
+language to its native voice. `en-US-AndrewMultilingualNeural` (male) works for en/hi but fails on Telugu.
 
 Override per story in `story.json`:
 ```json
-"voices": { "en": "en-IN-PrabhatNeural", "hi": "hi-IN-MadhurNeural" },
-"voiceRate": "+8%",
+"voices": { "hi": "hi-IN-MadhurNeural" },
+"voiceRate": "+0%",
 "voicePitch": "+0Hz"
 ```
-List all voices: `.venv/bin/edge-tts --list-voices | grep -E "en-IN|hi-IN|te-IN|ta-IN"`.
+List all voices: `.venv/bin/edge-tts --list-voices | grep -E "Multilingual|en-IN|hi-IN|te-IN|ta-IN"`.
+After changing voices, run `gen_voice.py` again (it detects the change) and re-render.
 
 ## Translation rules
 
@@ -35,12 +40,15 @@ List all voices: `.venv/bin/edge-tts --list-voices | grep -E "en-IN|hi-IN|te-IN|
   If a voice gives no word timings, words are spread proportionally across the clip.
 - Portrait: lower third, 3-5 words per line group. Landscape: bottom, up to 8 words.
 - `scenes[].captionPosition`: `"bottom"` (default), `"top"`, `"middle"` to avoid covering faces.
-- `.srt` files are written next to each MP4 for YouTube upload (better than burned-in for long form —
-  use `--no-captions` and upload all 4 SRTs).
+- `.srt` files are written to `out/srt/` (kept out of the video folder so players don't auto-load them).
+  For YouTube long form use `--no-captions` and upload all 4 SRTs.
 
 ## Multi-language publishing
 
 Scene timings are synced across languages, so:
+- **One file, switchable languages**: `render.py <story> --multi-audio --no-captions` makes
+  `out/<slug>_multi_<format>.mp4` with English/Hindi/Telugu/Tamil audio tracks (switch in VLC:
+  Audio > Audio Track; mpv: `#`). On-screen title/moral text uses the first `--lang`.
 - **YouTube long form**: upload the English MP4, then add hi/te/ta as extra audio tracks
   (`out/<slug>_<lang>_landscape.m4a` via `render.py --audio-only`) where the channel has multi-language audio,
   plus all SRTs. Otherwise upload each language as its own video.

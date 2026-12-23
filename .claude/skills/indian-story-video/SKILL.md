@@ -24,7 +24,7 @@ All commands run from the **repository root**. Python runs in `.venv` (`source .
 | 5. Voice | `python pipeline/gen_voice.py stories/<slug>` | `audio/<lang>/*.mp3` + word timings |
 | 6. Motion (paid) | `python pipeline/gen_clips.py stories/<slug>` (`--dry-run` first) | `clips/<format>/<shot>.mp4` |
 | 7. Preview | `python pipeline/render.py stories/<slug> --preview --lang en --format portrait` | Remotion Studio |
-| 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` + `.srt` |
+| 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` + `out/srt/*.srt` |
 
 Voice comes before motion: clip lengths are fitted to the narration length of each scene.
 API keys can live in a gitignored `.env` at the repo root (`GEMINI_API_KEY=...`, `OPENAI_API_KEY=...`).
@@ -100,7 +100,8 @@ reason — soften violent wording ("strikes" not "kills", no blood) and retry wi
 ## Step 8: Render
 
 `render.py` builds Remotion props per language/format and renders with the engine in `engine/`.
-Flags: `--lang en,hi` `--format portrait,landscape` `--no-captions` `--music path.mp3`.
+Flags: `--lang en,hi` `--format portrait,landscape` `--no-captions` `--music path.mp3`
+`--multi-audio` (one MP4 with every language as a switchable audio track).
 After rendering, report the output paths, durations, and the `.srt` files to the user.
 
 ## Quality checklist (verify before saying "done")

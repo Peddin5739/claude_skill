@@ -138,17 +138,17 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
     return props, srt_text
 
 
-def multi_audio(npx: str, d: Path, s: dict, out_dir: Path, srt_dir: Path, langs: list[str], fmt: str,
+def multi_audio(npx: str, d: Path, s: dict, out_dir: Path, build_dir: Path, langs: list[str], fmt: str,
                 captions: bool, music: str | None) -> None:
     """Render the video once, every language's audio separately, then mux them as audio tracks."""
     tracks = []
     for i, lang in enumerate(langs):
         name = f"{s['slug']}_{lang}_{fmt}"
         props, srt = build(d, s, lang, fmt, captions and i == 0, music)
-        props_path = out_dir / f"{name}.props.json"
+        props_path = build_dir / f"{name}.props.json"
         write_json(props_path, props)
-        (srt_dir / f"{name}.srt").write_text(srt, encoding="utf-8")
-        target = out_dir / (f"{name}.mp4" if i == 0 else f"{name}.m4a")
+        (build_dir / "srt" / f"{name}.srt").write_text(srt, encoding="utf-8")
+        target = (out_dir / f"{name}.mp4") if i == 0 else (build_dir / f"{name}.m4a")
         cmd = [npx, "remotion", "render", "src/index.ts", "Story", str(target),
                f"--props={props_path}", f"--public-dir={d}"]
         if i:
@@ -213,24 +213,23 @@ def main() -> None:
     elif s.get("music") and (d / s["music"]).exists():
         music = s["music"]
 
-    out_dir = d / "out"
-    srt_dir = out_dir / "srt"
-    srt_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob("*.srt"):  # older versions wrote SRTs next to the MP4 (players auto-load them)
-        old.replace(srt_dir / old.name)
+    out_dir = d / "out"  # finished videos only
+    build_dir = d / "build"  # props JSON, subtitles (.srt), intermediate audio
+    (build_dir / "srt").mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(exist_ok=True)
     npx = shutil.which("npx") or die("npx not found - install Node.js 18+")
     if a.multi_audio:
         for fmt in fmts:
-            multi_audio(npx, d, s, out_dir, srt_dir, langs, fmt, captions, music)
+            multi_audio(npx, d, s, out_dir, build_dir, langs, fmt, captions, music)
         print("Done")
         return
     for fmt in fmts:
         for lang in langs:
             name = f"{s['slug']}_{lang}_{fmt}"
             props, srt = build(d, s, lang, fmt, captions, music)
-            props_path = out_dir / f"{name}.props.json"
+            props_path = build_dir / f"{name}.props.json"
             write_json(props_path, props)
-            (srt_dir / f"{name}.srt").write_text(srt, encoding="utf-8")
+            (build_dir / "srt" / f"{name}.srt").write_text(srt, encoding="utf-8")
             secs = props["totalFrames"] / props["fps"]
             print(f"{name}: {secs:.1f}s, {len(props['scenes'])} scenes")
             if a.props_only:
@@ -239,7 +238,7 @@ def main() -> None:
             if a.preview:
                 subprocess.run([npx, "remotion", "studio", "src/index.ts", *common], cwd=ENGINE_DIR, check=True)
                 return
-            target = out_dir / (f"{name}.m4a" if a.audio_only else f"{name}.mp4")
+            target = (build_dir / f"{name}.m4a") if a.audio_only else (out_dir / f"{name}.mp4")
             cmd = [npx, "remotion", "render", "src/index.ts", "Story", str(target), *common]
             if a.audio_only:
                 cmd.append("--codec=aac")

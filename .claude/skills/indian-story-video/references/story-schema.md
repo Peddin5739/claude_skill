@@ -58,6 +58,7 @@ stories/<slug>/
   audio/<lang>/<scene>.mp3            narration
   audio/<lang>/<scene>.json           {duration, words:[{text,start,end}]} seconds
   audio/<lang>/moral.mp3|json         moral narration
-  out/<slug>_<lang>_<format>.mp4      final videos
-  out/<slug>_<lang>_<format>.srt      subtitles
+  out/<slug>_<lang>_<format>.mp4      final videos (nothing else goes in out/)
+  build/srt/<slug>_<lang>_<format>.srt  subtitles
+  build/*.props.json, build/*.m4a     render inputs, audio-only tracks
 ```

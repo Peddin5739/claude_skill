@@ -1,4 +1,5 @@
-"""One command: story.json -> finished videos (one MP4 per language, its own narration, no on-screen text).
+"""One command: story.json -> finished videos (one MP4 per language, its own narration, no on-screen text,
+plus <slug>_multi_<format>.mp4 with all languages as switchable audio tracks).
 
 python pipeline/make_video.py stories/<slug> [--format portrait] [--lang en,hi,te,ta] [--allow-stills]
 
@@ -41,6 +42,9 @@ def main() -> None:
     step("gen_voice", d, *lang)
     step("gen_clips", d, *fmt)
     step("render", d, *fmt, *lang, *(["--allow-stills"] if a.allow_stills else []),
+         *(["--captions"] if a.captions else []))
+    # one extra file with every language as a switchable audio track (VLC: Audio > Audio Track)
+    step("render", d, *fmt, *lang, "--multi-audio", *(["--allow-stills"] if a.allow_stills else []),
          *(["--captions"] if a.captions else []))
     print(f"\nVideos: {Path(d) / 'out'}")
 

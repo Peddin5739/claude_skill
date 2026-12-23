@@ -11,6 +11,9 @@ Env: GEMINI_API_KEY
                      Any id starting with "veo" (e.g. veo-3.1-generate-preview) uses Veo instead,
                      which needs a key/project with Veo access (4/6/8 s clips).
      CLIP_RESOLUTION default 720p (360p draft, 720p, 1080p, 4k)
+     CLIP_TASK       default reference_to_video: the keyframe + character sheets are references, so the
+                     model animates a real shot (characters act, camera moves) instead of wobbling a
+                     still. image_to_video = lock the keyframe as frame 1 (less motion).
 """
 from __future__ import annotations
 
@@ -22,11 +25,12 @@ import os
 import time
 from pathlib import Path
 
-from common import (FORMATS, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir, story_formats,
-                    story_langs, story_tier, style_text)
+from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir,
+                    story_formats, story_langs, story_tier, style_text)
 
 CLIP_MODEL = os.environ.get("CLIP_MODEL") or os.environ.get("VEO_MODEL") or "gemini-omni-1.2-flash"
 CLIP_RESOLUTION = os.environ.get("CLIP_RESOLUTION") or os.environ.get("VEO_RESOLUTION") or "720p"
+CLIP_TASK = os.environ.get("CLIP_TASK") or "reference_to_video"
 USE_VEO = CLIP_MODEL.startswith("veo")
 VEO_DURATIONS = (4, 6, 8)
 NEGATIVE = ("text, subtitles, captions, watermark, logo, distorted faces, extra limbs, extra fingers, "
@@ -47,38 +51,50 @@ def scene_seconds(d: Path, s: dict, sc: dict) -> float:
 
 
 def clip_seconds(shot_sec: float) -> int:
+    # +1.5 s headroom: the renderer cuts shots on word boundaries, so a shot can run a bit longer than
+    # the even split; a clip must never be shorter than its shot (no slow-motion, no frozen frames)
     if USE_VEO:
-        return next((v for v in VEO_DURATIONS if v >= shot_sec), VEO_DURATIONS[-1])
-    return max(3, min(15, math.ceil(shot_sec)))
+        return next((v for v in VEO_DURATIONS if v >= shot_sec + 1.5), VEO_DURATIONS[-1])
+    return max(4, min(15, math.ceil(shot_sec + 1.5)))
 
 
-def motion_prompt(style: str, shot: dict, cinematic: bool) -> str:
+def motion_prompt(style: str, shot: dict, cinematic: bool, fmt: str, chars: list[dict]) -> str:
+    action = shot["motion"] or shot["visual"]
     if cinematic:
-        p = (f"{style}. Fully animated cinematic shot that starts exactly on this frame. "
-             f"Action and camera: {shot['motion'] or shot['visual']}. Fluid, expressive, physically believable "
-             f"motion with acting in the faces and bodies; hair, fur, cloth, water and particles react naturally. "
-             f"Keep every character's design, colours and proportions identical to the frame. One continuous "
-             f"shot, no cuts. {NO_TEXT}")
+        p = (f"{style}. Fully hand-animated feature-film shot, not a moving still: the characters really act - "
+             f"bodies, limbs, heads, eyes and expressions move with weight, anticipation and follow-through, at "
+             f"a natural speed. Scene: {shot['visual']}. Action and camera: {action}. The camera moves with "
+             f"purpose (dolly, pan, tilt or tracking) and reveals depth and parallax. Keep every character's "
+             f"design, colours and proportions on-model. One continuous shot, no cuts. {FULL_FRAME[fmt]} {NO_TEXT}")
     else:
         p = (f"{style}. Animate this exact image with subtle, smooth, continuous motion: "
-             f"{shot['motion'] or shot['visual']}. Keep characters, colours and composition identical. "
+             f"{action}. Keep characters, colours and composition identical. "
              f"Slow gentle camera. {NO_TEXT}")
-    if not USE_VEO:  # Omni has no negative_prompt field and adds cuts/dialogue unless told not to
+    if USE_VEO:
+        return p
+    # Omni has no negative_prompt field and adds cuts/dialogue unless told not to
+    if CLIP_TASK == "reference_to_video":
+        refs = "Reference image 1 is the keyframe: match its setting, lighting, colours and framing."
+        refs += "".join(f" Reference image {i + 2} is the character {c['id']} ({c['description']})."
+                         for i, c in enumerate(chars))
+        p = refs + " Make one single unbroken continuous shot with no scene cuts: " + p
+    else:
         p = ("Use the provided image as the exact first frame. In a single unbroken continuous shot with no "
-             "scene cuts: " + p + " No dialogue, no speaking mouths, no voiceover, no on-screen text.")
-    return p
+             "scene cuts: " + p)
+    return p + " No dialogue, no speaking mouths, no voiceover, no music, no on-screen text."
 
 
-def omni_request(client, prompt: str, img: Path, aspect: str, seconds: int) -> bytes:
+def omni_request(client, prompt: str, imgs: list[Path], aspect: str, seconds: int, task: str) -> bytes:
     it = client.interactions.create(
         model=CLIP_MODEL,
         input=[
-            {"type": "image", "data": base64.b64encode(img.read_bytes()).decode(), "mime_type": "image/png"},
+            *({"type": "image", "data": base64.b64encode(p.read_bytes()).decode(), "mime_type": "image/png"}
+              for p in imgs),
             {"type": "text", "text": prompt},
         ],
         response_format={"type": "video", "aspect_ratio": aspect, "duration": f"{seconds}s",
                          "resolution": CLIP_RESOLUTION, "delivery": "uri"},
-        generation_config={"video_config": {"task": "image_to_video"}},
+        generation_config={"video_config": {"task": task}},
         timeout=900,
     )
     v = it.output_video
@@ -152,22 +168,31 @@ def main() -> None:
     from google.genai import types
 
     client = genai.Client() if USE_VEO else genai.Client(http_options={"api_version": "v1beta"})
+    chars = {c["id"]: c for c in s.get("characters", [])}
     for fmt, shot, sec in jobs:
         img = d / "images" / fmt / f"{shot['id']}.png"
         out = d / "clips" / fmt / f"{shot['id']}.mp4"
         if not img.exists():
             print(f"  skip {shot['id']} {fmt}: run gen_images.py first")
             continue
-        prompt = motion_prompt(style, shot, cinematic)
-        print(f"  {shot['id']} {fmt}: {sec}s ...", flush=True)
+        sh_chars = [chars[c] for c in shot["characters"]
+                    if c in chars and (d / "characters" / f"{c}.png").exists()][:3]
+        task = CLIP_TASK if cinematic else "image_to_video"
+        imgs = [img] + ([d / "characters" / f"{c['id']}.png" for c in sh_chars] if task == "reference_to_video" else [])
+        print(f"  {shot['id']} {fmt}: {sec}s ({task}) ...", flush=True)
         if not USE_VEO:
             data = None
             for wait in (60, 120, 240, 0):
                 try:
-                    data = omni_request(client, prompt, img, FORMATS[fmt]["aspect"], sec)
+                    prompt = motion_prompt(style, shot, cinematic, fmt, sh_chars if task == "reference_to_video" else [])
+                    data = omni_request(client, prompt, imgs, FORMATS[fmt]["aspect"], sec, task)
                     break
                 except Exception as e:
                     msg = str(e)
+                    if task == "reference_to_video" and ("INVALID_ARGUMENT" in msg or "400" in msg):
+                        print(f"  reference_to_video rejected ({msg[:200]}) - using image_to_video", flush=True)
+                        task, imgs = "image_to_video", [img]
+                        continue
                     if "NOT_FOUND" in msg or "404" in msg:
                         die(f"{CLIP_MODEL} is not available for this API key ({msg[:300]})")
                     if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
@@ -189,6 +214,7 @@ def main() -> None:
             out.write_bytes(data)
             print(f"  saved {out}", flush=True)
             continue
+        prompt = motion_prompt(style, shot, cinematic, fmt, [])
         try:
             op = request(client, types, prompt, img, FORMATS[fmt]["aspect"], sec, full=True)
         except Exception as e:

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from common import (FORMATS, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir, story_formats,
+from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir, story_formats,
                     story_tier, style_text)
 
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
@@ -163,6 +163,7 @@ def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose:
         lines.append("Vertical 9:16 composition, main subject in the upper two-thirds, calm lower third.")
     else:
         lines.append("Wide 16:9 cinematic composition, subject slightly off-centre, calm bottom strip.")
+    lines.append(FULL_FRAME[fmt])
     lines.append(NO_TEXT)
     return " ".join(lines)
 

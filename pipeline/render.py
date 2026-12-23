@@ -69,9 +69,32 @@ def srt_time(t: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | None) -> tuple[dict, str]:
+def shot_lengths(total: int, n: int, words: list[dict], audio_start: int, fps: int) -> list[int]:
+    """Split a scene into n shots, moving each cut to the nearest pause between words so the picture
+    changes with the narration instead of mid-word."""
+    if n == 1:
+        return [total]
+    gaps = [audio_start + round((a["end"] + b["start"]) / 2 * fps) for a, b in zip(words, words[1:])]
+    cuts, prev = [], 0
+    for k in range(1, n):
+        ideal = round(total * k / n)
+        near = [g for g in gaps if prev + fps < g < total - fps * (n - k)]
+        cut = min(near, key=lambda g: abs(g - ideal)) if near else ideal
+        if abs(cut - ideal) > fps * 1.2:  # no pause close by: keep the even split
+            cut = ideal
+        cuts.append(cut)
+        prev = cut
+    edges = [0, *cuts, total]
+    return [b - a for a, b in zip(edges, edges[1:])]
+
+
+def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | None,
+          sync_langs: list[str] | None = None) -> tuple[dict, str]:
+    """sync_langs: languages whose narration sets scene length. A single-language video uses only its
+    own narration (tight sync); multi-audio uses all, so every track fits the same picture."""
     fps = int(s.get("fps", 30))
-    all_langs = story_langs(s)
+    all_langs = sync_langs or [lang]
+    cinematic = story_tier(s) == "cinematic"
     scenes, srt, start = [], [], 0
     n = len(s["scenes"])
     prev_t = 0
@@ -84,7 +107,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
         audio_start = prev_t + (4 if i == 0 else 3)
         dur = audio_start + math.ceil(synced_duration(d, all_langs, sc["id"]) * fps) + t_out + 5
         shot_list = scene_shots(sc)
-        base, extra = divmod(dur, len(shot_list))
+        lengths = shot_lengths(dur, len(shot_list), meta["words"], audio_start, fps)
         shots = []
         for k, sh in enumerate(shot_list):
             image = f"images/{fmt}/{sh['id']}.png"
@@ -95,11 +118,12 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
                 "id": sh["id"], "image": image,
                 "clip": f"clips/{fmt}/{sh['id']}.mp4" if clip.exists() else None,
                 "clipDuration": clip_duration(clip) if clip.exists() else 0,
-                "durationInFrames": base + (1 if k < extra else 0),
+                "durationInFrames": lengths[k],
             })
         scenes.append({
             "id": sc["id"], "shots": shots,
-            "camera": sc.get("camera", "zoom-in"), "effect": sc.get("effect", "none"),
+            # particle overlays (water/dust/fire...) only dress up stills; never on real animation
+            "camera": sc.get("camera", "zoom-in"), "effect": "none" if cinematic else sc.get("effect", "none"),
             "transition": tr, "transitionFrames": t_out,
             "captionPosition": sc.get("captionPosition", "bottom"),
             "durationInFrames": dur, "audio": f"audio/{lang}/{sc['id']}.mp3",
@@ -144,7 +168,7 @@ def multi_audio(npx: str, d: Path, s: dict, out_dir: Path, build_dir: Path, lang
     tracks = []
     for i, lang in enumerate(langs):
         name = f"{s['slug']}_{lang}_{fmt}"
-        props, srt = build(d, s, lang, fmt, captions and i == 0, music)
+        props, srt = build(d, s, lang, fmt, captions and i == 0, music, langs)
         props_path = build_dir / f"{name}.props.json"
         write_json(props_path, props)
         (build_dir / "srt" / f"{name}.srt").write_text(srt, encoding="utf-8")

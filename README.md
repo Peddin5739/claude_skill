@@ -30,8 +30,31 @@ Claude Code (headless) writes the cinematic script in en/hi/te/ta. Then `pipelin
 images, voices and an AI motion clip for every shot, and renders portrait MP4s with no on-screen text.
 This needs Gemini credits for the video clips. If they run out, the run stops; re-run the same command to resume.
 
-Scene timing is synced across languages, so all 4 versions are the same length. On YouTube you can
-upload one video and add the other languages as extra audio tracks.
+Each language's video is timed to its own narration (shot cuts land on pauses in the voice).
+`out/<slug>_multi_portrait.mp4` has all languages as switchable audio tracks (VLC: Audio > Audio Track).
+
+## Claude Desktop (any story, from chat)
+
+`pipeline/mcp_server.py` is a local MCP server that gives Claude Desktop these tools:
+`get_story_video_guide`, `create_story_video`, `video_status`, `resume_video`, `redo_shots`, `list_story_videos`.
+Add it to `~/.config/Claude/claude_desktop_config.json` (Linux; macOS: `~/Library/Application Support/Claude/`),
+then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "indian-story-video": {
+      "command": "/ABSOLUTE/PATH/claude_skill/.venv/bin/python",
+      "args": ["/ABSOLUTE/PATH/claude_skill/pipeline/mcp_server.py"]
+    }
+  }
+}
+```
+
+Then in a chat: *"Make a video of this story: ..."*. Claude writes the 4-language script and starts the
+job; ask *"status?"* any time. Videos land in `stories/<slug>/out/`. Bad shot? *"redo shot s03_2"*.
+
+For Claude Code from any folder: `ln -s "$PWD/.claude/skills/indian-story-video" ~/.claude/skills/`.
 
 ## Quality tiers
 

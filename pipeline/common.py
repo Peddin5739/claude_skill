@@ -63,10 +63,19 @@ STYLES = {
     "hair, fur, armour and fabric textures, dramatic volumetric god rays and rim light, high-contrast "
     "teal-and-orange colour grade, anamorphic lens flares, shallow depth of field, premium VFX quality, "
     "epic scale, ancient India",
-    "anime-action": "Premium Japanese anime feature-film frame, crisp cel-shaded characters with sharp clean "
-    "line art and intense expressive eyes, richly painted detailed backgrounds with 3D depth, dramatic "
-    "high-contrast lighting, stylised flowing elemental effects (water, fire, wind, lightning) as painterly "
-    "swirls, dynamic low and dutch camera angles, ancient India",
+    "anime-action": "High-budget theatrical Japanese anime film frame (top-tier studio TV/film production "
+    "quality): clean precise line art, cel shading with soft gradient shadows, expressive eyes and faces, "
+    "lush hand-painted backgrounds composited with real 3D depth, cinematic lighting, atmosphere and colour "
+    "grade, dynamic camera angles, ancient India. Grounded and natural: no magic, no stylised elemental "
+    "swirls or fire/water/wind/lightning effects unless the story literally has them",
+}
+
+# every keyframe and clip must fill the whole frame (Gemini sometimes returns stacked comic panels)
+FULL_FRAME = {
+    "portrait": "ONE single continuous full-bleed vertical 9:16 image filling the entire frame edge to edge: "
+    "no panels, no split screen, no stacked images, no borders, no letterboxing.",
+    "landscape": "ONE single continuous full-bleed wide 16:9 image filling the entire frame edge to edge: "
+    "no panels, no split screen, no borders, no letterboxing.",
 }
 
 # motion-comic: still images + camera moves (cheap). cinematic: every shot animated with Veo (paid).

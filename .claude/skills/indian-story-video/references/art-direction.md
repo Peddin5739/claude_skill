@@ -108,8 +108,11 @@ Split each scene into `shots` (each becomes its own keyframe image + AI video cl
   e.g. `"Hanuman crouches then launches into the sky, dust and stones blast outward, his tail streams behind, camera whips up following him, slow motion at the peak"`.
 - One clear action per shot. No talking mouths, no on-screen text, no gore (safety filters block it).
 
-Anime-action techniques: extreme eye close-ups for shock, elemental swirls (fire, water, wind, lightning)
-around the hero, speed lines/whip pans, a freeze-frame-like slow-motion impact, dramatic backlight.
+Anime-action = top-tier anime film *production quality* (clean line art, fluid character animation,
+painted backgrounds, cinematic lighting) - NOT a copy of any show's powers. Never add fire/water/wind
+swirls, breathing-technique effects or magic unless the story literally contains them. Use: extreme eye
+close-ups for shock, whip pans, low hero angles, slow-motion at the key moment, dramatic backlight.
+In cinematic tier set every scene `"effect": "none"` (overlay particles are ignored on AI clips anyway).
 
 Blockbuster-realistic techniques: slow-motion hero moments, shallow depth of field, practical fire and
 dust, low-angle hero shots, sweeping crane and drone moves, sun flares, rain and sparks.

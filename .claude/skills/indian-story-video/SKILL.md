@@ -11,6 +11,12 @@ Turn a one-line idea ("Panchatantra monkey and crocodile", "Ekalavya in 60 secon
 finished MP4s in **4 languages (en, hi, te, ta) and 2 formats (9:16 Shorts, 16:9 YouTube)**.
 
 All commands run from the **repository root**. Python runs in `.venv` (`source .venv/bin/activate`).
+If this skill was loaded from `~/.claude/skills` (outside the repo), the repo root is three levels above
+the real path of this file: `dirname $(dirname $(dirname $(readlink -f ~/.claude/skills/indian-story-video/SKILL.md)))`.
+
+**Claude Desktop / MCP tools available?** (`get_story_video_guide`, `create_story_video`, `video_status`,
+`resume_video`, `redo_shots`, `list_story_videos`) - use them instead of shell commands: read the guide,
+write story.json for the user's story, call `create_story_video`, then `video_status` when asked.
 
 ## Pipeline
 
@@ -39,7 +45,8 @@ Every script supports `--help`; most accept `--only s03` (one scene) and `--forc
 
 No questions, no approval step. Defaults: tier `cinematic`, style `anime-action` (or what the prompt
 says), `"formats": ["portrait"]`, languages en/hi/te/ta, 6-8 scenes, every scene has 1-2 `shots`
-with a strong `motion` line (characters move: run, leap, turn, splash - not just "camera pans").
+with a strong `motion` line (characters move: run, leap, turn, splash - not just "camera pans"),
+`"effect": "none"` everywhere and no elemental/magic swirls unless the story has them.
 Write + validate story.json, then `python pipeline/make_video.py stories/<slug>` (unless told the
 caller runs it). If gen_clips stops on credits/billing, report that exactly - never render stills
 silently.
@@ -96,13 +103,16 @@ Rules:
 ## Step 5: Voice
 
 Edge TTS (free). Voices per language are in `story.json > voices` (defaults in languages.md).
-Scene durations are synced across languages (longest narration wins) so all 4 language versions have
-identical timing — this allows one video with multiple audio tracks on YouTube.
+Each language's video is timed to its own narration and shot cuts land on pauses between words, so the
+picture changes with the voice. Only the `--multi-audio` file uses the longest language for every scene.
 
 ## Step 6: Motion clips
 
-Real AI animation via Gemini Omni (image-to-video, Interactions API), one clip per shot, 3-15 s matched
-to the narration length. Generate ONE test shot first (`--only s01_1`) and check quality and billing. `cinematic` tier animates every shot; `motion-comic` only scenes with
+Real AI animation via Gemini Omni (Interactions API), one clip per shot, 4-15 s, always 1.5 s longer
+than its shot (played at real speed, never looped or slowed). Cinematic tier uses `reference_to_video`:
+the keyframe + character sheets are references, so characters actually act and the camera moves
+(`CLIP_TASK=image_to_video` locks the keyframe as frame 1 = less motion). Overlay particle effects are
+never drawn on AI clips. Generate ONE test shot first (`--only s01_1`) and check quality and billing. `cinematic` tier animates every shot; `motion-comic` only scenes with
 `"animate": true`. Clips replace the still for that shot; a missing clip falls back to the animated
 still automatically, so a partially failed run still renders. Failed shots print the safety-filter
 reason — soften violent wording ("strikes" not "kills", no blood) and retry with `--only`.

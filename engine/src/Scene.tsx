@@ -2,9 +2,9 @@ import {
 	AbsoluteFill,
 	Audio,
 	Easing,
+	Freeze,
 	Img,
 	interpolate,
-	Loop,
 	OffthreadVideo,
 	Sequence,
 	spring,
@@ -45,19 +45,21 @@ const ShotView: React.FC<{shot: ShotProps; camera: Camera}> = ({shot, camera}) =
 	const transform = `scale(${lerp(m.s0, m.s1)}) translate(${lerp(m.x0, m.x1)}%, ${lerp(m.y0, m.y1)}%) rotate(${drift * 0.6}deg)`;
 
 	if (shot.clip && shot.clipDuration > 0) {
+		// real speed (at most 12% slower), never looped; if a clip is still short, hold its last frame
 		const shotSec = shot.durationInFrames / fps;
-		const rate = Math.min(1, Math.max(0.6, shot.clipDuration / shotSec));
-		const loopFrames = Math.max(1, Math.floor((shot.clipDuration / rate) * fps) - 1);
+		const rate = Math.min(1, Math.max(0.88, shot.clipDuration / shotSec));
+		const playFrames = Math.floor(((shot.clipDuration - 0.1) / rate) * fps);
+		const video = (
+			<OffthreadVideo
+				src={staticFile(shot.clip)}
+				muted
+				playbackRate={rate}
+				style={{width: '100%', height: '100%', objectFit: 'cover'}}
+			/>
+		);
 		return (
-			<AbsoluteFill style={{transform: `scale(${1 + 0.04 * p})`}}>
-				<Loop durationInFrames={loopFrames}>
-					<OffthreadVideo
-						src={staticFile(shot.clip)}
-						muted
-						playbackRate={rate}
-						style={{width: '100%', height: '100%', objectFit: 'cover'}}
-					/>
-				</Loop>
+			<AbsoluteFill>
+				{frame < playFrames ? video : <Freeze frame={playFrames - 1}>{video}</Freeze>}
 			</AbsoluteFill>
 		);
 	}

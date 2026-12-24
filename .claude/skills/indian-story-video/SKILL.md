@@ -51,12 +51,18 @@ Write + validate story.json, then `python pipeline/make_video.py stories/<slug>`
 caller runs it). If gen_clips stops on credits/billing, report that exactly - never render stills
 silently.
 
-## Quality tiers (`story.json > tier`) — ask the user which one
+## Quality tiers (`story.json > tier`) — default `mixed`
 
 | tier | What moves | Cost | Use for |
 |------|-----------|------|---------|
-| `motion-comic` (default) | Painted stills with camera moves + particle effects; AI clips only on scenes with `"animate": true` | Images only (cents) | Daily Shorts, kids fables, testing |
+| `mixed` (default) | Scenes with `"animate": true` are full AI clips with acting and talking; the others are stills with camera moves | about $2.50 per 60 s Short | Most videos |
+| `motion-comic` | Painted stills with camera moves + particle effects; AI clips only on scenes with `"animate": true` | Images only (cents) | Daily Shorts, kids fables, testing |
 | `cinematic` | **Every shot is a real AI-animated video clip** (Gemini Omni image-to-video), scenes split into 1-3 shots with cuts | Video generation is billed per clip | Flagship videos, action, mythology epics |
+
+**`mixed` rules:** mark at most 40% of scenes `"animate": true` (hook, key dialogue, twist, ending). Put on-camera
+talking only in those; in still scenes use faces turned away, wide shots, hands, objects or voices off screen, and a
+different `camera` move each time. Fixed 6 s scenes: `"seconds": 6`, no `clipSeconds`. Before drawing everything, run
+`gen_images.py --only s01`, show the character sheets and s01, and wait for a yes on the look.
 
 For a cinematic look pick style `blockbuster-realistic` (live-action superhero-film realism) or
 `anime-action` (premium action-anime look). Write a `shots` list for every scene with action
@@ -127,6 +133,18 @@ clip. Flags: `--lang en,hi` `--format portrait,landscape` `--captions` (burn in 
 players only play the first track, so give users the per-language files).
 After rendering, report the output paths and durations to the user.
 
+## Shorts with voices in sync (default way of working)
+
+Follow [references/shorts-workflow.md](references/shorts-workflow.md). Extra tools, all from the repo root:
+
+| Command | Use |
+|---------|-----|
+| `python pipeline/check.py voice stories/<slug>` | transcribe every recorded line and compare with the script |
+| `python pipeline/sync.py speech\|mouths\|frames\|times ...` | find when a voice speaks, a mouth moves or something happens |
+| `pipeline/sfx_kit.py` (`Bed`) | build an original background sound for the story |
+| `python pipeline/check.py video stories/<slug>` | frame sheet and transcript of the finished video |
+| `python pipeline/thumbnail.py stories/<slug> --scene s01 --top ... --bottom ...` | free thumbnail with Telugu text |
+
 ## Quality checklist (verify before saying "done")
 
 - [ ] Hook in first 2s; total Short ≤ 60s (render.py prints duration — trim words if over).
@@ -146,4 +164,5 @@ After rendering, report the output paths and durations to the user.
 | Edge TTS 403 / timeout | Retry; upgrade `pip install -U edge-tts` |
 | Video model not found (404) | Set `CLIP_MODEL` env to a current video model id (Veo is not on plain Gemini API keys) |
 | Clip blocked (safety filter) | Rephrase `motion`/`visual` less graphically, `--only <shot> --force` |
+| "daily limit reached" | Wait for the reset (midnight Pacific) or a higher Gemini tier; nothing was charged |
 | Gemini model not found | Set `GEMINI_IMAGE_MODEL` env (default `gemini-3.1-flash-image-preview`) |

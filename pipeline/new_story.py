@@ -10,7 +10,7 @@ def main() -> None:
     ap.add_argument("slug", help="kebab-case name, e.g. the-thirsty-crow")
     ap.add_argument("--source", default="", help='e.g. "Panchatantra, Book 1"')
     ap.add_argument("--style", default="storybook-3d")
-    ap.add_argument("--tier", default="motion-comic", choices=["motion-comic", "cinematic"])
+    ap.add_argument("--tier", default="mixed", choices=["motion-comic", "mixed", "cinematic"])
     a = ap.parse_args()
 
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", a.slug):
@@ -46,7 +46,7 @@ def main() -> None:
                 "effect": "none",
                 "transition": "fade",
                 "captionPosition": "bottom",
-                "animate": False,
+                "animate": a.tier == "mixed" and i in (1, 4, 7),
                 "motion": "",
                 "narration": dict(empty),
             }

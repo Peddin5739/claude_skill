@@ -159,13 +159,13 @@ export const Scene: React.FC<{scene: SceneProps; index: number; story: StoryProp
 		<Shots scene={scene} />
 		<Effects effect={scene.effect} />
 		{/* cinematic vignette + readability gradient for captions */}
-		<AbsoluteFill
+		{story.look === 'bright' ? null : <AbsoluteFill
 			style={{
 				background:
 					'radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%), ' +
 					'linear-gradient(to bottom, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 60%, rgba(0,0,0,.45) 100%)',
 			}}
-		/>
+		/>}
 		{index === 0 && story.captions ? <TitleOverlay story={story} sceneFrames={scene.durationInFrames} /> : null}
 		<Sequence from={scene.audioStartFrame} layout="none">
 			<Audio src={staticFile(scene.audio)} />
@@ -177,6 +177,7 @@ export const Scene: React.FC<{scene: SceneProps; index: number; story: StoryProp
 					lang={story.lang}
 					format={story.format}
 					accent={story.accent}
+					look={story.look}
 					position={index === 0 && scene.captionPosition === 'top' ? 'bottom' : scene.captionPosition}
 				/>
 			</Sequence>

@@ -4,7 +4,7 @@ import {CaptionPosition, Format, Lang, Word} from './types';
 
 const BREAK = /[.!?,;:।॥]$/;
 
-const chunk = (words: Word[], maxWords: number, maxChars: number): Word[][] => {
+const chunk = (words: Word[], maxWords: number, maxChars: number, brk = BREAK): Word[][] => {
 	const out: Word[][] = [];
 	let cur: Word[] = [];
 	for (const w of words) {
@@ -14,7 +14,7 @@ const chunk = (words: Word[], maxWords: number, maxChars: number): Word[][] => {
 			cur = [];
 		}
 		cur.push(w);
-		if (BREAK.test(w.text)) {
+		if (brk.test(w.text)) {
 			out.push(cur);
 			cur = [];
 		}
@@ -30,12 +30,14 @@ export const Captions: React.FC<{
 	format: Format;
 	accent: string;
 	position: CaptionPosition;
-}> = ({words, lang, format, accent, position}) => {
+	look?: 'bright';
+}> = ({words, lang, format, accent, position, look}) => {
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
 	const t = frame / fps;
 	const portrait = format === 'portrait';
-	const groups = chunk(words, portrait ? 4 : 7, portrait ? 24 : 44);
+	// songs: one full lyric line at a time (a line's last word ends with "\n" in the timing file)
+	const groups = look === 'bright' ? chunk(words, 12, 70, /\n$/) : chunk(words, portrait ? 4 : 7, portrait ? 24 : 44);
 	if (!groups.length) return null;
 
 	let gi = groups.findIndex((g, i) => {
@@ -66,7 +68,7 @@ export const Captions: React.FC<{
 				style={{
 					transform: `scale(${0.8 + 0.2 * pop})`,
 					opacity: pop,
-					maxWidth: portrait ? '86%' : '75%',
+					maxWidth: portrait ? '86%' : look === 'bright' ? '94%' : '75%',
 					textAlign: 'center',
 					fontFamily: fontFor(lang),
 					fontWeight: 800,
@@ -74,7 +76,7 @@ export const Captions: React.FC<{
 					lineHeight: 1.35,
 					padding: `${size * 0.12}px ${size * 0.35}px`,
 					borderRadius: size * 0.3,
-					backgroundColor: 'rgba(0,0,0,0.38)',
+					backgroundColor: look === 'bright' ? 'rgba(74,52,120,0.62)' : 'rgba(0,0,0,0.38)',
 				}}
 			>
 				{group.map((w, i) => {
@@ -91,7 +93,7 @@ export const Captions: React.FC<{
 								textShadow: '0 0 6px rgba(0,0,0,.95), 0 3px 3px rgba(0,0,0,.8)',
 							}}
 						>
-							{w.text}
+							{w.text.trim()}
 						</span>
 					);
 				})}

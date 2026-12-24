@@ -16,6 +16,7 @@ stories/*/audio/
 stories/*/out/
 stories/*/build/
 stories/*/music.*
+stories/*/*.wav
 
 # Secrets
 .env

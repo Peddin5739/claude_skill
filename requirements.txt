@@ -4,3 +4,4 @@ pillow>=9.0
 google-genai>=1.30
 openai>=1.60
 mcp>=1.10,<2
+numpy>=1.24

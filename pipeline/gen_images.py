@@ -22,10 +22,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir, story_formats,
+from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, story_dir, story_formats,
                     story_tier, style_text)
 
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
+MIXED_MODEL = "gemini-nano-banana-2.1"  # tier "mixed": $0.05 per 2K image instead of $0.10
 GEMINI_SIZE = os.environ.get("GEMINI_IMAGE_SIZE", "2K").upper()
 OPENAI_MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-1")
 OPENAI_QUALITY = os.environ.get("OPENAI_IMAGE_QUALITY", "medium")
@@ -180,6 +181,9 @@ def main() -> None:
 
     d = story_dir(a.story)
     s = load_story(d)
+    if story_tier(s) == "mixed" and not os.environ.get("GEMINI_IMAGE_MODEL"):
+        global GEMINI_MODEL
+        GEMINI_MODEL = MIXED_MODEL
     style = style_text(s)
     fmts = parse_list(a.format, list(FORMATS), story_formats(s))
     # portrait first so landscape can be recomposed from it
@@ -196,7 +200,6 @@ def main() -> None:
         return
 
     only = set(a.only.split(",")) if a.only else None
-    cinematic = story_tier(s) == "cinematic"
     for fmt in fmts:
         print(f"Shots ({fmt})")
         for sc in s["scenes"]:
@@ -212,7 +215,8 @@ def main() -> None:
                 recompose = fmt == "landscape" and portrait.exists()
                 if recompose:
                     refs.append(portrait)
-                prompt = scene_prompt(style, shot, sh_chars, fmt, recompose, cinematic)
+                prompt = scene_prompt(style, shot, sh_chars, fmt, recompose,
+                                      story_tier(s) != "motion-comic" and scene_animated(s, sc))
                 save_png(generate(a.provider, prompt, refs, fmt, f"{shot['id']} {fmt}"), out)
     print("Done")
 

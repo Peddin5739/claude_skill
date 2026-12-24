@@ -10,3 +10,10 @@ This repo produces animated Indian story videos (fables, mythology, life lessons
 - Engine code is in `engine/src` (Remotion + React + TypeScript). Run `cd engine && npx tsc --noEmit` after edits.
 - Never commit API keys or generated media. `.gitignore` already covers them.
 - Get the user's approval of the script before calling paid APIs (images, video clips).
+
+## How new videos are made (owner's defaults)
+
+- Telugu only, 9:16, about 60 seconds, unless asked for something else. Finish with a Telugu thumbnail.
+- Stylized 3D animation, never photorealistic. Tier `mixed`.
+- Follow `.claude/skills/indian-story-video/references/shorts-workflow.md` step by step.
+- Commit code, rules and config only. Do not commit stories or videos unless asked.

@@ -22,7 +22,7 @@ export const MoralCard: React.FC<{moral: MoralProps; story: StoryProps}> = ({mor
 	const showText = story.captions;
 
 	return (
-		<AbsoluteFill style={{backgroundColor: '#120a04', overflow: 'hidden'}}>
+		<AbsoluteFill style={{backgroundColor: moral.image ? '#120a04' : '#000', overflow: 'hidden'}}>
 			{moral.image ? (
 				<AbsoluteFill
 					style={{
@@ -33,7 +33,8 @@ export const MoralCard: React.FC<{moral: MoralProps; story: StoryProps}> = ({mor
 					<Img src={staticFile(moral.image)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				</AbsoluteFill>
 			) : null}
-			<Effects effect="petals" />
+			{/* no image = plain black ending (story.json endCard: "black"), so no petals either */}
+			{moral.image ? <Effects effect="petals" /> : null}
 			{showText ? (
 			<AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', padding: '0 9%', textAlign: 'center'}}>
 				<div

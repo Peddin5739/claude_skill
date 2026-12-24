@@ -54,7 +54,7 @@ export type MoralProps = {
 	label: string;
 	text: string;
 	audio: string;
-	image: string;
+	image: string | null;
 	audioStartFrame: number;
 	durationInFrames: number;
 	words: Word[];
@@ -68,6 +68,10 @@ export type StoryProps = {
 	title: string;
 	source: string;
 	captions: boolean;
+	/** "bright" = no dark vignette, warm rounded sing-along captions (kids songs) */
+	look?: 'bright';
+	/** frame of a smash-cut to black */
+	blackFrom?: number;
 	music: string | null;
 	musicVolume: number;
 	scenes: SceneProps[];

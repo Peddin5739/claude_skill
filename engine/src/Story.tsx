@@ -1,5 +1,5 @@
 import {Fragment} from 'react';
-import {AbsoluteFill, Audio, Easing, interpolate, staticFile} from 'remotion';
+import {AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {linearTiming, TransitionPresentation, TransitionSeries} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
 import {flip} from '@remotion/transitions/flip';
@@ -19,7 +19,8 @@ const presentation = (name: TransitionName, i: number): TransitionPresentation<a
 };
 
 export const Story: React.FC<StoryProps> = (props) => {
-	const {scenes, moral, music, musicVolume, totalFrames} = props;
+	const {scenes, moral, music, musicVolume, totalFrames, look, blackFrom} = props;
+	const frame = useCurrentFrame();
 	return (
 		<AbsoluteFill style={{backgroundColor: '#000'}}>
 			<TransitionSeries>
@@ -45,6 +46,18 @@ export const Story: React.FC<StoryProps> = (props) => {
 					</TransitionSeries.Sequence>
 				) : null}
 			</TransitionSeries>
+			{look === 'bright' ? (
+				<AbsoluteFill
+					style={{
+						backgroundColor: '#141033',
+						opacity: interpolate(frame, [totalFrames - 36, totalFrames - 4], [0, 1], {
+							extrapolateLeft: 'clamp',
+							extrapolateRight: 'clamp',
+						}),
+					}}
+				/>
+			) : null}
+			{blackFrom && frame >= blackFrom ? <AbsoluteFill style={{backgroundColor: '#000'}} /> : null}
 			{music ? (
 				<Audio
 					src={staticFile(music)}

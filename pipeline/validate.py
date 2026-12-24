@@ -2,7 +2,7 @@
 import argparse
 import re
 
-from common import FORMATS, LANGS, STYLES, TIERS, load_story, scene_shots, story_dir, story_langs, story_tier
+from common import FORMATS, LANGS, STYLES, TIERS, load_story, scene_animated, scene_shots, story_dir, story_langs, story_tier
 
 CAMERAS = {"zoom-in", "zoom-out", "pan-left", "pan-right", "pan-up", "pan-down",
            "push-in-left", "push-in-right", "static"}
@@ -32,7 +32,6 @@ def main() -> None:
         warnings.append(f"style {style!r} is not a preset; custom styles should be a full sentence")
     if s.get("tier", "motion-comic") not in TIERS:
         errors.append(f"tier must be one of {sorted(TIERS)}")
-    cinematic = story_tier(s) == "cinematic"
 
     def check_text(label: str, texts: dict) -> None:
         for lang in langs:
@@ -43,7 +42,8 @@ def main() -> None:
                 errors.append(f"{label}: '{lang}' text is not in native script")
 
     check_text("title", s.get("title"))
-    check_text("moral", s.get("moral"))
+    if any((s.get("moral") or {}).values()):  # songs and dramas have no closing line
+        check_text("moral", s.get("moral"))
 
     char_ids = set()
     for c in s.get("characters", []):
@@ -69,9 +69,9 @@ def main() -> None:
             for cid in sh["characters"]:
                 if cid not in char_ids:
                     errors.append(f"{sh['id']}: unknown character {cid!r}")
-            if (cinematic or sc.get("animate")) and not sh["motion"].strip():
+            if scene_animated(s, sc) and not sh["motion"].strip():
                 warnings.append(f"{sh['id']}: animated but no motion prompt (action + camera move)")
-        if cinematic or sc.get("animate"):
+        if scene_animated(s, sc):
             n_clips += len(shots)
         if sc.get("camera", "zoom-in") not in CAMERAS:
             errors.append(f"{sid}: camera must be one of {sorted(CAMERAS)}")
@@ -88,10 +88,16 @@ def main() -> None:
         if words > 30:
             warnings.append(f"{sid}: {words} English words (>30) - consider splitting the scene")
 
+    moving = sum(scene_animated(s, sc) for sc in scenes)
+    if story_tier(s) == "mixed" and not moving:
+        errors.append('tier mixed: mark the key scenes with "animate": true')
+    elif story_tier(s) == "mixed" and moving > len(scenes) / 2:
+        warnings.append(f"tier mixed: {moving} of {len(scenes)} scenes are animated - over half loses most of the saving")
+
     est = en_words / WORDS_PER_SEC_EN
     print(f"Scenes: {len(scenes)} | English words: {en_words} | est. English narration: {est:.0f}s")
     if n_clips:
-        print(f"Tier: {story_tier(s)} | Veo clips per format: {n_clips} "
+        print(f"Tier: {story_tier(s)} | AI clips per format: {n_clips} "
               f"(exact seconds: python pipeline/gen_clips.py <story> --dry-run)")
     if "portrait" in s.get("formats", []) and est > 45:
         warnings.append("Short likely exceeds 60s once translated - trim narration")

@@ -21,7 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_shots,
+from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_animated, scene_shots,
                     story_dir, story_formats, story_langs, story_tier, write_json)
 
 ISO639 = {"en": "eng", "hi": "hin", "te": "tel", "ta": "tam"}
@@ -94,7 +94,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
     own narration (tight sync); multi-audio uses all, so every track fits the same picture."""
     fps = int(s.get("fps", 30))
     all_langs = sync_langs or [lang]
-    cinematic = story_tier(s) == "cinematic"
+    acted = story_tier(s) in ("cinematic", "mixed")
     scenes, srt, start = [], [], 0
     n = len(s["scenes"])
     prev_t = 0
@@ -106,6 +106,8 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
             die(f"missing audio/{lang}/{sc['id']}.json - run gen_voice.py")
         audio_start = prev_t + (4 if i == 0 else 3)
         dur = audio_start + math.ceil(synced_duration(d, all_langs, sc["id"]) * fps) + t_out + 5
+        if sc.get("seconds"):  # fixed slot: identical timecodes in every language
+            dur = max(dur, round(float(sc["seconds"]) * fps) + t_out)
         shot_list = scene_shots(sc)
         lengths = shot_lengths(dur, len(shot_list), meta["words"], audio_start, fps)
         shots = []
@@ -123,7 +125,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
         scenes.append({
             "id": sc["id"], "shots": shots,
             # particle overlays (water/dust/fire...) only dress up stills; never on real animation
-            "camera": sc.get("camera", "zoom-in"), "effect": "none" if cinematic else sc.get("effect", "none"),
+            "camera": sc.get("camera", "zoom-in"), "effect": "none" if acted and scene_animated(s, sc) else sc.get("effect", "none"),
             "transition": tr, "transitionFrames": t_out,
             "captionPosition": sc.get("captionPosition", "bottom"),
             "durationInFrames": dur, "audio": f"audio/{lang}/{sc['id']}.mp3",
@@ -135,17 +137,20 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
         start += dur - t_out
         prev_t = t_out
 
-    mm = audio_meta(d, lang, "moral")
+    has_moral = bool((s.get("moral") or {}).get(lang))  # songs have no closing line
+    mm = audio_meta(d, lang, "moral") if has_moral else {"words": [], "duration": 0}
     if not mm:
         die(f"missing audio/{lang}/moral.json - run gen_voice.py")
     m_start = prev_t + 6
     moral = {
-        "label": MORAL_LABELS[lang], "text": s["moral"][lang], "audio": f"audio/{lang}/moral.mp3",
-        "image": scenes[-1]["shots"][-1]["image"], "audioStartFrame": m_start, "words": mm["words"],
-        "durationInFrames": m_start + math.ceil((synced_duration(d, all_langs, "moral") + MORAL_HOLD) * fps),
+        "label": MORAL_LABELS[lang], "text": s["moral"][lang] if has_moral else "", "audio": f"audio/{lang}/moral.mp3",
+        "image": None if s.get("endCard") == "black" else scenes[-1]["shots"][-1]["image"],
+        "audioStartFrame": m_start, "words": mm["words"],
+        "durationInFrames": m_start + math.ceil((synced_duration(d, all_langs, "moral") + MORAL_HOLD) * fps) if has_moral else 0,
     }
     a0 = (start + m_start) / fps
-    srt.append((a0, a0 + mm["duration"], f"{MORAL_LABELS[lang]}: {s['moral'][lang]}"))
+    if has_moral:
+        srt.append((a0, a0 + mm["duration"], f"{MORAL_LABELS[lang]}: {s['moral'][lang]}"))
     total = start + moral["durationInFrames"]
 
     props = {
@@ -154,6 +159,10 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
         "music": music, "musicVolume": float(s.get("musicVolume", 0.12)),
         "scenes": scenes, "moral": moral, "totalFrames": total,
     }
+    if s.get("blackAt"):  # smash-cut to black
+        props["blackFrom"] = round(float(s["blackAt"]) * fps)
+    if s.get("look"):
+        props["look"] = s["look"]
     srt_text = "\n".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n" for i, (a, b, t) in enumerate(srt, 1))
     if n and fmt == "portrait" and total / fps > 60:
         print(f"  WARNING {lang}/{fmt}: {total / fps:.1f}s is over 60s - trim narration for Shorts:")
@@ -218,8 +227,9 @@ def main() -> None:
     if not (ENGINE_DIR / "node_modules").exists():
         die("engine dependencies missing - run: bash setup.sh")
     captions = a.captions
-    if story_tier(s) == "cinematic" and not (a.allow_stills or a.props_only or a.preview or a.audio_only):
-        missing = [f"{fmt}/{sh['id']}" for fmt in fmts for sc in s["scenes"] for sh in scene_shots(sc)
+    if story_tier(s) in ("cinematic", "mixed") and not (a.allow_stills or a.props_only or a.preview or a.audio_only):
+        missing = [f"{fmt}/{sh['id']}" for fmt in fmts for sc in s["scenes"] if scene_animated(s, sc)
+                   for sh in scene_shots(sc)
                    if not (d / "clips" / fmt / f"{sh['id']}.mp4").exists()]
         if missing:
             die(f"{len(missing)} shot(s) have no AI motion clip yet ({', '.join(missing[:6])}"

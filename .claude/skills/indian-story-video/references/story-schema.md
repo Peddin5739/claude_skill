@@ -5,7 +5,7 @@
   "slug": "the-monkey-and-the-crocodile",          // folder name, kebab-case
   "source": "Panchatantra, Book 4",                 // shown under the title
   "style": "storybook-3d",                          // preset id or custom style sentence
-  "tier": "motion-comic",                          // motion-comic | cinematic (every shot AI-animated)
+  "tier": "mixed",                                 // mixed (only "animate": true scenes are AI clips) | motion-comic | cinematic (every shot)
   "languages": ["en", "hi", "te", "ta"],
   "formats": ["portrait", "landscape"],             // portrait = 1080x1920, landscape = 1920x1080
   "fps": 30,
@@ -32,7 +32,7 @@
       "effect": "fireflies",                        // art-direction.md
       "transition": "fade",                         // into the next scene
       "captionPosition": "bottom",                  // bottom | middle | top
-      "animate": false,                             // motion-comic tier: true = generate an AI clip
+      "animate": false,                             // mixed and motion-comic tiers: true = generate an AI clip
       "motion": "",                                 // video motion prompt (action + camera move)
       "shots": [                                    // optional: split the scene into camera cuts
         { "visual": "...", "motion": "...", "characters": ["monkey"] }  // characters/motion default to the scene's
@@ -62,3 +62,22 @@ stories/<slug>/
   build/srt/<slug>_<lang>_<format>.srt  subtitles
   build/*.props.json, build/*.m4a     render inputs, audio-only tracks
 ```
+
+## Voice and timing fields (Gemini voices)
+
+Story level: `"voices": {"te": "gemini:Algenib"}`, `"voiceStyle"` (default direction), `"music": "sfx.wav"`,
+`"musicVolume": 1`, `"blackAt": 58.9` (cut to black at this second), `"endCard": "black"`, `"moral": {"te": ""}` (no moral card).
+
+Scene level:
+
+| Field | Meaning |
+|-------|---------|
+| `voice` | another speaker for this scene, e.g. `"gemini:Fenrir"` (needs `speech`) |
+| `voiceStyle` | who speaks and with which emotion; never spoken aloud |
+| `speech` | `{"at": 0.5, "end": 5.2, "pause": 0.3}`: speak inside these seconds of the scene; `pause` replaces the `[0.4s]` markers |
+| `seconds` | minimum scene length, so an action can finish after the voice |
+| `clipSeconds` | force the length of the AI clip |
+| `voiceFilter` | `"glass"`: muffled voice behind a closed window |
+| `animate` | `true`: this scene becomes an AI clip in the `mixed` tier |
+
+`[0.4s]` inside narration is an exact pause.

@@ -1,7 +1,8 @@
 """Animate shots with AI video (image-to-video). PAID - billed per generated video.
 
 tier "cinematic": every shot of every scene is animated (full animation).
-tier "motion-comic": only scenes with "animate": true.
+tier "mixed": scenes with "animate": true get the same full animation, the rest stay stills (cheaper).
+tier "motion-comic": scenes with "animate": true get subtle motion.
 Run gen_voice.py first: clip lengths are matched to the narration of each scene.
 
 python pipeline/gen_clips.py stories/<slug> [--format portrait,landscape] [--only s03,s05_2] [--force] [--dry-run]
@@ -25,7 +26,7 @@ import os
 import time
 from pathlib import Path
 
-from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_shots, story_dir,
+from common import (CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, stop_on_daily_limit, story_dir,
                     story_formats, story_langs, story_tier, style_text)
 
 CLIP_MODEL = os.environ.get("CLIP_MODEL") or os.environ.get("VEO_MODEL") or "gemini-omni-1.2-flash"
@@ -61,7 +62,9 @@ def clip_seconds(shot_sec: float) -> int:
 def motion_prompt(style: str, shot: dict, cinematic: bool, fmt: str, chars: list[dict]) -> str:
     action = shot["motion"] or shot["visual"]
     if cinematic:
-        p = (f"{style}. Fully hand-animated feature-film shot, not a moving still: the characters really act - "
+        kind = ("Real live-action film footage of real people, not animation" if "photorealistic" in style.lower()
+                else "Fully hand-animated feature-film shot, not a moving still")
+        p = (f"{style}. {kind}: the characters really act - "
              f"bodies, limbs, heads, eyes and expressions move with weight, anticipation and follow-through, at "
              f"a natural speed. Scene: {shot['visual']}. Action and camera: {action}. The camera moves with "
              f"purpose (dolly, pan, tilt or tracking) and reveals depth and parallax. Keep every character's "
@@ -81,6 +84,11 @@ def motion_prompt(style: str, shot: dict, cinematic: bool, fmt: str, chars: list
     else:
         p = ("Use the provided image as the exact first frame. In a single unbroken continuous shot with no "
              "scene cuts: " + p)
+    if "sings" in action:  # song videos: the singer's mouth should move
+        return p + " Only the singer's mouth moves, softly and naturally as if singing. No voiceover, no music, no on-screen text."
+    if '"' in action:  # drama: a quoted line is spoken on camera (the voice is dubbed over it later)
+        return p + (" Only the named speaker's mouth moves, forming exactly the quoted words with natural lip movement; "
+                    "everyone else keeps their mouth closed. No other dialogue, no voiceover, no music, no on-screen text.")
     return p + " No dialogue, no speaking mouths, no voiceover, no music, no on-screen text."
 
 
@@ -136,16 +144,19 @@ def main() -> None:
     s = load_story(d)
     fmts = parse_list(a.format, list(FORMATS), story_formats(s))
     only = set(a.only.split(",")) if a.only else None
-    cinematic = story_tier(s) == "cinematic"
+    cinematic = story_tier(s) in ("cinematic", "mixed")  # full acting, not subtle motion
     style = style_text(s)
 
     jobs = []  # (fmt, shot, seconds)
     for fmt in fmts:
         for sc in s["scenes"]:
-            if not (cinematic or sc.get("animate")):
+            if not scene_animated(s, sc):
                 continue
             shots = scene_shots(sc)
             sec = clip_seconds(scene_seconds(d, s, sc) / len(shots))
+            slot = float(sc.get("seconds") or 0)
+            if slot and len(shots) == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
+                sec = max(4, min(15, math.ceil(sc.get("clipSeconds") or slot)))  # fixed slot has no cuts to move: no headroom needed
             for shot in shots:
                 if only and sc["id"] not in only and shot["id"] not in only:
                     continue
@@ -156,7 +167,8 @@ def main() -> None:
         print("Nothing to animate (all clips exist, or no scenes selected)")
         return
     total = sum(j[2] for j in jobs)
-    print(f"{len(jobs)} clips, {total}s of video with {CLIP_MODEL} at {CLIP_RESOLUTION}")
+    usd = "" if USE_VEO or CLIP_RESOLUTION not in CLIP_USD else f", about ${total * CLIP_USD[CLIP_RESOLUTION]:.2f}"
+    print(f"{len(jobs)} clips, {total}s of video with {CLIP_MODEL} at {CLIP_RESOLUTION}{usd}")
     if a.dry_run:
         for fmt, shot, sec in jobs:
             print(f"  {shot['id']} {fmt}: {sec}s")
@@ -167,6 +179,7 @@ def main() -> None:
     from google import genai
     from google.genai import types
 
+    stop_on_daily_limit()
     client = genai.Client() if USE_VEO else genai.Client(http_options={"api_version": "v1beta"})
     chars = {c["id"]: c for c in s.get("characters", [])}
     for fmt, shot, sec in jobs:

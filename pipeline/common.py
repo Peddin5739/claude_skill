@@ -78,8 +78,10 @@ FULL_FRAME = {
     "no panels, no split screen, no borders, no letterboxing.",
 }
 
-# motion-comic: still images + camera moves (cheap). cinematic: every shot animated with Veo (paid).
-TIERS = {"motion-comic", "cinematic"}
+# motion-comic: still images + camera moves (cheap). cinematic: every shot is an AI clip (expensive).
+# mixed: the scenes marked "animate": true are full cinematic clips, the rest are stills with camera moves.
+TIERS = {"motion-comic", "mixed", "cinematic"}
+CLIP_USD = {"360p": 0.023, "720p": 0.07, "1080p": 0.104, "4k": 0.209}  # gemini-omni-1.2-flash per second, Dec 2026
 
 NO_TEXT = "No text, no letters, no captions, no watermark, no logo, no frame borders unless part of the style."
 
@@ -87,6 +89,23 @@ NO_TEXT = "No text, no letters, no captions, no watermark, no logo, no frame bor
 def die(msg: str) -> None:
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(1)
+
+
+def stop_on_daily_limit() -> None:
+    """Gemini's daily limits answer HTTP 429 with an hours-long retry-after, which the SDK silently waits out
+    (it looks like a hang). Stop with the real message instead."""
+    import httpx
+    send = httpx.Client.send
+
+    def checked(self, request, **kw):
+        r = send(self, request, **kw)
+        if r.status_code == 429 and float(r.headers.get("retry-after") or 0) > 300:
+            r.read()
+            print(f"ERROR daily limit reached (nothing charged): {r.text[:500]}", file=sys.stderr, flush=True)
+            os._exit(4)
+        return r
+
+    httpx.Client.send = checked
 
 
 def story_dir(arg: str) -> Path:
@@ -110,6 +129,11 @@ def style_text(story: dict) -> str:
 
 def story_tier(story: dict) -> str:
     return story.get("tier") if story.get("tier") in TIERS else "motion-comic"
+
+
+def scene_animated(story: dict, scene: dict) -> bool:
+    """True when this scene's shots are AI video clips."""
+    return story_tier(story) == "cinematic" or bool(scene.get("animate"))
 
 
 def scene_shots(scene: dict) -> list[dict]:

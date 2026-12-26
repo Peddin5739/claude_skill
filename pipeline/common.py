@@ -198,9 +198,9 @@ def scene_shots(scene: dict) -> list[dict]:
     shots = scene.get("shots") or []
     if not shots:
         return [{"id": scene["id"], "visual": scene.get("visual", ""), "motion": scene.get("motion", ""),
-                 "characters": scene.get("characters", [])}]
+                 "characters": scene.get("characters", []), "like": scene.get("like", [])}]
     return [{"id": f"{scene['id']}_{i}", "visual": sh.get("visual", ""), "motion": sh.get("motion", ""),
-             "characters": sh.get("characters", scene.get("characters", []))}
+             "characters": sh.get("characters", scene.get("characters", [])), "like": sh.get("like", scene.get("like", [])), "clipFrom": sh.get("clipFrom")}
             for i, sh in enumerate(shots, 1)]
 
 

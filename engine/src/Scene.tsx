@@ -53,6 +53,7 @@ const ShotView: React.FC<{shot: ShotProps; camera: Camera}> = ({shot, camera}) =
 			<OffthreadVideo
 				src={staticFile(shot.clip)}
 				muted
+				trimBefore={Math.round((shot.clipFrom ?? 0) * fps)}
 				playbackRate={rate}
 				style={{width: '100%', height: '100%', objectFit: 'cover'}}
 			/>
@@ -158,22 +159,23 @@ const TextOverlay: React.FC<{item: ScreenText; lang: Lang; accent: string}> = ({
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
 	const enter = spring({frame: frame - Math.round(item.at * fps), fps, config: {damping: 14, stiffness: 130}});
+	const gone = item.until ? interpolate(frame, [item.until * fps - 6, item.until * fps], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1;
 	const note = item.style === 'note';
 	const lines = item.text.split('\n');
-	const size = Math.min(width, height) * (note ? 0.074 : 0.062) * fontScale(lang);
+	const size = Math.min(width, height) * (note ? 0.074 : 0.062) * fontScale(lang) * (item.size ?? 1);
 	return (
 		<AbsoluteFill
 			style={{
 				justifyContent: note ? 'center' : {top: 'flex-start', middle: 'center', bottom: 'flex-end'}[item.position],
 				top: note ? `${item.y - 50}%` : 0,
-				left: note ? `${item.x - 50}%` : 0,
+				left: `${item.x - 50}%`,
 				alignItems: 'center',
 				padding: note ? (width > height ? '0' : '0 12%') : width > height ? '4% 6% 5%' : '16% 6% 24%',
 			}}
 		>
 			<div
 				style={{
-					opacity: enter,
+					opacity: enter * gone,
 					transform: note ? `rotate(${item.rotate}deg)` : `scale(${0.8 + 0.2 * enter})`,
 					textAlign: 'center',
 					whiteSpace: 'pre-wrap',

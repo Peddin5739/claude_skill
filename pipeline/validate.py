@@ -87,8 +87,11 @@ def main() -> None:
             errors.append(f"{sid}: transition must be one of {sorted(TRANSITIONS)}")
         if sc.get("captionPosition", "bottom") not in CAPTION_POS:
             errors.append(f"{sid}: captionPosition must be one of {sorted(CAPTION_POS)}")
-        check_text(f"{sid}.narration", sc.get("narration"))
-        en = sc.get("narration", {}).get("en", "")
+        if any((sc.get("narration") or {}).values()):
+            check_text(f"{sid}.narration", sc.get("narration"))
+        elif not sc.get("seconds"):
+            errors.append(f"{sid}: no narration - a scene without words needs \"seconds\"")
+        en = (sc.get("narration") or {}).get("en", "")
         words = len(en.split())
         en_words += words
         if words > 30:

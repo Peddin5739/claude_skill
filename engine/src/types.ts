@@ -32,7 +32,10 @@ export type ShotProps = {
 	id: string;
 	image: string;
 	clip: string | null;
+	/** seconds of the clip that are left after clipFrom */
 	clipDuration: number;
+	/** seconds skipped at the start of the clip */
+	clipFrom?: number;
 	durationInFrames: number;
 };
 
@@ -47,6 +50,10 @@ export type ScreenText = {
 	x: number;
 	y: number;
 	rotate: number;
+	/** 1 = normal size, 2 = twice as big */
+	size?: number;
+	/** seconds after the scene starts when the text is gone; empty = stays */
+	until?: number;
 };
 
 export type SceneProps = {

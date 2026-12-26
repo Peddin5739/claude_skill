@@ -30,7 +30,7 @@
       "characters": ["monkey"],                     // ids from characters[]
       "camera": "zoom-in",                          // art-direction.md
       "effect": "fireflies",                        // art-direction.md
-      "text": {"en": "PART 1\nRule #1..."},        // optional words on the picture; also "position" top|middle|bottom, "at" seconds; "style": "note" = handwriting with "x", "y" (centre, %) and "rotate"
+      "text": {"en": "PART 1\nRule #1..."},        // optional words on the picture; also "position" top|middle|bottom, "at" seconds, "size" (2 = twice as big, for a time card), "x" (centre in %, to stay off a face), "until" (seconds, then it is gone); "style": "note" = handwriting with "x", "y" (centre, %) and "rotate"
       "transition": "fade",                         // into the next scene
       "captionPosition": "bottom",                  // bottom | middle | top
       "animate": false,                             // mixed and motion-comic tiers: true = generate an AI clip
@@ -45,7 +45,9 @@
 ```
 
 Without `shots` a scene is one shot with id = scene id (`s03`). With `shots`, ids are `s03_1`, `s03_2`, ...
-and the scene's own `visual` is ignored. The scene's narration plays across all its shots, split evenly.
+and the scene's own `visual` is ignored. The scene's narration plays across all its shots, split evenly at pauses.
+`"cutAt": {"te": [2], "hi": [3]}` starts the next picture on that word (0 = first word), so each picture shows what is
+being said. `"like": ["s14"]` on a scene or shot copies the place and objects of another picture (same balcony, same car).
 
 ## Generated files
 
@@ -75,13 +77,15 @@ Scene level:
 |-------|---------|
 | `voice` | another speaker for this scene, e.g. `"gemini:Fenrir"` (needs `speech`) |
 | `voiceStyle` | who speaks and with which emotion; never spoken aloud |
-| `speech` | `{"at": 0.5, "end": 5.2, "pause": 0.3}`: speak inside these seconds of the scene; `pause` replaces the `[0.4s]` markers |
+| `speech` | `{"at": 0.5, "end": 5.2, "pause": 0.3}`: speak inside these seconds of the scene; `pause` replaces the `[0.4s]` markers. `"parts": [[0.1, 1.1], [1.3, 2.0]]` places each phrase on its lip movement (one phrase per `[..s]` gap). Per language: `{"te": {...}, "hi": {...}}` |
 | `seconds` | minimum scene length, so an action can finish after the voice |
 | `clipSeconds` | force the length of the AI clip |
+| `clipFrom` | start the clip this many seconds in (skips a slow beginning); one number or `{"te": 0.4, "hi": 0.2}`; also allowed on one shot |
+| `lines` | on-camera line per language in Latin letters: one clip per language, so the lips fit both (`{language}` and `{line}` in `motion`) |
 | `voiceFilter` | `"glass"`: muffled voice behind a closed window |
 | `animate` | `true`: this scene becomes an AI clip in the `mixed` tier |
 
-`[0.4s]` inside narration is an exact pause.
+`[0.4s]` inside narration is an exact pause. A scene without words (sight gag, action): leave out `narration` and set `seconds`.
 
 ## Series, cast voices and budget
 

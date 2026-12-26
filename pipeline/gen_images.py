@@ -154,7 +154,7 @@ def character_prompt(style: str, desc: str) -> str:
             f"no fire, water, lightning or particles, no scenery, no props not in the description. {NO_TEXT}")
 
 
-def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose: bool, cinematic: bool) -> str:
+def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose: bool, cinematic: bool, like: int = 0) -> str:
     lines = [f"{style}.", f"Scene: {shot['visual']}."]
     if cinematic:
         lines.append("This is the first frame of an animated shot: cinematic keyframe, characters mid-action with "
@@ -162,6 +162,10 @@ def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose:
     if chars:
         refs = "; ".join(f"reference image {i + 1} = {c['id']}: {c['description']}" for i, c in enumerate(chars))
         lines.append(f"Characters must match their reference images exactly ({refs}).")
+    if like:
+        nums = " and ".join(str(len(chars) + i + 1) for i in range(like))
+        lines.append(f"Reference image {nums}: the same place and objects as in this new picture. Copy the location, "
+                     "architecture, colours, light and objects from it, but show the new moment and framing described above.")
     if recompose:
         lines.append("The last reference image is this same scene in a vertical frame: keep identical characters, "
                      "colours, lighting and setting, recomposed as a wide 16:9 cinematic frame.")
@@ -217,12 +221,15 @@ def main() -> None:
                     continue
                 sh_chars = [chars[c] for c in shot["characters"] if c in chars]
                 refs = [Path(c["sheet"]) for c in sh_chars]
+                like = [d / "images" / fmt / f"{p}.png" for p in shot.get("like", [])]
+                like = [p for p in like if p.exists() and p != out]
+                refs += like
                 portrait = d / "images" / "portrait" / f"{shot['id']}.png"
                 recompose = fmt == "landscape" and portrait.exists()
                 if recompose:
                     refs.append(portrait)
                 prompt = scene_prompt(style, shot, sh_chars, fmt, recompose,
-                                      story_tier(s) != "motion-comic" and scene_animated(s, sc))
+                                      story_tier(s) != "motion-comic" and scene_animated(s, sc), len(like))
                 save_png(generate(a.provider, prompt, refs, fmt, f"{shot['id']} {fmt}"), out)
     print("Done")
 

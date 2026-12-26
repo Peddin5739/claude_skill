@@ -149,6 +149,8 @@ def clip_jobs(d: Path, s: dict, fmts: list[str], only: set | None = None, force:
             slot = float(sc.get("seconds") or 0)
             if slot and len(shots) == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
                 sec = max(4, min(15, math.ceil(sc.get("clipSeconds") or slot)))  # fixed slot has no cuts to move: no headroom needed
+            elif sc.get("clipSeconds") and len(shots) == 1 and not USE_VEO:
+                sec = max(4, min(15, math.ceil(sc["clipSeconds"])))
             if sc.get("lines"):  # spoken on camera: one clip per language so the lips fit each voice
                 names = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil"}
                 shots = [{**sh, "image": sh["id"], "id": f"{sh['id']}_{l}",

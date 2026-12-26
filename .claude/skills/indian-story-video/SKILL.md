@@ -41,6 +41,9 @@ API keys can live in a gitignored `.env` at the repo root (`GEMINI_API_KEY=...`,
 series bible, choosing voices by ear (`pipeline/audition.py`), cast sheets shared by all episodes, portrait and
 landscape, and keeping an episode inside its budget.
 
+**Longer landscape story in Telugu and Hindi** (YouTube, pasted scripts): follow
+[references/landscape-workflow.md](references/landscape-workflow.md): settings, cast voices, picture-to-line table, checks.
+
 **Formats:** `"formats": ["portrait"]` = 9:16 (1080x1920), `["landscape"]` = 16:9 (1920x1080), or both. Every script
 uses the story's formats unless `--format` says otherwise. Each format needs its own pictures and clips: both
 together cost about twice one.
@@ -71,7 +74,8 @@ silently.
 **`mixed` rules:** mark at most 40% of scenes `"animate": true` (hook, key dialogue, twist, ending). Put on-camera
 talking only in those; in still scenes use faces turned away, wide shots, hands, objects or voices off screen, and a
 different `camera` move each time. Fixed 6 s scenes: `"seconds": 6`, no `clipSeconds`. Before drawing everything, run
-`gen_images.py --only s01`, show the character sheets and s01, and wait for a yes on the look.
+`gen_images.py --only s01`, show the character sheets and s01, and wait for a yes on the look (not when AGENTS.md says a
+pasted story is the go-ahead: then check them yourself and carry on).
 
 For a cinematic look pick style `blockbuster-realistic` (live-action superhero-film realism) or
 `anime-action` (premium action-anime look). Write a `shots` list for every scene with action
@@ -102,7 +106,10 @@ Rules:
 - Pick `camera`, `effect` and `transition` per scene to match the emotion (tables in art-direction.md).
 - Scene 1 must be a hook (question, conflict, or striking image) within the first 2 seconds.
 - End with a `moral` in all 4 languages.
-- Show the user the English script + scene list and get approval **before** spending money on images.
+- Every action and every thing named in the script gets a picture that shows it. Write the table line | picture | who is in
+  it, and fix the rows that do not match, before drawing anything.
+- Show the user the English script + scene list and get approval **before** spending money on images, unless the
+  project's AGENTS.md says a pasted story is already the go-ahead.
 
 ## Step 4: Images
 
@@ -111,7 +118,7 @@ Rules:
 - Character reference sheets are generated first and passed as reference images into every scene
   that lists that character. If a character looks wrong, fix its description, then
   `gen_images.py ... --characters-only --force`, then regenerate affected scenes.
-- After generating, view a few images. Regenerate a scene with `--only sNN --force` if hands, faces,
+- After generating, view **every** image next to its line, before paying for clips. Regenerate a scene with `--only sNN --force` if hands, faces,
   extra limbs, text artifacts or wrong deity iconography appear.
 - Gemini HTTP 400 `FAILED_PRECONDITION` = billing not enabled on the Google project — tell the user, do not retry.
 
@@ -158,16 +165,21 @@ Follow [references/shorts-workflow.md](references/shorts-workflow.md). Extra too
 | `python pipeline/sync.py speech\|mouths\|frames\|times ...` | find when a voice speaks, a mouth moves or something happens |
 | `pipeline/sfx_kit.py` (`Bed`) | build an original background sound for the story |
 | `python pipeline/check.py video stories/<slug>` | frame sheet and transcript of the finished video |
+| `python pipeline/check.py frames stories/<slug> --lang te` | free: the finished video every half second, plus the list of lines to compare |
+| `python pipeline/check.py lips stories/<slug> s03 --lang te` | free: talking mouths every 0.16 s with a bar when the voice speaks |
 | `python pipeline/thumbnail.py stories/<slug> --scene s01 --top ... --bottom ...` | free thumbnail with Telugu text |
 | `python pipeline/cost.py stories/<slug>` | price before paying; fails when over `budgetUsd` |
 | `python pipeline/audition.py --name <role> ...` | the same line in several voices, on one page to listen to |
 | `python pipeline/series.py new\|episode\|status ...` | series bible, next episode, overview |
 
-`check.py video`, `sync.py` and `thumbnail.py` work on portrait unless given `--format landscape`.
+`sync.py` and `thumbnail.py` work on portrait unless given `--format landscape`; `check.py` uses the story's own format.
 
 ## Quality checklist (verify before saying "done")
 
 - [ ] Hook in first 2s; a portrait Short ≤ 60s (render.py prints duration — trim words if over). Landscape has no limit.
+- [ ] Every scene shows what its line says: all sheets of `check.py frames` opened, in every language.
+- [ ] Talking mouths fit the voice (`check.py lips`), titles are whole and off the faces.
+- [ ] The files in `out/` are newer than `story.json` (a failed render leaves the old video there).
 - [ ] Characters look the same in every scene; deities have correct iconography (see art-direction.md).
 - [ ] Hindi/Telugu/Tamil text is native script, natural, and matches the English meaning.
 - [ ] No on-image text/watermarks from the image model.
@@ -179,6 +191,7 @@ Follow [references/shorts-workflow.md](references/shorts-workflow.md). Extra too
 | Problem | Fix |
 |---------|-----|
 | `npx remotion` missing | `bash setup.sh` |
+| Render stops with "No frame found at position" | Run the same render again; the clip is usually fine |
 | Short over 60s | Shorten narration; render.py warns with per-scene seconds |
 | Indic captions show boxes | Fonts load from Google Fonts at render time — needs internet |
 | Edge TTS 403 / timeout | Retry; upgrade `pip install -U edge-tts` |

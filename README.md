@@ -113,6 +113,7 @@ python pipeline/audition.py --name narrator                       # same Telugu 
 python pipeline/series.py episode chintu-kathalu chintu-ep1       # next episode; the cast and its voices come from the series
 python pipeline/cost.py stories/chintu-ep1                        # price before paying; fails when over "budgetUsd"
 python pipeline/make_video.py stories/chintu-ep1                  # renders the story's formats (portrait, landscape or both)
+python pipeline/check.py frames stories/chintu-ep1 --lang te      # free: finished video every half second, next to its lines
 ```
 
 Cast sheets are drawn once per series and reused by every episode. Details:

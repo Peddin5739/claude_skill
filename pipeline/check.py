@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Check voices and finished videos by ear (Gemini transcription, well under a cent) and by eye (frame sheet).
+"""Check voices and finished videos by ear (Gemini transcription, well under a cent) and by eye (frame sheets).
 
   check.py voice STORY [--lang te] [--only s03,s05]   transcribe every recorded line and compare with story.json
   check.py video STORY [--lang te] [--at 2,6,10,...]  frame sheet + transcript + "is any line hard to hear?"
+  check.py frames STORY [--lang te]                   free: the finished video every 0.5 s, next to the script lines
+  check.py lips STORY s03:.4,.1,.8,.6 ... [--lang te] free: mouths every 0.16 s; green bar = the voice is speaking
+
+--format: portrait when the story has it, otherwise the story's own format.
 """
 import argparse
 import difflib
@@ -13,8 +17,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import tempfile
 
-from common import LANGS, die, load_story, story_dir
-from sync import ff, grab, strip
+from PIL import Image, ImageDraw
+
+from common import FORMATS, LANGS, die, load_story, story_dir, story_formats
+from sync import ff, grab, speech_spans, strip
 
 NAMES = {"en": "English", "hi": "Hindi (Devanagari)", "te": "Telugu", "ta": "Tamil"}
 MODEL = "gemini-3.8-flash"
@@ -42,7 +48,8 @@ def plain(t: str) -> str:
 
 
 def voice(d: Path, lang: str, only: list[str]) -> None:
-    ids = [s["id"] for s in load_story(d)["scenes"] if not only or s["id"] in only]
+    ids = [s["id"] for s in load_story(d)["scenes"]
+           if (not only or s["id"] in only) and ((s.get("narration") or {}).get(lang) or "").strip()]
 
     def one(i):
         base = d / "audio" / lang / i
@@ -80,20 +87,108 @@ def video(d: Path, lang: str, fmt: str, at: list[float]) -> None:
     print(f"{f.name}: {total:.1f}s\nframes: {out}\n{text}")
 
 
+def finished(d: Path, lang: str, fmt: str) -> tuple[Path, list[tuple[float, float, dict]]]:
+    """The rendered file and (start, end, scene) of every scene in it."""
+    from render import build
+    f = d / "out" / f"{d.name}_{lang}_{fmt}.mp4"
+    if not f.exists():
+        die(f"missing {f} - run render.py")
+    if f.stat().st_mtime < (d / "story.json").stat().st_mtime:
+        print("note: story.json is newer than this video - render again, or the scene names below may be off")
+    props, _ = build(d, load_story(d), lang, fmt, False, None)
+    t, spans = 0.0, []
+    for s in props["scenes"]:
+        spans.append((t, t + s["durationInFrames"] / props["fps"], s))
+        t += (s["durationInFrames"] - s["transitionFrames"]) / props["fps"]
+    return f, spans
+
+
+def frames(d: Path, lang: str, fmt: str) -> None:
+    f, spans = finished(d, lang, fmt)
+    w, cols, per = (320, 6, 42) if fmt == "landscape" else (190, 10, 40)
+    with tempfile.TemporaryDirectory() as tmp:
+        ff("-i", f.resolve(), "-r", 2, "-vf", f"scale={w}:-2", f"{tmp}/%04d.png")
+        cells, labels = [], []
+        for i, png in enumerate(sorted(Path(tmp).glob("*.png"))):
+            x = max(0.0, i * 0.5 - 0.75)  # ffmpeg repeats the first frame, then keeps the middle of each half second
+            start, _, s = ([q for q in spans if q[0] <= x < q[1]] or [spans[-1]])[-1]
+            m = Image.open(png).convert("RGB")
+            cell = Image.new("RGB", (m.width, m.height + 18))  # label above the picture, so it hides no title
+            cell.paste(m, (0, 18))
+            cells.append(cell)
+            labels.append(f"{s['id']} +{x - start:.1f} ({int(x // 60)}:{int(x % 60):02})")
+    (d / "build").mkdir(exist_ok=True)
+    for old in (d / "build").glob(f"frames_{lang}_{fmt}_*.jpg"):
+        old.unlink()
+    for k in range(0, len(cells), per):
+        out = d / "build" / f"frames_{lang}_{fmt}_{k // per + 1}.jpg"
+        strip(cells[k:k + per], labels[k:k + per], cells[0].size, cols).save(out, quality=85)
+        print(out)
+    print("\nEvery picture must show what its line says:")
+    story = {s["id"]: s for s in load_story(d)["scenes"]}
+    for start, end, s in spans:
+        line = ((story.get(s["id"], {}).get("narration") or {}).get(lang) or "").strip()
+        print(f"{s['id']:5} {int(start // 60)}:{start % 60:04.1f}-{int(end // 60)}:{end % 60:04.1f}  {line or '(no words)'}")
+
+
+def lips(d: Path, lang: str, fmt: str, shots: list[str]) -> None:
+    if not shots:
+        die("name the talking scenes, e.g. s03 or s03:.4,.1,.8,.6 (crop = x0,y0,x1,y1 as fractions)")
+    f, spans = finished(d, lang, fmt)
+    fps = int(load_story(d).get("fps", 30))
+    size, cols, rows = (136, 136), 14, []
+    for shot in shots:
+        sid, _, crop = shot.partition(":")
+        found = [q for q in spans if q[2]["id"] == sid]
+        if not found:
+            die(f"no scene {sid} in {f.name}")
+        start, end, s = found[0]
+        x0, y0, x1, y1 = [float(x) for x in (crop or "0,0,1,1").split(",")]
+        shift = s["audioStartFrame"] / fps
+        spoken = [(a + shift, b + shift) for a, b in speech_spans(d / s["audio"])] if s.get("audio") else []
+        at = [round(0.06 + i * 0.16, 2) for i in range(int((end - start - 0.1) / 0.16) + 1)]
+        ims = grab(f, [round(start + k, 3) for k in at], 960)
+        row = Image.new("RGB", (cols * size[0], -(-len(ims) // cols) * (size[1] + 8)))
+        for i, (m, k) in enumerate(zip(ims, at)):
+            x, y = i % cols * size[0], i // cols * (size[1] + 8)
+            row.paste(m.crop((int(x0 * m.width), int(y0 * m.height), int(x1 * m.width), int(y1 * m.height))).resize(size), (x, y))
+            g = ImageDraw.Draw(row)
+            g.rectangle((x, y + size[1], x + size[0] - 1, y + size[1] + 6),
+                        fill="lime" if any(a <= k <= b for a, b in spoken) else "#600")
+            g.text((x + 3, y + 3), f"{sid} {k:.2f}", fill="yellow", stroke_width=2, stroke_fill="black")
+        rows.append(row)
+    sheet = Image.new("RGB", (cols * size[0], sum(r.height for r in rows)))
+    y = 0
+    for r in rows:
+        sheet.paste(r, (0, y))
+        y += r.height
+    out = d / "build" / f"lips_{lang}_{fmt}.jpg"
+    out.parent.mkdir(exist_ok=True)
+    sheet.save(out, quality=88)
+    print(f"{out}\ngreen bar = the recorded voice is speaking: the mouth must move there and rest elsewhere")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["voice", "video"])
+    ap.add_argument("what", choices=["voice", "video", "frames", "lips"])
     ap.add_argument("story")
+    ap.add_argument("shots", nargs="*", help="lips: scene ids, optionally with a crop")
     ap.add_argument("--lang", default="te", choices=LANGS)
-    ap.add_argument("--format", default="portrait")
+    ap.add_argument("--format", choices=list(FORMATS))
     ap.add_argument("--only", default="")
     ap.add_argument("--at", default="", help="comma-separated seconds")
     a = ap.parse_args()
     d = story_dir(a.story)
-    if a.what == "voice":
+    have = story_formats(load_story(d))
+    fmt = a.format or ("portrait" if "portrait" in have else have[0])
+    if a.what == "frames":
+        frames(d, a.lang, fmt)
+    elif a.what == "lips":
+        lips(d, a.lang, fmt, a.shots)
+    elif a.what == "voice":
         voice(d, a.lang, [x for x in a.only.split(",") if x])
     else:
-        video(d, a.lang, a.format, [float(x) for x in a.at.split(",") if x])
+        video(d, a.lang, fmt, [float(x) for x in a.at.split(",") if x])
 
 
 if __name__ == "__main__":

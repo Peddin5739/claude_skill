@@ -2,10 +2,11 @@
 
 The recipe behind the finished Telugu shorts. About $3-3.50 and 10-12 scenes for 55-70 seconds.
 
-## 1. Script first, approval before paying
+## 1. Script first (approval: see AGENTS.md)
 
 - Show a table: scene, picture, who speaks and how, exact Telugu line, which scenes are moving clips. Quote the cost
   from `cost.py STORY` (it works before anything is recorded; redone pictures and clips come on top).
+- Every row: does the picture show what the line says? Two things in one line: `shots` with `cutAt`.
 - Repair the source story before showing it, and say what changed: plot holes, hooks that do not match the story,
   a missing ending, a hero who ends up worse off, foreign place names in Telugu narration.
 - Everyday spoken Telugu, not textbook. Humour must work for the whole family; no foul language, no stale jokes.
@@ -24,7 +25,7 @@ The recipe behind the finished Telugu shorts. About $3-3.50 and 10-12 scenes for
 
 ## 3. Pictures
 
-- Look at every picture before animating it. Common faults seen so far:
+- Look at every picture next to its line before animating it. Common faults seen so far:
   - sindoor (red in the hair parting) on unmarried women: write "plain natural black parting, no red powder" in the
     character description from the start;
   - calendars, flags or signs with fake writing; national flags; car badges; round "mangoes"; hazy bands at the bottom;
@@ -41,6 +42,12 @@ The recipe behind the finished Telugu shorts. About $3-3.50 and 10-12 scenes for
 
 ## 5. Match voice to picture
 
+- Fastest way to find the lip times: the clip's own soundtrack says the line in sync with the mouth, so
+  `sync.py speech clips/landscape/s03_te.mp4` gives the seconds for `speech.parts` (subtract `clipFrom`). The recorded
+  line needs a clear gap at every part: write `[0.6s]` between the phrases.
+- Two languages: `lines` (one clip per language) only for clean-shaven close-ups. A moustache, beard, raised hand or turned
+  head lets one clip serve both languages.
+- Clips without speech carry usable real sounds (meow, scooter, thunder) for `sfx.wav`; `render.py` itself mutes clips.
 - `sync.py mouths STORY s03:.4,.2,.75,.45` shows when a mouth moves; `sync.py frames STORY s05 --at 5,5.4,5.8` finds
   the exact moment of an action.
 - Set `speech {at, end, pause}` and `seconds`, run `gen_voice.py` without `--force`: the same take is moved, free.
@@ -53,7 +60,8 @@ The recipe behind the finished Telugu shorts. About $3-3.50 and 10-12 scenes for
 
 ## 7. Render, check, deliver
 
-- `render.py STORY`, then `check.py video STORY --at ...` with the key moments. Look at the sheet; read the transcript.
+- `render.py STORY`, then `check.py frames STORY` (free): open every sheet and compare each scene with its line.
+  `check.py lips STORY s03 ...` (free) for talking mouths. `check.py video STORY` for the transcript.
 - `thumbnail.py STORY --scene s01 --top "..." --bottom "..."`: at most 5-6 words, make people curious, never the twist.
 - Say plainly that nobody has listened yet; the owner judges the feeling.
 

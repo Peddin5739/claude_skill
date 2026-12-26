@@ -372,6 +372,17 @@ async def job(sem, text, voice, rate, pitch, base: Path, force: bool, label: str
     print(f"  {label}: {duration:.1f}s ({len(words)} words)")
 
 
+async def silent_job(base: Path) -> None:
+    """A scene without words (action, sight gag): a short silence, so its "seconds" set the length."""
+    mp3, meta = base.with_suffix(".mp3"), base.with_suffix(".json")
+    if mp3.exists() and meta.exists() and json.loads(meta.read_text(encoding="utf-8")).get("key") == "silent":
+        return
+    mp3.parent.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(subprocess.run, [*ffmpeg_cmd(), "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+                                             "-t", "0.2", "-b:a", "96k", str(mp3.resolve())], cwd=ENGINE_DIR, check=True)
+    write_json(meta, {"key": "silent", "voice": "", "rate": "+0%", "text": "", "duration": 0.2, "speechEnd": 0.1, "words": []})
+
+
 def style_for(style, lang: str) -> str:
     """voiceStyle is one text, or one per language: {"en": "...", "te": "..."}"""
     return style.get(lang, "") if isinstance(style, dict) else style
@@ -393,7 +404,10 @@ async def run(a) -> None:
         for sc in s["scenes"]:
             if only and sc["id"] not in only:
                 continue
-            text = sc["narration"][lang].strip()
+            text = ((sc.get("narration") or {}).get(lang) or "").strip()
+            if not text:  # no words in this scene
+                tasks.append(silent_job(out / sc["id"]))
+                continue
             sp = sc.get("speech")
             sp = sp.get(lang, sp) if sp else sp  # or one window per language: {"te": {...}, "hi": {...}}
             if sp:  # on-screen dialogue: the scene's own voice, spoken inside [at, end] seconds

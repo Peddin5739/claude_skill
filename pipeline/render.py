@@ -69,11 +69,14 @@ def srt_time(t: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def shot_lengths(total: int, n: int, words: list[dict], audio_start: int, fps: int) -> list[int]:
+def shot_lengths(total: int, n: int, words: list[dict], audio_start: int, fps: int, cut_at: list[int] | None = None) -> list[int]:
     """Split a scene into n shots, moving each cut to the nearest pause between words so the picture
-    changes with the narration instead of mid-word."""
+    changes with the narration instead of mid-word. cut_at: number of the word (0 = first) each next picture starts on."""
     if n == 1:
         return [total]
+    if cut_at and len(cut_at) == n - 1 and max(cut_at) < len(words):
+        edges = [0, *(max(1, audio_start + round(words[k]["start"] * fps) - 1) for k in cut_at), total]
+        return [b - a for a, b in zip(edges, edges[1:])]
     gaps = [audio_start + round((a["end"] + b["start"]) / 2 * fps) for a, b in zip(words, words[1:])]
     cuts, prev = [], 0
     for k in range(1, n):
@@ -90,13 +93,14 @@ def shot_lengths(total: int, n: int, words: list[dict], audio_start: int, fps: i
 
 def screen_text(sc: dict, lang: str) -> dict | None:
     """Optional scene "text": {"en": "...", "style": "bold"|"note", "position": top|middle|bottom, "at": seconds,
-    "x", "y": note centre in % of the picture, "rotate": note tilt in degrees}."""
+    "x", "y": note centre in % of the picture, "rotate": note tilt in degrees, "size": 1 = normal, 2 = twice as big, "until": seconds}."""
     t = sc.get("text") or {}
     if not t.get(lang):
         return None
     style = t.get("style", "bold")
     return {"text": t[lang], "style": style, "at": float(t.get("at", 0)),
-            "position": t.get("position", "top"), "x": float(t.get("x", 50)), "y": float(t.get("y", 50)), "rotate": float(t.get("rotate", 0))}
+            "position": t.get("position", "top"), "x": float(t.get("x", 50)), "y": float(t.get("y", 50)), "rotate": float(t.get("rotate", 0)),
+            "size": float(t.get("size", 1)), "until": float(t.get("until", 0))}
 
 
 def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | None,
@@ -120,7 +124,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
         if sc.get("seconds"):  # fixed slot: identical timecodes in every language
             dur = max(dur, round(float(sc["seconds"]) * fps) + t_out)
         shot_list = scene_shots(sc)
-        lengths = shot_lengths(dur, len(shot_list), meta["words"], audio_start, fps)
+        lengths = shot_lengths(dur, len(shot_list), meta["words"], audio_start, fps, (sc.get("cutAt") or {}).get(lang))
         shots = []
         for k, sh in enumerate(shot_list):
             image = f"images/{fmt}/{sh['id']}.png"
@@ -129,10 +133,12 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
             clip = d / "clips" / fmt / f"{sh['id']}_{lang}.mp4"  # lips made for this language ("lines")
             if not clip.exists():
                 clip = d / "clips" / fmt / f"{sh['id']}.mp4"
+            skip = sh.get("clipFrom") or sc.get("clipFrom", 0)  # start the clip later (skips a slow beginning): seconds, or one per language
+            skip = float(skip.get(lang, 0) if isinstance(skip, dict) else skip) if clip.exists() else 0.0
             shots.append({
                 "id": sh["id"], "image": image,
                 "clip": f"clips/{fmt}/{clip.name}" if clip.exists() else None,
-                "clipDuration": clip_duration(clip) if clip.exists() else 0,
+                "clipDuration": clip_duration(clip) - skip if clip.exists() else 0, "clipFrom": skip,
                 "durationInFrames": lengths[k],
             })
         scenes.append({

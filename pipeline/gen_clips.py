@@ -23,11 +23,12 @@ import base64
 import json
 import math
 import os
+import re
 import time
 from pathlib import Path
 
-from common import (CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, stop_on_daily_limit, story_dir,
-                    story_formats, story_langs, story_tier, style_text)
+from common import (CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, speak_seconds,
+                    stop_on_daily_limit, story_dir, story_formats, story_langs, story_tier, style_text)
 
 CLIP_MODEL = os.environ.get("CLIP_MODEL") or os.environ.get("VEO_MODEL") or "gemini-omni-1.2-flash"
 CLIP_RESOLUTION = os.environ.get("CLIP_RESOLUTION") or os.environ.get("VEO_RESOLUTION") or "720p"
@@ -48,7 +49,7 @@ def scene_seconds(d: Path, s: dict, sc: dict) -> float:
             durs.append(m.get("speechEnd", m["duration"]))
     if durs:
         return max(durs) + 0.8
-    return len(sc.get("narration", {}).get("en", "").split()) / 2.6 * 1.25 + 0.8
+    return speak_seconds(sc.get("narration", {}), story_langs(s)) + 0.8
 
 
 def clip_seconds(shot_sec: float) -> int:
@@ -59,10 +60,15 @@ def clip_seconds(shot_sec: float) -> int:
     return max(4, min(15, math.ceil(shot_sec + 1.5)))
 
 
+def is_photoreal(style: str) -> bool:
+    """True for photorealistic styles, False for "never photorealistic" / "not photorealistic"."""
+    return re.search(r"(?<!never )(?<!not )photorealistic", style.lower()) is not None
+
+
 def motion_prompt(style: str, shot: dict, cinematic: bool, fmt: str, chars: list[dict]) -> str:
     action = shot["motion"] or shot["visual"]
     if cinematic:
-        kind = ("Real live-action film footage of real people, not animation" if "photorealistic" in style.lower()
+        kind = ("Real live-action film footage of real people, not animation" if is_photoreal(style)
                 else "Fully hand-animated feature-film shot, not a moving still")
         p = (f"{style}. {kind}: the characters really act - "
              f"bodies, limbs, heads, eyes and expressions move with weight, anticipation and follow-through, at "
@@ -131,6 +137,32 @@ def request(client, types, prompt: str, img: Path, aspect: str, seconds: int, fu
     return op
 
 
+def clip_jobs(d: Path, s: dict, fmts: list[str], only: set | None = None, force: bool = False) -> list[tuple]:
+    """(format, shot, seconds) for every clip still to make; force=True lists every clip of the story."""
+    jobs = []
+    for fmt in fmts:
+        for sc in s["scenes"]:
+            if not scene_animated(s, sc):
+                continue
+            shots = scene_shots(sc)
+            sec = clip_seconds(scene_seconds(d, s, sc) / len(shots))
+            slot = float(sc.get("seconds") or 0)
+            if slot and len(shots) == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
+                sec = max(4, min(15, math.ceil(sc.get("clipSeconds") or slot)))  # fixed slot has no cuts to move: no headroom needed
+            if sc.get("lines"):  # spoken on camera: one clip per language so the lips fit each voice
+                names = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil"}
+                shots = [{**sh, "image": sh["id"], "id": f"{sh['id']}_{l}",
+                          "motion": sh["motion"].replace("{language}", names[l]).replace("{line}", sc["lines"][l])}
+                         for sh in shots for l in story_langs(s) if sc["lines"].get(l)]
+            for shot in shots:
+                if only and sc["id"] not in only and shot["id"] not in only:
+                    continue
+                if (d / "clips" / fmt / f"{shot['id']}.mp4").exists() and not force:
+                    continue
+                jobs.append((fmt, shot, sec))
+    return jobs
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("story")
@@ -147,22 +179,7 @@ def main() -> None:
     cinematic = story_tier(s) in ("cinematic", "mixed")  # full acting, not subtle motion
     style = style_text(s)
 
-    jobs = []  # (fmt, shot, seconds)
-    for fmt in fmts:
-        for sc in s["scenes"]:
-            if not scene_animated(s, sc):
-                continue
-            shots = scene_shots(sc)
-            sec = clip_seconds(scene_seconds(d, s, sc) / len(shots))
-            slot = float(sc.get("seconds") or 0)
-            if slot and len(shots) == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
-                sec = max(4, min(15, math.ceil(sc.get("clipSeconds") or slot)))  # fixed slot has no cuts to move: no headroom needed
-            for shot in shots:
-                if only and sc["id"] not in only and shot["id"] not in only:
-                    continue
-                if (d / "clips" / fmt / f"{shot['id']}.mp4").exists() and not a.force:
-                    continue
-                jobs.append((fmt, shot, sec))
+    jobs = clip_jobs(d, s, fmts, only, a.force)
     if not jobs:
         print("Nothing to animate (all clips exist, or no scenes selected)")
         return
@@ -183,15 +200,15 @@ def main() -> None:
     client = genai.Client() if USE_VEO else genai.Client(http_options={"api_version": "v1beta"})
     chars = {c["id"]: c for c in s.get("characters", [])}
     for fmt, shot, sec in jobs:
-        img = d / "images" / fmt / f"{shot['id']}.png"
+        img = d / "images" / fmt / f"{shot.get('image', shot['id'])}.png"
         out = d / "clips" / fmt / f"{shot['id']}.mp4"
         if not img.exists():
             print(f"  skip {shot['id']} {fmt}: run gen_images.py first")
             continue
         sh_chars = [chars[c] for c in shot["characters"]
-                    if c in chars and (d / "characters" / f"{c}.png").exists()][:3]
+                    if c in chars and Path(chars[c]["sheet"]).exists()][:3]
         task = CLIP_TASK if cinematic else "image_to_video"
-        imgs = [img] + ([d / "characters" / f"{c['id']}.png" for c in sh_chars] if task == "reference_to_video" else [])
+        imgs = [img] + ([Path(c["sheet"]) for c in sh_chars] if task == "reference_to_video" else [])
         print(f"  {shot['id']} {fmt}: {sec}s ({task}) ...", flush=True)
         if not USE_VEO:
             data = None

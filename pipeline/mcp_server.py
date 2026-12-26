@@ -20,7 +20,7 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LANGS, ROOT, STORIES_DIR, STYLES, scene_shots  # noqa: E402
+from common import FORMATS, LANGS, ROOT, STORIES_DIR, STYLES, scene_shots  # noqa: E402
 
 PIPE = ROOT / "pipeline"
 SKILL = ROOT / ".claude" / "skills" / "indian-story-video"
@@ -30,7 +30,8 @@ MAX_STORY_BYTES = 400_000
 mcp = FastMCP(
     "indian-story-video",
     instructions=(
-        "Makes high-quality animated vertical (9:16) story videos with real AI animation and narration in "
+        "Makes high-quality animated story videos, vertical 9:16 by default or wide 16:9 on request, with real AI "
+        "animation and narration in "
         "English, Hindi, Telugu and Tamil, for ANY story the user gives. Workflow: 1) call "
         "get_story_video_guide once and follow it exactly; 2) write the full story.json yourself from the "
         "user's story (do not ask the user to write JSON); 3) call create_story_video; 4) tell the user it "
@@ -78,7 +79,7 @@ def _start(d: Path, captions: bool) -> str:
         return f"A video job for {d.name} is already running - call video_status."
     (d / "build").mkdir(parents=True, exist_ok=True)
     log = d / "build" / "make.log"
-    cmd = [sys.executable, "-u", str(PIPE / "make_video.py"), str(d), "--format", "portrait"]
+    cmd = [sys.executable, "-u", str(PIPE / "make_video.py"), str(d)]  # formats come from story.json
     if captions:
         cmd.append("--captions")
     with open(log, "w", encoding="utf-8") as f:
@@ -117,7 +118,8 @@ def get_story_video_guide() -> str:
     parts = [
         "# How to write story.json for create_story_video\n",
         "Defaults for every new story (do not ask the user unless they specify otherwise):\n"
-        '- "tier": "cinematic" (every shot is a real AI-animated clip), "formats": ["portrait"],\n'
+        '- "tier": "cinematic" (every shot is a real AI-animated clip), "formats": ["portrait"]\n'
+        '  (["landscape"] when the user asks for a 16:9 / YouTube / wide video; both formats cost twice as much),\n'
         '  "languages": ["en","hi","te","ta"], style "anime-action" (premium anime film quality) or\n'
         '  "blockbuster-realistic" for live-action realism, or a custom style sentence.\n'
         "- 6-8 scenes, 100-115 English words of narration total (fits a 60 s Short); each scene has 1-2\n"
@@ -150,7 +152,8 @@ def create_story_video(slug: str, story: dict | str, overwrite: bool = False, ca
     story: the full story.json object (see get_story_video_guide).
     overwrite: replace an existing story with the same slug (its old images/clips are moved to build/old/).
     captions: burn subtitles/title/moral text into the video (default off).
-    Output: one portrait MP4 per language plus <slug>_multi_portrait.mp4 with switchable audio tracks."""
+    Output: one MP4 per language and format ("formats" in the story: portrait 9:16 by default, landscape 16:9),
+    plus <slug>_multi_<format>.mp4 with switchable audio tracks when there is more than one language."""
     d = _story_dir(slug)
     data = json.loads(story) if isinstance(story, str) else story
     if not isinstance(data, dict) or not data.get("scenes"):
@@ -160,11 +163,12 @@ def create_story_video(slug: str, story: dict | str, overwrite: bool = False, ca
     if _running(d):
         return f"ERROR: a job for '{slug}' is running - wait for it (video_status) before overwriting."
     data["slug"] = slug
-    data.setdefault("tier", "cinematic")
-    data.setdefault("languages", list(LANGS))
-    data["formats"] = ["portrait"]
+    if not data.get("series"):  # an episode takes tier, languages and formats from series.json
+        data.setdefault("tier", "cinematic")
+        data.setdefault("languages", list(LANGS))
+        data["formats"] = [f for f in data.get("formats") or [] if f in FORMATS] or ["portrait"]
     for sc in data["scenes"]:
-        sc["effect"] = "none" if data["tier"] == "cinematic" else sc.get("effect", "none")
+        sc["effect"] = "none" if data.get("tier") == "cinematic" else sc.get("effect", "none")
     text = json.dumps(data, ensure_ascii=False, indent=2)
     if len(text.encode()) > MAX_STORY_BYTES:
         return "ERROR: story.json is too large."
@@ -238,9 +242,10 @@ def redo_shots(slug: str, shots: list[str], new_image: bool = False) -> str:
     kinds = ["clips"] + (["images"] if new_image else [])
     for sid in shots:
         for kind, ext in (("clips", "mp4"), ("images", "png")):
-            f = d / kind / "portrait" / f"{sid}.{ext}"
-            if kind in kinds and f.exists():
-                shutil.move(str(f), str(old / f"{kind}_{sid}.{ext}"))
+            for fmt in FORMATS:
+                f = d / kind / fmt / f"{sid}.{ext}"
+                if kind in kinds and f.exists():
+                    shutil.move(str(f), str(old / f"{kind}_{fmt}_{sid}.{ext}"))
     return _start(d, captions=False)
 
 

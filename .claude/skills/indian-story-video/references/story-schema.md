@@ -30,6 +30,7 @@
       "characters": ["monkey"],                     // ids from characters[]
       "camera": "zoom-in",                          // art-direction.md
       "effect": "fireflies",                        // art-direction.md
+      "text": {"en": "PART 1\nRule #1..."},        // optional words on the picture; also "position" top|middle|bottom, "at" seconds; "style": "note" = handwriting with "x", "y" (centre, %) and "rotate"
       "transition": "fade",                         // into the next scene
       "captionPosition": "bottom",                  // bottom | middle | top
       "animate": false,                             // mixed and motion-comic tiers: true = generate an AI clip
@@ -81,3 +82,18 @@ Scene level:
 | `animate` | `true`: this scene becomes an AI clip in the `mixed` tier |
 
 `[0.4s]` inside narration is an exact pause.
+
+## Series, cast voices and budget
+
+Story level: `"series": "<name>"` + `"episode": 3` take style, tier, languages, formats, narrator voice, `voiceStyle`,
+`budgetUsd` and the cast from `series/<name>/series.json`; anything the episode sets itself wins. `characters` then
+lists only this episode's guests. `"budgetUsd": 2.5` (story or series): `cost.py` and `make_video.py` stop above it.
+
+Character level (story or series): `"voice": "gemini:Puck"` and `"voiceStyle"` (who this is; never changes).
+
+| Scene field | Meaning |
+|-------------|---------|
+| `speaker` | id of a character with a `voice`: the line is spoken in that voice |
+| `emotion` | how this one line is said; added after the speaker's (or the narrator's) `voiceStyle` |
+
+A scene's own `voice` / `voiceStyle` replace both. Series cast sheets live in `series/<name>/characters/<id>.png`.

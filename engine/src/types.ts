@@ -36,6 +36,19 @@ export type ShotProps = {
 	durationInFrames: number;
 };
 
+/** On-screen text of one scene. "note" = handwriting for letters and paper notes. Lines split on \n. */
+export type ScreenText = {
+	text: string;
+	style: 'bold' | 'note';
+	position: CaptionPosition;
+	/** seconds after the scene starts */
+	at: number;
+	/** notes: centre of the text in % of the picture, and tilt in degrees, to sit on the paper */
+	x: number;
+	y: number;
+	rotate: number;
+};
+
 export type SceneProps = {
 	id: string;
 	shots: ShotProps[];
@@ -48,6 +61,8 @@ export type SceneProps = {
 	audio: string;
 	audioStartFrame: number;
 	words: Word[];
+	/** words drawn on the picture (always shown, unlike captions); null = none */
+	screenText: ScreenText | null;
 };
 
 export type MoralProps = {

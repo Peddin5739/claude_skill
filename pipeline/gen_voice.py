@@ -130,18 +130,82 @@ def gemini_raw(text: str, voice: str, style: str, wav: Path) -> None:
     wav.write_bytes(base64.b64decode(r.output_audio.data))
 
 
+def starts_to_spans(starts: list[float], spans: list[list[int]]) -> list[tuple[float, float]]:
+    return [(s, s + (b - a) / 50) for s, (a, b) in zip(starts, spans)]
+
+
+def place_phrases(text: str, pcm: array.array, sr: int, spans: list[tuple[float, float]], windows: list) -> array.array:
+    """Cut the line at its natural gaps into phrases and lay each one on its lip-movement window."""
+    said = [p.strip() for p in re.split(r"\[[\d.]+s\]|(?<=[.!?…])\s+", text) if p.strip(" .…")]
+    if len(windows) > len(said):  # more lip movements than sentences: commas count too
+        said = [q for p in said for q in re.split(r"(?<=,)\s+", p)]
+    n = min(len(windows), len(said), len(spans))
+    win = [list(w) for w in windows]
+    while len(win) > n:  # fewer phrases than windows: merge the closest two
+        k = min(range(len(win) - 1), key=lambda i: win[i + 1][0] - win[i][1])
+        win[k:k + 2] = [[win[k][0], win[k + 1][1]]]
+    while len(said) > n:
+        k = min(range(len(said) - 1), key=lambda i: len(said[i]) + len(said[i + 1]))
+        said[k:k + 2] = [said[k] + " " + said[k + 1]]
+    talk, total, cuts, acc = [b - a for a, b in spans], sum(map(len, said)), [], 0
+    for k in range(n - 1):
+        acc += len(said[k])
+        free = [g for g in range(len(spans) - 1) if (not cuts or g > cuts[-1]) and len(spans) - 1 - g >= n - 1 - k]
+        cuts.append(max(free, key=lambda g: min(spans[g + 1][0] - spans[g][1], 0.8)
+                        - 10 * abs(sum(talk[:g + 1]) / sum(talk) - acc / total)))
+    edges = [0, *[c + 1 for c in cuts], len(spans)]
+    out = array.array("h", bytes(2 * int((win[-1][1] + 1.2) * sr)))
+    hop = sr // 100
+    env = [max(map(abs, pcm[i:i + hop])) for i in range(0, len(pcm) - hop, hop)]
+    strong = [e > max(env) * 0.1 for e in env]  # the voice itself, without breaths and soft tails
+    free_from = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in range(n):
+            a, b = spans[edges[k]][0], spans[edges[k + 1] - 1][1]
+            lo = (spans[edges[k] - 1][1] + a) / 2 if k else 0
+            hi = (b + spans[edges[k + 1]][0]) / 2 if k < n - 1 else len(pcm) / sr
+            on = [i / 100 for i in range(int(lo * 100), min(len(strong), int(hi * 100))) if strong[i]]
+            if on:
+                a, b = max(lo, on[0] - 0.02), min(hi, on[-1] + 0.03)
+            lo, hi = max(lo, a - 0.12), min(hi, b + 0.25)
+            rate = max(0.88, min(1.2, (b - a) / (win[k][1] - win[k][0])))
+            src, dst = Path(tmp) / f"{k}.wav", Path(tmp) / f"{k}o.wav"
+            with wave.open(str(src), "wb") as w:
+                w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+                w.writeframes(pcm[int(lo * sr):int(hi * sr)].tobytes())
+            subprocess.run([*ffmpeg_cmd(), "-y", "-v", "error", "-i", str(src), "-af", f"atempo={rate:.4f}", "-ar", str(sr),
+                            str(dst)], cwd=ENGINE_DIR, check=True)
+            with wave.open(str(dst)) as w:
+                seg = array.array("h", w.readframes(w.getnframes()))
+            at = max(int((win[k][0] - (a - lo) / rate) * sr), free_from, 0)
+            fi, fo = sr // 40, sr // 10
+            for i in range(min(fi, len(seg))):
+                seg[i] = seg[i] * i // fi
+            for i in range(min(fo, len(seg))):
+                seg[-1 - i] = seg[-1 - i] * i // fo
+            if at + len(seg) > len(out):
+                out.extend(array.array("h", bytes(2 * (at + len(seg) - len(out)))))
+            out[at:at + len(seg)] = seg
+            free_from = at + len(seg)
+            print(f"      phrase {k + 1}/{n} \"{said[k][:32]}\" at {at / sr + (a - lo) / rate:.2f}s"
+                  f" (lips {win[k][0]:.2f}-{win[k][1]:.2f}), ends {at / sr + (b - lo) / rate:.2f}s, speed x{rate:.2f}")
+    return out[:free_from]
+
+
 def fit_gemini(text: str, wav: Path, mp3: Path, slot: float,
-               effect: str = "") -> tuple[list[dict], float]:
-    """Trim silences, set the scripted [1.5s] pauses exactly and fit the slot. Returns words and tempo."""
+               effect: str = "", parts_at: list | None = None) -> tuple[list[dict], float]:
+    """Trim silences, set the scripted [1.5s] pauses exactly and fit the slot. Returns words and tempo.
+    parts_at = [[start, end], ...]: put each phrase of the line on these seconds (measured lip movement)."""
     with wave.open(str(wav)) as w:
         sr, ch = w.getframerate(), w.getnchannels()
         pcm = array.array("h", w.readframes(w.getnframes()))[::ch]
     hop = sr // 50
     env = [max(map(abs, pcm[i:i + hop])) for i in range(0, len(pcm) - hop, hop)]
-    loud = [e > max(env) * 0.03 for e in env]
+    floor = sorted(env)[len(env) // 12]  # room noise of this take
+    loud = [e > max(max(env) * 0.012, min(floor * 3, max(env) * 0.03)) for e in env]  # low gate: keep soft consonants
     spans = []  # speech [start, end) in hops
     for i, on in enumerate(loud):
-        if on and spans and i - spans[-1][1] < 9:
+        if on and spans and i - spans[-1][1] < 11:
             spans[-1][1] = i + 1
         elif on:
             spans.append([i, i + 1])
@@ -167,17 +231,31 @@ def fit_gemini(text: str, wav: Path, mp3: Path, slot: float,
         fixed = sum(scripted.values())
         tempo = (total - fixed) / max(limit - fixed, 1)
     out = array.array("h")
+    starts = []  # where each span begins in the output, seconds
     for g, (a, b) in enumerate(spans):
-        x, y = max(0, a * hop - sr // 50), min(len(pcm), b * hop + sr // 25)
-        seg = pcm[x:y]
-        f = min(sr // 200, len(seg) // 2)
-        for i in range(f):  # 5 ms fades: no clicks
-            seg[i] = seg[i] * i // f
-            seg[-1 - i] = seg[-1 - i] * i // f
+        # let every word ring out: up to 80 ms before and 180 ms after it, never into its neighbour
+        room_l = (a - spans[g - 1][1]) * hop // 3 if g else a * hop
+        room_r = (spans[g + 1][0] - b) * hop * 2 // 3 if g < len(gaps) else len(pcm) - b * hop
+        pre, post = min(sr * 80 // 1000, room_l), min(sr * 180 // 1000, room_r)
+        seg = pcm[a * hop - pre:b * hop + post]
+        fi, fo = max(1, min(pre, sr // 50)), max(1, min(post, sr // 12))
+        for i in range(fi):
+            seg[i] = seg[i] * i // fi
+        for i in range(fo):
+            seg[-1 - i] = seg[-1 - i] * i // fo
+        if g:
+            want = int(gaps[g - 1] * (tempo if g - 1 in scripted else 1) * sr) - tail - pre
+            if want >= 0:
+                out.extend(array.array("h", bytes(2 * want)))
+            else:  # a gap shorter than the ring-out: overlap the two faded edges
+                over = min(-want, tail, pre)
+                for i in range(over):
+                    out[len(out) - over + i] = max(-32767, min(32767, out[len(out) - over + i] + seg[i]))
+                seg = seg[over:]
+                pre -= over
+        starts.append((len(out) + pre) / sr)
         out.extend(seg)
-        if g < len(gaps):
-            sec = gaps[g] * (tempo if g in scripted else 1) - 0.06
-            out.extend(array.array("h", bytes(2 * int(max(sec, 0) * sr))))
+        tail = post
     win = sr // 20
     rms = [math.sqrt(sum(x * x for x in out[i:i + win]) / win) / 32768 for i in range(0, len(out) - win, win)]
     voiced = [x for x in rms if x > max(rms) * 0.08]
@@ -186,6 +264,10 @@ def fit_gemini(text: str, wav: Path, mp3: Path, slot: float,
         v = abs(x) / 32768 * gain
         v = v if v <= 0.6 else 0.6 + 0.3 * math.tanh((v - 0.6) / 0.3)
         out[i] = int(math.copysign(v * 32767, x))
+    if parts_at:
+        ends = [b for _, b in starts_to_spans(starts, spans)]
+        out = place_phrases(text, out, sr, list(zip(starts, ends)), parts_at)
+        tempo = 1.0
     spoken = len(out) / sr
     if effect == "glass":
         out = behind_glass(out, sr)
@@ -222,7 +304,7 @@ def behind_glass(pcm: array.array, sr: int) -> array.array:
 
 
 async def gemini_job(sem, text, voice, style, d: Path, base: Path, force: bool, label: str, slot: float,
-                     lead: float = 0, effect: str = "", pause: float | None = None) -> None:
+                     lead: float = 0, effect: str = "", pause: float | None = None, parts_at: list | None = None) -> None:
     raw_key = hashlib.sha1(f"{GEMINI_TTS}|{text}|{voice}|{style}".encode()).hexdigest()[:12]
     raw = d / "build" / "voice_raw" / f"{label.replace('/', '_')}_{raw_key}.wav"
     async with sem:
@@ -233,13 +315,13 @@ async def gemini_job(sem, text, voice, style, d: Path, base: Path, force: bool, 
                 await asyncio.to_thread(gemini_raw, text, voice, style, raw)
                 break
             except Exception as e:
-                if attempt == 3 or "per day" in str(e) or "PerDay" in str(e) or "credits" in str(e):
+                if attempt == 3 or any(k in str(e) for k in ("per day", "PerDay", "credits", "INVALID_ARGUMENT")):
                     raise SystemExit(f"TTS failed for {label}: {str(e)[:400]}")
                 await asyncio.sleep(15 * (attempt + 1))
         mp3 = base.with_suffix(".mp3")
         words, tempo = await asyncio.to_thread(
-            fit_gemini, text if pause is None else PAUSE.sub(f"[{pause}s]", text), raw, mp3, slot, effect)
-        if lead:  # drama: the line starts at a fixed moment inside its scene
+            fit_gemini, text if pause is None else PAUSE.sub(f"[{pause}s]", text), raw, mp3, slot, effect, parts_at)
+        if lead and not parts_at:  # drama: the line starts at a fixed moment inside its scene
             tmp = mp3.with_suffix(".dry.mp3")
             mp3.replace(tmp)
             await asyncio.to_thread(subprocess.run, [*ffmpeg_cmd(), "-y", "-v", "error", "-i", str(tmp.resolve()), "-af",
@@ -290,6 +372,11 @@ async def job(sem, text, voice, rate, pitch, base: Path, force: bool, label: str
     print(f"  {label}: {duration:.1f}s ({len(words)} words)")
 
 
+def style_for(style, lang: str) -> str:
+    """voiceStyle is one text, or one per language: {"en": "...", "te": "..."}"""
+    return style.get(lang, "") if isinstance(style, dict) else style
+
+
 async def run(a) -> None:
     d = story_dir(a.story)
     s = load_story(d)
@@ -308,17 +395,22 @@ async def run(a) -> None:
                 continue
             text = sc["narration"][lang].strip()
             sp = sc.get("speech")
+            sp = sp.get(lang, sp) if sp else sp  # or one window per language: {"te": {...}, "hi": {...}}
             if sp:  # on-screen dialogue: the scene's own voice, spoken inside [at, end] seconds
                 at = float(sp["at"])
-                tasks.append(gemini_job(sem, text, sc.get("voice", voice).split(":", 1)[-1], sc.get("voiceStyle", style), d,
+                tasks.append(gemini_job(sem, text, sc.get("voice", voice).split(":", 1)[-1], style_for(sc.get("voiceStyle", style), lang), d,
                                         out / sc["id"], a.force, f"{lang}/{sc['id']}", float(sp["end"]) - at + 0.65,
-                                        max(0.0, at - 0.1), sc.get("voiceFilter", ""), sp.get("pause")))
+                                        max(0.0, at - 0.1), sc.get("voiceFilter", ""), sp.get("pause"),
+                                        # render.py starts a voice 3 frames into its scene, mp3 decoding adds ~20 ms
+                                        [[x - 0.12, y - 0.12] for x, y in sp["parts"]] if sp.get("parts") else None))
                 continue
-            if gem:
-                tasks.append(gemini_job(sem, text, gem, sc.get("voiceStyle", style), d, out / sc["id"], a.force,
+            # a cast member's line ("speaker") is in that character's voice even without a lip window
+            v = sc["voice"] if sc.get("speaker") and sc.get("voice") else voice
+            if v.startswith("gemini:"):
+                tasks.append(gemini_job(sem, text, v.split(":", 1)[1], style_for(sc.get("voiceStyle", style), lang), d, out / sc["id"], a.force,
                                         f"{lang}/{sc['id']}", float(sc.get("seconds") or 0)))
                 continue
-            tasks.append(job(sem, text, voice, rate, pitch, out / sc["id"], a.force, f"{lang}/{sc['id']}",
+            tasks.append(job(sem, text, v, rate, pitch, out / sc["id"], a.force, f"{lang}/{sc['id']}",
                              float(sc.get("seconds") or 0)))
         if not (s.get("moral") or {}).get(lang):
             continue

@@ -88,6 +88,17 @@ def shot_lengths(total: int, n: int, words: list[dict], audio_start: int, fps: i
     return [b - a for a, b in zip(edges, edges[1:])]
 
 
+def screen_text(sc: dict, lang: str) -> dict | None:
+    """Optional scene "text": {"en": "...", "style": "bold"|"note", "position": top|middle|bottom, "at": seconds,
+    "x", "y": note centre in % of the picture, "rotate": note tilt in degrees}."""
+    t = sc.get("text") or {}
+    if not t.get(lang):
+        return None
+    style = t.get("style", "bold")
+    return {"text": t[lang], "style": style, "at": float(t.get("at", 0)),
+            "position": t.get("position", "top"), "x": float(t.get("x", 50)), "y": float(t.get("y", 50)), "rotate": float(t.get("rotate", 0))}
+
+
 def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | None,
           sync_langs: list[str] | None = None) -> tuple[dict, str]:
     """sync_langs: languages whose narration sets scene length. A single-language video uses only its
@@ -115,10 +126,12 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
             image = f"images/{fmt}/{sh['id']}.png"
             if not (d / image).exists():
                 die(f"missing {image} - run gen_images.py")
-            clip = d / "clips" / fmt / f"{sh['id']}.mp4"
+            clip = d / "clips" / fmt / f"{sh['id']}_{lang}.mp4"  # lips made for this language ("lines")
+            if not clip.exists():
+                clip = d / "clips" / fmt / f"{sh['id']}.mp4"
             shots.append({
                 "id": sh["id"], "image": image,
-                "clip": f"clips/{fmt}/{sh['id']}.mp4" if clip.exists() else None,
+                "clip": f"clips/{fmt}/{clip.name}" if clip.exists() else None,
                 "clipDuration": clip_duration(clip) if clip.exists() else 0,
                 "durationInFrames": lengths[k],
             })
@@ -129,7 +142,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
             "transition": tr, "transitionFrames": t_out,
             "captionPosition": sc.get("captionPosition", "bottom"),
             "durationInFrames": dur, "audio": f"audio/{lang}/{sc['id']}.mp3",
-            "audioStartFrame": audio_start, "words": meta["words"],
+            "audioStartFrame": audio_start, "words": meta["words"], "screenText": screen_text(sc, lang),
         })
         a0 = (start + audio_start) / fps
         for ch in caption_chunks(meta["words"], 7, 42):
@@ -159,8 +172,10 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
         "music": music, "musicVolume": float(s.get("musicVolume", 0.12)),
         "scenes": scenes, "moral": moral, "totalFrames": total,
     }
-    if s.get("blackAt"):  # smash-cut to black
-        props["blackFrom"] = round(float(s["blackAt"]) * fps)
+    black = s.get("blackAt")  # smash-cut to black: seconds, or one time per language {"te": 160.2, "hi": 158}
+    black = black.get(lang) if isinstance(black, dict) else black
+    if black:
+        props["blackFrom"] = round(float(black) * fps)
     if s.get("look"):
         props["look"] = s["look"]
     srt_text = "\n".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n" for i, (a, b, t) in enumerate(srt, 1))
@@ -230,7 +245,8 @@ def main() -> None:
     if story_tier(s) in ("cinematic", "mixed") and not (a.allow_stills or a.props_only or a.preview or a.audio_only):
         missing = [f"{fmt}/{sh['id']}" for fmt in fmts for sc in s["scenes"] if scene_animated(s, sc)
                    for sh in scene_shots(sc)
-                   if not (d / "clips" / fmt / f"{sh['id']}.mp4").exists()]
+                   for name in ([f"{sh['id']}_{l}" for l in langs] if sc.get("lines") else [sh["id"]])
+                   if not (d / "clips" / fmt / f"{name}.mp4").exists()]
         if missing:
             die(f"{len(missing)} shot(s) have no AI motion clip yet ({', '.join(missing[:6])}"
                 f"{' ...' if len(missing) > 6 else ''}). Run gen_clips.py first, or pass --allow-stills.")
@@ -240,10 +256,11 @@ def main() -> None:
         src = Path(a.music).resolve()
         if not src.exists():
             die(f"music file not found: {src}")
-        dst = d / f"music{src.suffix}"
-        if src != dst:
-            shutil.copy(src, dst)
-        music = dst.name
+        if src.is_relative_to(d.resolve()):  # already in the story folder: no shared copy, so languages can render in parallel
+            music = src.relative_to(d.resolve()).as_posix()
+        else:
+            music = f"music{src.suffix}"
+            shutil.copy(src, d / music)
     elif s.get("music") and (d / s["music"]).exists():
         music = s["music"]
 

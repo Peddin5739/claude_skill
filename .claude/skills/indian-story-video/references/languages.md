@@ -22,6 +22,19 @@ Override per story in `story.json`:
 List all voices: `.venv/bin/edge-tts --list-voices | grep -E "Multilingual|en-IN|hi-IN|te-IN|ta-IN"`.
 After changing voices, run `gen_voice.py` again (it detects the change) and re-render.
 
+## Telugu voices
+
+| Voice | Cost | Character |
+|-------|------|-----------|
+| `gemini:<Name>` (Algenib is the narrator of the finished Telugu shorts) | well under a cent a line, daily limit | acted: follows `voiceStyle` and `emotion` (whisper, panic, pride, comedy) |
+| `te-IN-MohanNeural` (male), `te-IN-ShrutiNeural` (female) | free | native Telugu, clear, one even reading tone |
+| `en-US-AvaMultilingualNeural`, `en-US-BrianMultilingualNeural` and other Multilingual voices | free | read Telugu correctly; accent and feeling are for a native listener to judge |
+
+No table can say which voice is best: record the candidates on one real line with
+`python pipeline/audition.py --name <role> --voices ... --text "..." --style "..."` and let the owner listen to
+`voice-lab/<role>/index.html`. The "match" column there only catches wrong or swallowed words.
+For drama and comedy use Gemini voices; free Edge voices suit plain narration and tests.
+
 ## Translation rules
 
 - Translate meaning and tone, not words. Re-order sentences to sound native.

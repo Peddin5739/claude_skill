@@ -27,9 +27,14 @@ from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, s
 
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
 MIXED_MODEL = "gemini-nano-banana-2.1"  # tier "mixed": $0.05 per 2K image instead of $0.10
+IMAGE_USD = {MIXED_MODEL: 0.05, "gemini-3.1-flash-image-preview": 0.10}  # per 2K image, Dec 2026
 GEMINI_SIZE = os.environ.get("GEMINI_IMAGE_SIZE", "2K").upper()
 OPENAI_MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-1")
 OPENAI_QUALITY = os.environ.get("OPENAI_IMAGE_QUALITY", "medium")
+
+
+def image_model(s: dict) -> str:
+    return MIXED_MODEL if story_tier(s) == "mixed" and not os.environ.get("GEMINI_IMAGE_MODEL") else GEMINI_MODEL
 
 
 class FatalError(Exception):
@@ -181,9 +186,8 @@ def main() -> None:
 
     d = story_dir(a.story)
     s = load_story(d)
-    if story_tier(s) == "mixed" and not os.environ.get("GEMINI_IMAGE_MODEL"):
-        global GEMINI_MODEL
-        GEMINI_MODEL = MIXED_MODEL
+    global GEMINI_MODEL
+    GEMINI_MODEL = image_model(s)
     style = style_text(s)
     fmts = parse_list(a.format, list(FORMATS), story_formats(s))
     # portrait first so landscape can be recomposed from it
@@ -192,8 +196,10 @@ def main() -> None:
 
     print("Character sheets")
     for cid, c in chars.items():
-        out = d / "characters" / f"{cid}.png"
-        if out.exists() and not a.force:
+        out = Path(c["sheet"])
+        if out.exists() and c.get("shared") and a.force:
+            print(f"  kept series sheet {out} (every episode uses it; delete the file to redraw it)")
+        if out.exists() and (c.get("shared") or not a.force):
             continue
         save_png(generate(a.provider, character_prompt(style, c["description"]), [], None, f"char {cid}"), out)
     if a.characters_only:
@@ -210,7 +216,7 @@ def main() -> None:
                 if out.exists() and not a.force:
                     continue
                 sh_chars = [chars[c] for c in shot["characters"] if c in chars]
-                refs = [d / "characters" / f"{c['id']}.png" for c in sh_chars]
+                refs = [Path(c["sheet"]) for c in sh_chars]
                 portrait = d / "images" / "portrait" / f"{shot['id']}.png"
                 recompose = fmt == "landscape" and portrait.exists()
                 if recompose:

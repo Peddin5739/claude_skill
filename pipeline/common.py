@@ -3,12 +3,17 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_DIR = ROOT / "engine"
 STORIES_DIR = ROOT / "stories"
+SERIES_DIR = ROOT / "series"
+# an episode ("series": "<name>" in story.json) takes these from series/<name>/series.json unless it sets its own
+SERIES_KEYS = ("style", "tier", "languages", "formats", "fps", "accent", "voiceRate", "voicePitch", "voiceStyle",
+               "moralStyle", "musicVolume", "look", "endCard", "budgetUsd")
 
 
 def _load_env_file(path: Path) -> None:
@@ -82,6 +87,8 @@ FULL_FRAME = {
 # mixed: the scenes marked "animate": true are full cinematic clips, the rest are stills with camera moves.
 TIERS = {"motion-comic", "mixed", "cinematic"}
 CLIP_USD = {"360p": 0.023, "720p": 0.07, "1080p": 0.104, "4k": 0.209}  # gemini-omni-1.2-flash per second, Dec 2026
+# letters spoken per second, measured on the narration recorded in this repo (Gemini voices): estimates before recording
+CHARS_PER_SEC = {"en": 12.0, "hi": 8.5, "te": 10.0, "ta": 12.5}
 
 NO_TEXT = "No text, no letters, no captions, no watermark, no logo, no frame borders unless part of the style."
 
@@ -117,9 +124,58 @@ def story_dir(arg: str) -> Path:
     return p.resolve()
 
 
+def load_series(name: str) -> tuple[Path, dict]:
+    sd = SERIES_DIR / name
+    if not (sd / "series.json").exists():
+        die(f"series.json not found in {sd} - create it with: python pipeline/series.py new {name}")
+    with open(sd / "series.json", encoding="utf-8") as f:
+        return sd, json.load(f)
+
+
+def with_emotion(base, emotion: str):
+    """Voice direction = who speaks (never changes) + the emotion of this line. base may be one text per language."""
+    if isinstance(base, dict):
+        return {lang: with_emotion(t, emotion) for lang, t in base.items()}
+    return f"{base}; {emotion}" if base and emotion else base or emotion
+
+
 def load_story(d: Path) -> dict:
+    """story.json as the scripts use it: series defaults and cast filled in, every character with its "sheet"
+    file, and "speaker"/"emotion" turned into the scene's voice and voiceStyle. Never written back."""
     with open(d / "story.json", encoding="utf-8") as f:
-        return json.load(f)
+        s = json.load(f)
+    own = s.get("characters") or []
+    for c in own:
+        c["sheet"] = str(d / "characters" / f"{c.get('id')}.png")
+    if s.get("series"):
+        sd, series = load_series(s["series"])
+        for k in SERIES_KEYS:
+            if k in series:
+                s.setdefault(k, series[k])
+        s["voices"] = {**(series.get("voices") or {}), **(s.get("voices") or {})}
+        cast = series.get("characters") or []
+        clash = {c.get("id") for c in cast} & {c.get("id") for c in own}
+        if clash:
+            die(f"{sorted(clash)} belong to the series cast - remove them from this episode's characters "
+                f"(change them in {sd / 'series.json'})")
+        # one sheet per cast member for the whole series: the same face in every episode, drawn and paid once
+        s["characters"] = [{**c, "sheet": str(sd / "characters" / f"{c.get('id')}.png"), "shared": True}
+                           for c in cast] + own
+    cast = {c.get("id"): c for c in s.get("characters") or []}
+    for sc in s.get("scenes") or []:
+        who = cast.get(sc.get("speaker")) or {}
+        if who.get("voice"):
+            sc.setdefault("voice", who["voice"])
+        if "voiceStyle" not in sc and (sc.get("speaker") or sc.get("emotion")):
+            base = who.get("voiceStyle", "") if sc.get("speaker") else s.get("voiceStyle", "")
+            sc["voiceStyle"] = with_emotion(base, sc.get("emotion", ""))
+    return s
+
+
+def speak_seconds(texts: dict, langs: list[str]) -> float:
+    """Estimated length of a line before it is recorded: the slowest of the story's languages."""
+    return max((len(re.sub(r"\[[\d.]+s\]|\s", "", texts.get(l, ""))) / CHARS_PER_SEC[l]
+                + sum(float(x) for x in re.findall(r"\[([\d.]+)s\]", texts.get(l, ""))) for l in langs), default=0.0)
 
 
 def style_text(story: dict) -> str:

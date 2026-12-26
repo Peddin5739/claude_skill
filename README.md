@@ -105,6 +105,19 @@ python pipeline/render.py     stories/the-thirsty-crow            # all language
 
 Try the included example: `stories/the-monkey-and-the-crocodile`.
 
+## Series, voices, cost, landscape
+
+```bash
+python pipeline/series.py new chintu-kathalu --format landscape   # series bible: look, cast, voices, budget (16:9)
+python pipeline/audition.py --name narrator                       # same Telugu line in many voices -> voice-lab/narrator/index.html
+python pipeline/series.py episode chintu-kathalu chintu-ep1       # next episode; the cast and its voices come from the series
+python pipeline/cost.py stories/chintu-ep1                        # price before paying; fails when over "budgetUsd"
+python pipeline/make_video.py stories/chintu-ep1                  # renders the story's formats (portrait, landscape or both)
+```
+
+Cast sheets are drawn once per series and reused by every episode. Details:
+`.claude/skills/indian-story-video/references/series.md`.
+
 ## Layout
 
 | Path | Purpose |

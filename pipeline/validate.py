@@ -46,10 +46,13 @@ def main() -> None:
         check_text("moral", s.get("moral"))
 
     char_ids = set()
+    voiced = set()  # characters with a fixed voice: scenes may name them as "speaker"
     for c in s.get("characters", []):
         if not c.get("id") or not c.get("description", "").strip():
             errors.append(f"character {c.get('id')!r}: id and description are required")
         char_ids.add(c.get("id"))
+        if c.get("voice"):
+            voiced.add(c.get("id"))
 
     scenes = s.get("scenes", [])
     if not scenes:
@@ -60,6 +63,9 @@ def main() -> None:
         if sid in seen:
             errors.append(f"duplicate scene id {sid}")
         seen.add(sid)
+        if sc.get("speaker") and sc["speaker"] not in voiced:
+            errors.append(f"{sid}: speaker {sc['speaker']!r} must be a character with a \"voice\" "
+                          f"(have: {sorted(voiced) or 'none'})")
         shots = scene_shots(sc)
         if len(shots) > 4:
             warnings.append(f"{sid}: {len(shots)} shots - more than 4 cuts in one scene feels frantic")
@@ -95,10 +101,12 @@ def main() -> None:
         warnings.append(f"tier mixed: {moving} of {len(scenes)} scenes are animated - over half loses most of the saving")
 
     est = en_words / WORDS_PER_SEC_EN
+    if s.get("series"):
+        print(f"Series: {s['series']} | episode {s.get('episode', '?')}")
     print(f"Scenes: {len(scenes)} | English words: {en_words} | est. English narration: {est:.0f}s")
     if n_clips:
         print(f"Tier: {story_tier(s)} | AI clips per format: {n_clips} "
-              f"(exact seconds: python pipeline/gen_clips.py <story> --dry-run)")
+              f"(price: python pipeline/cost.py <story>)")
     if "portrait" in s.get("formats", []) and est > 45:
         warnings.append("Short likely exceeds 60s once translated - trim narration")
 

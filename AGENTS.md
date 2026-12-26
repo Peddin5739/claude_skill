@@ -14,6 +14,9 @@ This repo produces animated Indian story videos (fables, mythology, life lessons
 ## How new videos are made (owner's defaults)
 
 - Telugu only, 9:16, about 60 seconds, unless asked for something else. Finish with a Telugu thumbnail.
+- 16:9 on request: `"formats": ["landscape"]` (or both; both cost about twice one).
+- A series with recurring characters: follow `.claude/skills/indian-story-video/references/series.md`.
+- Run `pipeline/cost.py` and quote the price before any paid step.
 - Stylized 3D animation, never photorealistic. Tier `mixed`.
 - Follow `.claude/skills/indian-story-video/references/shorts-workflow.md` step by step.
 - Commit code, rules and config only. Do not commit stories or videos unless asked.

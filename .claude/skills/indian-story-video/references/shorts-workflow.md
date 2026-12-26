@@ -4,7 +4,8 @@ The recipe behind the finished Telugu shorts. About $3-3.50 and 10-12 scenes for
 
 ## 1. Script first, approval before paying
 
-- Show a table: scene, picture, who speaks and how, exact Telugu line, which scenes are moving clips. Quote the cost.
+- Show a table: scene, picture, who speaks and how, exact Telugu line, which scenes are moving clips. Quote the cost
+  from `cost.py STORY` (it works before anything is recorded; redone pictures and clips come on top).
 - Repair the source story before showing it, and say what changed: plot holes, hooks that do not match the story,
   a missing ending, a hero who ends up worse off, foreign place names in Telugu narration.
 - Everyday spoken Telugu, not textbook. Humour must work for the whole family; no foul language, no stale jokes.
@@ -19,6 +20,7 @@ The recipe behind the finished Telugu shorts. About $3-3.50 and 10-12 scenes for
 - Directions belong in `voiceStyle`, never in the line: anything in the line is read aloud. `[0.4s]` is a pause.
 - Check every line: `check.py voice STORY`. Slow takes: change the style, re-record. Do not speed up above x1.15.
 - `sync.py speech audio/te/s05.mp3` gives the second of each phrase.
+- With the voices recorded, `cost.py STORY` is exact. Over budget: shorten the lines of the longest clips first.
 
 ## 3. Pictures
 

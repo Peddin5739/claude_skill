@@ -14,8 +14,8 @@ import {
 } from 'remotion';
 import {Captions} from './Captions';
 import {Effects} from './Effects';
-import {fontFor, fontScale} from './fonts';
-import {Camera, SceneProps, ShotProps, StoryProps} from './types';
+import {fontFor, fontScale, noteFont} from './fonts';
+import {Camera, Lang, SceneProps, ScreenText, ShotProps, StoryProps} from './types';
 
 type Move = {s0: number; s1: number; x0: number; x1: number; y0: number; y1: number};
 
@@ -154,6 +154,48 @@ const TitleOverlay: React.FC<{story: StoryProps; sceneFrames: number}> = ({story
 	);
 };
 
+const TextOverlay: React.FC<{item: ScreenText; lang: Lang; accent: string}> = ({item, lang, accent}) => {
+	const frame = useCurrentFrame();
+	const {fps, width, height} = useVideoConfig();
+	const enter = spring({frame: frame - Math.round(item.at * fps), fps, config: {damping: 14, stiffness: 130}});
+	const note = item.style === 'note';
+	const lines = item.text.split('\n');
+	const size = Math.min(width, height) * (note ? 0.074 : 0.062) * fontScale(lang);
+	return (
+		<AbsoluteFill
+			style={{
+				justifyContent: note ? 'center' : {top: 'flex-start', middle: 'center', bottom: 'flex-end'}[item.position],
+				top: note ? `${item.y - 50}%` : 0,
+				left: note ? `${item.x - 50}%` : 0,
+				alignItems: 'center',
+				padding: note ? (width > height ? '0' : '0 12%') : width > height ? '4% 6% 5%' : '16% 6% 24%',
+			}}
+		>
+			<div
+				style={{
+					opacity: enter,
+					transform: note ? `rotate(${item.rotate}deg)` : `scale(${0.8 + 0.2 * enter})`,
+					textAlign: 'center',
+					whiteSpace: 'pre-wrap',
+					lineHeight: 1.15,
+					fontSize: size,
+					fontWeight: note ? 700 : 800,
+					fontFamily: note ? `${noteFont}, ${fontFor(lang)}` : fontFor(lang),
+					color: note ? '#26304f' : '#fff',
+					WebkitTextStroke: note ? undefined : `${size * 0.16}px #000`,
+					paintOrder: 'stroke fill',
+				}}
+			>
+				{lines.map((line, i) => (
+					<div key={i} style={!note && i === 0 && lines.length > 1 ? {color: accent, fontSize: size * 1.35} : undefined}>
+						{line}
+					</div>
+				))}
+			</div>
+		</AbsoluteFill>
+	);
+};
+
 export const Scene: React.FC<{scene: SceneProps; index: number; story: StoryProps}> = ({scene, index, story}) => (
 	<AbsoluteFill style={{overflow: 'hidden', backgroundColor: '#000'}}>
 		<Shots scene={scene} />
@@ -167,6 +209,7 @@ export const Scene: React.FC<{scene: SceneProps; index: number; story: StoryProp
 			}}
 		/>}
 		{index === 0 && story.captions ? <TitleOverlay story={story} sceneFrames={scene.durationInFrames} /> : null}
+		{scene.screenText ? <TextOverlay item={scene.screenText} lang={story.lang} accent={story.accent} /> : null}
 		<Sequence from={scene.audioStartFrame} layout="none">
 			<Audio src={staticFile(scene.audio)} />
 		</Sequence>

@@ -1,6 +1,6 @@
 ---
 name: indian-story-video
-description: "Creates animated story videos about Indian stories, mythology and life lessons: Panchatantra, Jataka, Hitopadesha, Tenali Rama, Akbar-Birbal, Vikram-Betaal, Ramayana, Mahabharata, Puranas, saints and historical figures. Use when the user wants an AI video, YouTube Short, Reel, moral story, fable, kids story, mythology retelling, 60-second epic or narrated animation, including multi-language versions in English, Hindi, Telugu and Tamil. Covers the whole pipeline: script writing, translation, character-consistent images (Gemini with OpenAI fallback), AI-animated video clips (Gemini Omni), Edge TTS narration, and Remotion rendering with camera moves, particle effects, karaoke captions, transitions and a moral end card, in 9:16 and 16:9."
+description: "Creates animated story videos about Indian stories, mythology and life lessons: Panchatantra, Jataka, Hitopadesha, Tenali Rama, Akbar-Birbal, Vikram-Betaal, Ramayana, Mahabharata, Puranas, saints and historical figures. Use when the user wants an AI video, YouTube Short, Reel, moral story, fable, kids story, mythology retelling, 60-second epic or narrated animation, an animation series with recurring characters and episodes, or help choosing Telugu voices, including multi-language versions in English, Hindi, Telugu and Tamil. Covers the whole pipeline: script writing, translation, character-consistent images (Gemini with OpenAI fallback), AI-animated video clips (Gemini Omni), acted Gemini voices and free Edge TTS narration, cost estimates and budgets, and Remotion rendering with camera moves, particle effects, karaoke captions, transitions and a moral end card, in 9:16 and 16:9."
 argument-hint: "[new|write|images|voice|clips|render|preview|all] <story idea or slug>"
 ---
 
@@ -31,10 +31,19 @@ write story.json for the user's story, call `create_story_video`, then `video_st
 | 6. Motion (paid) | `python pipeline/gen_clips.py stories/<slug>` (`--dry-run` first) | `clips/<format>/<shot>.mp4` |
 | 7. Preview | `python pipeline/render.py stories/<slug> --preview --lang en --format portrait` | Remotion Studio |
 | 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` (one per language) |
-| 4-8 in one go | `python pipeline/make_video.py stories/<slug>` | portrait MP4 per language, resumable |
+| Price, any time (free) | `python pipeline/cost.py stories/<slug>` | whole story, still to pay, each clip; fails over `budgetUsd` |
+| 3-8 in one go | `python pipeline/make_video.py stories/<slug>` | one MP4 per language and format, resumable; voice first, stops before paying when over budget |
 
 Voice comes before motion: clip lengths are fitted to the narration length of each scene.
 API keys can live in a gitignored `.env` at the repo root (`GEMINI_API_KEY=...`, `OPENAI_API_KEY=...`).
+
+**Series** (recurring characters, episodes): read [references/series.md](references/series.md) first. It covers the
+series bible, choosing voices by ear (`pipeline/audition.py`), cast sheets shared by all episodes, portrait and
+landscape, and keeping an episode inside its budget.
+
+**Formats:** `"formats": ["portrait"]` = 9:16 (1080x1920), `["landscape"]` = 16:9 (1920x1080), or both. Every script
+uses the story's formats unless `--format` says otherwise. Each format needs its own pictures and clips: both
+together cost about twice one.
 
 The title is overlaid on scene 1 (no separate title card — better retention on Shorts).
 
@@ -66,8 +75,8 @@ different `camera` move each time. Fixed 6 s scenes: `"seconds": 6`, no `clipSec
 
 For a cinematic look pick style `blockbuster-realistic` (live-action superhero-film realism) or
 `anime-action` (premium action-anime look). Write a `shots` list for every scene with action
-(see art-direction.md "Cinematic shots"). Always run `gen_clips.py --dry-run` and tell the user the
-total seconds of video (x2 when both formats) before generating; use `--format portrait` to halve cost.
+(see art-direction.md "Cinematic shots"). Always run `cost.py` and tell the user the price
+(it doubles with both formats) before generating; one format halves the cost.
 Model: `CLIP_MODEL` env (default `gemini-omni-1.2-flash`, works with a normal Gemini API key; a `veo-*`
 id switches to Veo, which needs Vertex/enterprise access), `CLIP_RESOLUTION=1080p` for sharper output
 (`360p` for cheap drafts). Be honest with the user: AI clips look close to film/anime
@@ -108,7 +117,13 @@ Rules:
 
 ## Step 5: Voice
 
-Edge TTS (free). Voices per language are in `story.json > voices` (defaults in languages.md).
+Two kinds of voice, set per language in `story.json > voices` (or `series.json`), see languages.md:
+- `gemini:<Name>` (e.g. `gemini:Algenib`): acted voices that follow `voiceStyle`; well under a cent a line. The
+  owner's default for Telugu.
+- Edge TTS names (e.g. `te-IN-MohanNeural`): free, clear, but every line is read the same way.
+
+A new narrator or character voice is chosen by the owner's ear: `python pipeline/audition.py` records the same
+line with several voices and writes `voice-lab/<name>/index.html` to listen to (series.md, step 2).
 Each language's video is timed to its own narration and shot cuts land on pauses between words, so the
 picture changes with the voice. Only the `--multi-audio` file uses the longest language for every scene.
 
@@ -144,10 +159,15 @@ Follow [references/shorts-workflow.md](references/shorts-workflow.md). Extra too
 | `pipeline/sfx_kit.py` (`Bed`) | build an original background sound for the story |
 | `python pipeline/check.py video stories/<slug>` | frame sheet and transcript of the finished video |
 | `python pipeline/thumbnail.py stories/<slug> --scene s01 --top ... --bottom ...` | free thumbnail with Telugu text |
+| `python pipeline/cost.py stories/<slug>` | price before paying; fails when over `budgetUsd` |
+| `python pipeline/audition.py --name <role> ...` | the same line in several voices, on one page to listen to |
+| `python pipeline/series.py new\|episode\|status ...` | series bible, next episode, overview |
+
+`check.py video`, `sync.py` and `thumbnail.py` work on portrait unless given `--format landscape`.
 
 ## Quality checklist (verify before saying "done")
 
-- [ ] Hook in first 2s; total Short ≤ 60s (render.py prints duration — trim words if over).
+- [ ] Hook in first 2s; a portrait Short ≤ 60s (render.py prints duration — trim words if over). Landscape has no limit.
 - [ ] Characters look the same in every scene; deities have correct iconography (see art-direction.md).
 - [ ] Hindi/Telugu/Tamil text is native script, natural, and matches the English meaning.
 - [ ] No on-image text/watermarks from the image model.

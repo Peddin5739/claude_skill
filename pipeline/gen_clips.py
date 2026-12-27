@@ -154,7 +154,8 @@ def clip_jobs(d: Path, s: dict, fmts: list[str], only: set | None = None, force:
             if sc.get("lines"):  # spoken on camera: one clip per language so the lips fit each voice
                 names = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil"}
                 shots = [{**sh, "image": sh["id"], "id": f"{sh['id']}_{l}",
-                          "motion": sh["motion"].replace("{language}", names[l]).replace("{line}", sc["lines"][l])}
+                          "motion": sh["motion"].replace("{language}", names[l]).replace("{line}", sc["lines"][l])
+                          .replace("{end}", str((sc.get("lineEnd") or {}).get(l, "")))}
                          for sh in shots for l in story_langs(s) if sc["lines"].get(l)]
             for shot in shots:
                 if only and sc["id"] not in only and shot["id"] not in only:

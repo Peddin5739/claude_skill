@@ -81,7 +81,7 @@ Scene level:
 | `seconds` | minimum scene length, so an action can finish after the voice |
 | `clipSeconds` | force the length of the AI clip |
 | `clipFrom` | start the clip this many seconds in (skips a slow beginning); one number or `{"te": 0.4, "hi": 0.2}`; also allowed on one shot |
-| `lines` | on-camera line per language in Latin letters: one clip per language, so the lips fit both (`{language}` and `{line}` in `motion`) |
+| `lines` | on-camera line per language in Latin letters: one clip per language, so the lips fit both (`{language}` and `{line}` in `motion`; `{end}` = the second in `lineEnd`: {"te": 4.2, "hi": 4.1} at which the line is over). Write "spoken exactly once, nothing else is said", or the model repeats or adds words |
 | `voiceFilter` | `"glass"`: muffled voice behind a closed window |
 | `animate` | `true`: this scene becomes an AI clip in the `mixed` tier |
 

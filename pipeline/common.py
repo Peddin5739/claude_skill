@@ -172,6 +172,12 @@ def load_story(d: Path) -> dict:
     return s
 
 
+def fixed_seconds(scene: dict, lang: str | None = None) -> float:
+    """A scene's "seconds": one number, or one per language ({"te": 4.2, "hi": 4.6}; without lang: the longest)."""
+    v = scene.get("seconds") or 0
+    return float(v if not isinstance(v, dict) else v.get(lang, 0) if lang else max(v.values(), default=0))
+
+
 def speak_seconds(texts: dict, langs: list[str]) -> float:
     """Estimated length of a line before it is recorded: the slowest of the story's languages."""
     return max((len(re.sub(r"\[[\d.]+s\]|\s", "", texts.get(l, ""))) / CHARS_PER_SEC[l]

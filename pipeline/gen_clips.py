@@ -27,7 +27,7 @@ import re
 import time
 from pathlib import Path
 
-from common import (CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, speak_seconds,
+from common import (fixed_seconds, CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, speak_seconds,
                     stop_on_daily_limit, story_dir, story_formats, story_langs, story_tier, style_text)
 
 CLIP_MODEL = os.environ.get("CLIP_MODEL") or os.environ.get("VEO_MODEL") or "gemini-omni-1.2-flash"
@@ -146,7 +146,7 @@ def clip_jobs(d: Path, s: dict, fmts: list[str], only: set | None = None, force:
                 continue
             shots = scene_shots(sc)
             sec = clip_seconds(scene_seconds(d, s, sc) / len(shots))
-            slot = float(sc.get("seconds") or 0)
+            slot = fixed_seconds(sc)
             if slot and len(shots) == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
                 sec = max(4, min(15, math.ceil(sc.get("clipSeconds") or slot)))  # fixed slot has no cuts to move: no headroom needed
             elif sc.get("clipSeconds") and len(shots) == 1 and not USE_VEO:

@@ -21,7 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from common import (ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_animated, scene_shots,
+from common import (fixed_seconds, ENGINE_DIR, FORMATS, LANGS, MORAL_LABELS, die, load_story, parse_list, scene_animated, scene_shots,
                     story_dir, story_formats, story_langs, story_tier, write_json)
 
 ISO639 = {"en": "eng", "hi": "hin", "te": "tel", "ta": "tam"}
@@ -121,8 +121,9 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
             die(f"missing audio/{lang}/{sc['id']}.json - run gen_voice.py")
         audio_start = prev_t + (4 if i == 0 else 3)
         dur = audio_start + math.ceil(synced_duration(d, all_langs, sc["id"]) * fps) + t_out + 5
-        if sc.get("seconds"):  # fixed slot: identical timecodes in every language
-            dur = max(dur, round(float(sc["seconds"]) * fps) + t_out)
+        slot = max(fixed_seconds(sc, l) for l in all_langs)
+        if slot:  # fixed slot
+            dur = max(dur, round(slot * fps) + t_out)
         shot_list = scene_shots(sc)
         lengths = shot_lengths(dur, len(shot_list), meta["words"], audio_start, fps, (sc.get("cutAt") or {}).get(lang))
         shots = []

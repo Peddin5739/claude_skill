@@ -24,7 +24,7 @@ from pathlib import Path
 import edge_tts
 from mutagen.mp3 import MP3
 
-from common import DEFAULT_VOICES, ENGINE_DIR, LANGS, load_story, parse_list, stop_on_daily_limit, story_dir, story_langs, write_json
+from common import fixed_seconds, DEFAULT_VOICES, ENGINE_DIR, LANGS, load_story, parse_list, stop_on_daily_limit, story_dir, story_langs, write_json
 
 TICKS = 10_000_000  # edge-tts offsets are in 100 ns units
 
@@ -422,10 +422,10 @@ async def run(a) -> None:
             v = sc["voice"] if sc.get("speaker") and sc.get("voice") else voice
             if v.startswith("gemini:"):
                 tasks.append(gemini_job(sem, text, v.split(":", 1)[1], style_for(sc.get("voiceStyle", style), lang), d, out / sc["id"], a.force,
-                                        f"{lang}/{sc['id']}", float(sc.get("seconds") or 0)))
+                                        f"{lang}/{sc['id']}", fixed_seconds(sc, lang)))
                 continue
             tasks.append(job(sem, text, v, rate, pitch, out / sc["id"], a.force, f"{lang}/{sc['id']}",
-                             float(sc.get("seconds") or 0)))
+                             fixed_seconds(sc, lang)))
         if not (s.get("moral") or {}).get(lang):
             continue
         if not only and gem:

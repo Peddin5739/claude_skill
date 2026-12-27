@@ -16,6 +16,7 @@ stories/*/audio/
 stories/*/out/
 stories/*/build/
 stories/*/music.*
+stories/*/music/
 stories/*/*.wav
 series/*/characters/
 voice-lab/

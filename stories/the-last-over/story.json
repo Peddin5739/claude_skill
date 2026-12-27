@@ -1,0 +1,1484 @@
+{
+ "slug": "the-last-over",
+ "source": "Original horror story",
+ "style": "Premium stylized dark 3D animated horror feature film, high-end CGI animation look: original human characters with sculpted slightly simplified faces, slightly larger expressive eyes, smooth stylized skin, chunky sculpted hair, detailed fabric, dramatic cinematic light, deep shadows that stay clearly readable, soft volumetric mist, rural South India, clearly animated and never photorealistic, every person has exactly two arms and two hands with five fingers, no blood, zero text, letters, signs, logos or watermarks",
+ "tier": "mixed",
+ "languages": [
+  "te",
+  "hi"
+ ],
+ "formats": [
+  "landscape"
+ ],
+ "fps": 24,
+ "accent": "#D32222",
+ "budgetUsd": 30,
+ "voices": {
+  "te": "gemini:Algenib",
+  "hi": "gemini:Algenib"
+ },
+ "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths",
+ "musicVolume": 1,
+ "endCard": "black",
+ "title": {
+  "te": "చివరి ఓవర్",
+  "hi": "आख़िरी ओवर"
+ },
+ "moral": {
+  "te": "",
+  "hi": ""
+ },
+ "characters": [
+  {
+   "id": "arjun",
+   "description": "stylized 3D animated Arjun, Indian village boy of 17, slim, warm brown skin, oval face, clean-shaven, big dark-brown eyes, thick eyebrows, wavy black hair falling over the forehead, plain brick-red cotton T-shirt, beige track pants, worn white canvas shoes"
+  },
+  {
+   "id": "six",
+   "description": "the six friends, all 17-year-old Indian village boys, exactly six of them and each one only once: 1 Arjun, slim, wavy black hair, brick-red T-shirt, beige track pants; 2 the tall one, sky-blue short-sleeve shirt, black track pants; 3 the chubby one, round glasses, bottle-green T-shirt, grey track pants; 4 the curly one, thick curly hair, mustard-yellow T-shirt, brown track pants; 5 the cropped one, very short hair, white T-shirt, navy track pants; 6 the small one, neat side-parted hair, violet T-shirt, dark grey track pants. All wear long pants and worn canvas shoes, no writing on the clothes"
+  },
+  {
+   "id": "bell",
+   "description": "the silver ghungroo: one single heavy antique round silver ankle bell, as big as a small lime, with fine old engraved rings, a cross-shaped slit at the bottom and a small loop at the top, blackened with soot in all grooves, a frayed faded red thread tied through the loop, and one strand of long coarse black hair knotted into the red thread"
+  },
+  {
+   "id": "shadow",
+   "description": "the seventh shadow: an extremely tall, very thin, stooped human-like figure made of pitch-black hollow darkness with frayed smoky edges, no face at all, only an empty black hollow where the face should be, long thin arms with very long ash-grey fingers, thin ash-grey lower legs and bare ash-grey feet that are twisted completely backward"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "c01",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "black picture (made free by cards.py)",
+   "motion": "made by cards.py",
+   "tail": 0.1,
+   "card": true,
+   "clipSeconds": 4,
+   "narration": {
+    "te": "[1.3s] ఇది చూసే ముందు...",
+    "hi": "[1.3s] ये देखने से पहले..."
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; urgent low whisper",
+   "seconds": 3.4
+  },
+  {
+   "id": "c02",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Close medium shot of a very old Indian village grandfather with deep wrinkles, white moustache, white cotton shawl over his shoulders, sitting in the dark on a village porch, lit only from below by one small clay oil lamp in front of him, grave warning eyes looking straight at us, one hand raised beside his face showing exactly two fingers, index and middle finger, black night behind him",
+   "motion": "The lamp flame flickers and shadows move over his face, he slowly lifts his hand with the two raised fingers a little higher and slowly nods once, never blinking. Slow push-in to his eyes Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "మన పెద్దలు ఎన్నడూ తప్పని రెండు నియమాలు, గుర్తుంచుకోండి.",
+    "hi": "दो नियम याद रखिए, जो हमारे बुज़ुर्गों ने कभी नहीं तोड़े।"
+   },
+   "like": [],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; urgent low whisper",
+   "clipSeconds": 6
+  },
+  {
+   "id": "c05",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Wide shot in cold blue mist just before sunrise: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) stand in one straight row side by side on an empty village road, seen from behind, backs to us, arms hanging down stiffly, heads hanging forward, completely motionless, bare trees and dark tiled houses fade into the fog in front of them",
+   "motion": "All six stand completely still, only mist drifts and clothes move faintly; at second 6 all six heads slowly tilt to the right shoulder at exactly the same moment and stay like that. Nobody walks, nobody turns around. Slow push-in from behind Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఆరుగురు కుర్రాళ్ళు, ఒకే సాయంత్రం ఈ రెండూ తప్పారు. [0.4s] తెల్లారేసరికి... వాళ్ళలో ఎవ్వరూ, మునుపటి మనుషులు కారు.",
+    "hi": "छह लड़कों ने, एक ही शाम दोनों नियम तोड़े। [0.4s] और सुबह तक... उनमें से कोई भी, पहले जैसा नहीं रहा।"
+   },
+   "like": [],
+   "tail": 0.7,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; urgent low whisper, the last sentence slower and chilling",
+   "clipSeconds": 11
+  },
+  {
+   "id": "h01",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Very wide establishing shot of a dusty village cricket ground of packed red earth at the edge of a South Indian village, three simple wooden stumps, coconut palms and tiled village houses far behind: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) playing cricket, small in the wide picture, one batsman at the stumps, one bowler, one wicketkeeper and three fielders spread out. On the right edge the abandoned farm right beside the ground: dense dry thorny bushes, dead grey trees, a broken old wooden fence. Warm golden evening sunlight, long soft shadows, dust glowing in the air, cheerful, big golden sun low on the left",
+   "motion": "The bowler jogs in, the fielders clap and bounce on their feet, palm leaves sway, birds fly across the golden sky. Slow crane move forward Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఆదివారం. సాయంత్రం ఐదున్నర.",
+    "hi": "इतवार का दिन। शाम के साढ़े पाँच।"
+   },
+   "like": [],
+   "tail": 1.6,
+   "i2v": false,
+   "text": {
+    "te": "చివరి ఓవర్\n ",
+    "hi": "आख़िरी ओवर\n ",
+    "position": "top",
+    "at": 0.5,
+    "until": 3.05,
+    "size": 1.75
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; calm and low, as if he already knows how terribly this evening ends",
+   "clipSeconds": 6
+  },
+  {
+   "id": "h02",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium wide shot of all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) standing close together in a happy huddle on a dusty village cricket ground of packed red earth at the edge of a South Indian village, three simple wooden stumps, coconut palms and tiled village houses far behind, arms around shoulders, laughing, faces to us, the tall one in the sky-blue shirt holds a wooden cricket bat over his shoulder. Warm golden evening sunlight, long soft shadows, dust glowing in the air, cheerful",
+   "motion": "The six friends laugh and sway together, the curly one playfully ruffles Arjun's hair, the tall one bounces the bat on his shoulder. Everybody stays in place. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఊరి చివర గ్రౌండ్‌లో, పదిహేడు ఏళ్ళ ఆరుగురు స్నేహితులు క్రికెట్ ఆడుతున్నారు.",
+    "hi": "गाँव के किनारे मैदान में, सत्रह साल के छह दोस्त क्रिकेट खेल रहे थे।"
+   },
+   "like": [
+    "h01"
+   ],
+   "tail": 0.2,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; calm and low, a hint of unease underneath",
+   "clipSeconds": 6
+  },
+  {
+   "id": "h03",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium shot of the curly boy in the mustard-yellow T-shirt and long brown trousers, the bowler, grinning on the cricket ground, a yellow-green tennis ball in one hand, the other hand raised high with exactly two fingers, two friends far behind him clap. Warm golden evening light",
+   "motion": "He stands in place facing us the whole time: he shakes his two raised fingers twice, lowers that hand, tosses the tennis ball up once and catches it, then his grin fades and he narrows his eyes in concentration. He does not turn around and does not run. The two friends in the background clap. Slow push-in to his face Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "వెచ్చని ఎండ. నవ్వులు. ఇక మిగిలింది, రెండే బంతులు.",
+    "hi": "गुनगुनी धूप। हँसी। और बची थीं, बस दो गेंदें।"
+   },
+   "like": [
+    "h01"
+   ],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, tension slowly building",
+   "clipSeconds": 6
+  },
+  {
+   "id": "h04",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Dynamic low angle shot from the front of the tall boy in the sky-blue shirt batting in front of the three wooden stumps on a dusty village cricket ground of packed red earth at the edge of a South Indian village, three simple wooden stumps, coconut palms and tiled village houses far behind, wooden bat lifted high behind his shoulder, eyes fixed on a yellow-green tennis ball flying toward him, only this one boy in the picture. Warm golden evening sunlight, long soft shadows, dust glowing in the air, cheerful",
+   "motion": "At second 1.2 he swings the bat with full power and hits the ball hard in front of him, the ball shoots up over the camera and out of the picture, dust bursts from the ground, he follows through and looks up after it with an open proud smile. Camera tilts up a little Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "బ్యాట్స్‌మన్ బలంగా బ్యాట్ ఊపాడు.",
+    "hi": "बल्लेबाज़ ने पूरे ज़ोर से बल्ला घुमाया।"
+   },
+   "like": [
+    "h01"
+   ],
+   "tail": 0.682,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, tension building",
+   "clipSeconds": 4,
+   "clipFrom": {
+    "te": 0.68,
+    "hi": 0.68
+   }
+  },
+  {
+   "id": "h05",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "",
+   "motion": " Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "బంతి బౌండరీ దాటి, పక్కనే ఉన్న పాడుబడ్డ పొలం పొదల్లో పడింది.",
+    "hi": "गेंद बाउंड्री पार करके, पास के उजाड़ खेत की झाड़ियों में जा गिरी।"
+   },
+   "like": [],
+   "tail": 0.35,
+   "i2v": false,
+   "shots": [
+    {
+     "characters": [
+      "six"
+     ],
+     "like": [
+      "h01"
+     ],
+     "visual": "Wide low shot from behind the cropped boy in white and Arjun in brick-red, who stand on a dusty village cricket ground of packed red earth at the edge of a South Indian village, three simple wooden stumps, coconut palms and tiled village houses far behind with their heads thrown back, looking up at a small yellow-green tennis ball flying high through the golden sky toward the abandoned farm right beside the ground: dense dry thorny bushes, dead grey trees, a broken old wooden fence. Warm golden evening sunlight, long soft shadows, dust glowing in the air, cheerful",
+     "motion": "The tennis ball flies in a high arc from the left to the right over the thorny bushes, both boys turn their heads and follow it with their eyes. The camera pans right with the ball. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    },
+    {
+     "characters": [],
+     "like": [
+      "h01"
+     ],
+     "visual": "Low shot inside the abandoned farm right beside the ground: dense dry thorny bushes, dead grey trees, a broken old wooden fence, seen from the ground between dry thorny twigs, dead leaves and dusty soil in front, last golden sunbeams fall through the thorns, a yellow-green tennis ball drops down from above, no people",
+     "motion": "At second 0.8 the tennis ball crashes down through the thorny twigs, bounces once on the dusty soil and rolls slowly away from us into the dark under the bushes, dry leaves fly up. Locked camera. Mouths closed, nobody speaks.",
+     "clipSeconds": 5
+    }
+   ],
+   "cutAt": {
+    "te": [
+     3
+    ],
+    "hi": [
+     4
+    ]
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths"
+  },
+  {
+   "id": "h06",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Very wide shot of a red-earth village cricket ground with six boys standing spread out, all looking toward the abandoned thorny farm on the right. Golden evening light on the left, a flat dark shadow lies over the ground in front of the farm on the right, grey-violet clouds above it",
+   "motion": "Only the light changes: a huge flat cloud shadow glides over the ground from right to left like an eclipse until the whole ground lies in the dark, the sun goes out behind grey cloud, the golden colour drains out of the picture and the sky turns bruised grey-violet. The six boys stay where they are, shrink together and slowly look up at the sky. No creature, no smoke, no figure, nothing flies, only light and wind. Slow pull-back Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "బంతి నేలని తాకిన ఆ క్షణమే... అంతా మారిపోయింది.",
+    "hi": "गेंद के ज़मीन छूते ही... सब कुछ बदल गया।"
+   },
+   "like": [
+    "h01"
+   ],
+   "tail": 0.64,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; suddenly hushed, dread",
+   "clipSeconds": 6
+  },
+  {
+   "id": "h07",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium shot of a bare dead grey tree branch with seven small brown sparrows sitting in a row, some with open beaks in the middle of singing, behind them the pale sun disappears behind a wall of bruised grey-violet cloud. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable. No people",
+   "motion": "The last light behind the birds goes out like a lamp; at second 1.8 all birds close their beaks and freeze, then all turn their heads to the right at the same moment and stare, completely still. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఎండ ఆరిపోయింది. పక్షులు, ఒక్కసారిగా మూగబోయాయి.",
+    "hi": "धूप बुझ गई। पंछी, एकदम चुप हो गए।"
+   },
+   "like": [],
+   "tail": 0.2,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed dread",
+   "clipSeconds": 5
+  },
+  {
+   "id": "h08",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "",
+   "motion": " Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "పొలం లోంచి గడ్డకట్టే గాలి వీచింది. కాలిన కర్పూరం, తడి బూడిద వాసనతో.",
+    "hi": "खेत से बर्फ़ीली हवा आई। जले कपूर, और गीली राख की बू लिए।"
+   },
+   "like": [],
+   "tail": 0.25,
+   "i2v": false,
+   "shots": [
+    {
+     "characters": [
+      "six"
+     ],
+     "like": [
+      "h06"
+     ],
+     "visual": "Medium shot of the chubby boy with round glasses in bottle-green, the small boy in violet and the tall boy in sky-blue standing on a dusty village cricket ground of packed red earth at the edge of a South Indian village, three simple wooden stumps, coconut palms and tiled village houses far behind side by side, freezing, arms wrapped around themselves, worried eyes looking to the right. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable",
+     "motion": "A hard icy wind from the right presses their shirts and hair flat to the left, dust and dry leaves fly past, they shiver, squint and press their arms tighter. No breath and no smoke comes out of any mouth, the air in front of their faces stays completely clear, no white streaks. Slow push-in. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    },
+    {
+     "characters": [],
+     "like": [
+      "h05_2"
+     ],
+     "visual": "Low close shot on the ground inside the abandoned farm right beside the ground: dense dry thorny bushes, dead grey trees, a broken old wooden fence: a small heap of wet grey-black ash with a half-burnt white camphor tablet glowing at its edge, thin pale smoke curls up between the thorny twigs. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable. No people",
+     "motion": "Thin pale smoke curls up from the camphor and is blown toward the camera, flakes of ash lift off and drift through the air. Slow push-in. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    }
+   ],
+   "cutAt": {
+    "te": [
+     5
+    ],
+    "hi": [
+     5
+    ]
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed dread"
+  },
+  {
+   "id": "h09",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium shot from inside the thorny bushes of the abandoned farm right beside the ground: dense dry thorny bushes, dead grey trees, a broken old wooden fence: Arjun pushes two thorny branches apart with both hands and steps in toward us, bent forward, searching with his eyes on the ground, the grey empty cricket ground behind him. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable",
+   "motion": "Arjun pushes the thorny branches aside, ducks under one and takes two careful steps toward us, his eyes search the ground, he flinches when a thorn catches his sleeve. The camera moves slowly backwards in front of him Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "బౌండరీ దగ్గరున్న అర్జున్, బంతి కోసం ముళ్ళపొదల్లోకి దూరాడు.",
+    "hi": "बाउंड्री पर खड़ा अर्जुन, गेंद लेने काँटों में घुस गया।"
+   },
+   "like": [
+    "h08_2"
+   ],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed, tense",
+   "clipSeconds": 5
+  },
+  {
+   "id": "h10",
+   "characters": [
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "High angle shot looking down on bare cracked soil between thorny twigs: a small perfect circle drawn with dry black ash, as wide as a dinner plate, inside it lies one yellow-green tennis ball and right next to the ball one small silver ghungroo with a red thread, half in shadow. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable. No people, no hands",
+   "motion": "Everything lies completely still, a little ash dust drifts; the camera sinks slowly closer and glides from the tennis ball to the silver bell beside it; at second 5.6 a cold gleam of light runs over the silver Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "నల్ల బూడిదతో గీసిన చిన్న వలయం. దాని మధ్యలో, బంతి. పక్కనే... ఏదో వస్తువు మెరుస్తోంది.",
+    "hi": "काली राख का एक छोटा सा घेरा। उसके बीच, गेंद। और बगल में... कुछ चमक रहा था।"
+   },
+   "like": [
+    "h08_2"
+   ],
+   "tail": 0.2,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed, tense, the last words slower",
+   "clipSeconds": 8
+  },
+  {
+   "id": "h11",
+   "characters": [
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Extreme close-up of the single silver ghungroo lying on black ash and cracked soil, soot in all the engraved grooves, the frayed faded red thread tied through its loop, one strand of long coarse black hair knotted into the red thread and trailing away over the ash toward the right, the tennis ball only a soft blur behind. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable. No people, no hands",
+   "motion": "The camera glides extremely close and slowly along the silver bell, then along the red thread to the knot and on along the long black hair; at second 6 the end of the black hair slowly curls by itself like something alive Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "పాతకాలపు, బరువైన వెండి మువ్వ. దానికి ఎర్రదారం. [0.2s] ఆ దారానికి, పొడవాటి నల్లటి వెంట్రుక.",
+    "hi": "चाँदी का, पुराना, भारी घुँघरू। उस पर लाल धागा। [0.2s] और धागे में बँधा, एक लंबा काला बाल।"
+   },
+   "like": [
+    "h10"
+   ],
+   "tail": 0.082,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed, almost disgusted fascination",
+   "clipSeconds": 10
+  },
+  {
+   "id": "h12",
+   "characters": [
+    "arjun",
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium close shot of Arjun crouching between the thorny bushes, he holds the silver ghungroo by its red thread with one hand in front of his face, eyes wide with greedy wonder, the other hand rests on his knee. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable, a faint cold silver gleam on his face",
+   "motion": "Arjun turns the bell slowly before his eyes and smiles a little with closed lips; at second 3.2 he shakes it three times next to his ear and listens. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "విలువైన వెండి అనుకున్నాడు. చేతిలోకి తీసుకుని, ఊపాడు.",
+    "hi": "उसने सोचा, क़ीमती चाँदी है। उठाया, और हिलाया।"
+   },
+   "like": [
+    "h09"
+   ],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed, tense",
+   "clipSeconds": 5
+  },
+  {
+   "id": "h13",
+   "characters": [
+    "arjun",
+    "shadow",
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Close shot of Arjun's face on the left third of the picture, turned slightly sideways, he holds the silver ghungroo beside his ear and frowns, puzzled. Behind him on the right, out of focus among the dead trees, stands an extremely tall thin pitch-black figure without a face, motionless. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable",
+   "motion": "Arjun shakes the bell once more beside his ear and frowns, he does not notice anything; behind him the tall black figure stands still, then at second 3 slowly tilts its head to one side. Almost still camera, very slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "శబ్దం రాలేదు. [0.5s] చిన్న చప్పుడు కూడా.",
+    "hi": "कोई आवाज़ नहीं। [0.5s] हल्की सी खनक भी नहीं।"
+   },
+   "like": [
+    "h12"
+   ],
+   "tail": 0.9,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; barely audible whisper, frozen",
+   "clipSeconds": 6,
+   "clipFrom": {
+    "te": 0.5,
+    "hi": 1.5
+   }
+  },
+  {
+   "id": "h14",
+   "characters": [
+    "arjun",
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium shot from the side of Arjun standing between the thorny bushes, shoulders pulled up, shivering, looking back over his shoulder with uneasy eyes, his right hand with the silver ghungroo is just above the open side pocket of his beige track pants, behind him only empty grey mist and dead trees. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable",
+   "motion": "Arjun shivers and looks back over his shoulder into the empty mist; at second 3.2 he shrugs, slips the silver bell into his side pocket and pats the pocket. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "వెన్నులో వణుకు పుట్టింది. అయినా, మువ్వని జేబులో వేసుకున్నాడు.",
+    "hi": "रीढ़ में सिहरन दौड़ी। फिर भी, घुँघरू जेब में रख लिया।"
+   },
+   "like": [
+    "h12"
+   ],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed, tense",
+   "clipSeconds": 6
+  },
+  {
+   "id": "h15",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Shot from deep inside the dark thorny bushes looking out through a gap in the thorns: in the middle distance Arjun, seen from behind, holds the yellow-green tennis ball in his raised throwing hand at the edge of the grey cricket ground, his friends small and far away on the ground. The thorny branches in the near foreground frame the picture left and right, black and out of the light. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable",
+   "motion": "Arjun throws the ball toward his friends and runs away from us out to them; at second 2.6 four very long thin ash-grey fingers slowly curl around the thorny branch in the near foreground on the right, as if something watches him from the bushes. Locked camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "బంతి విసిరి, స్నేహితుల దగ్గరికి పరిగెత్తాడు.",
+    "hi": "गेंद उछाली, और दोस्तों की तरफ़ भाग गया।"
+   },
+   "like": [
+    "h09"
+   ],
+   "tail": 1.1,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; hushed, ominous",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 0.6,
+    "hi": 0.6
+   }
+  },
+  {
+   "id": "u01",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Wide shot of all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) on a dusty village cricket ground of packed red earth at the edge of a South Indian village, three simple wooden stumps, coconut palms and tiled village houses far behind, the match goes on without joy: the tall boy stands at the stumps with the bat hanging down, the curly boy holds the tennis ball without throwing, the others stand far apart with hanging shoulders, serious uneasy faces. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable, thin mist crawls over the ground from the farm on the right",
+   "motion": "The bowler throws the ball limply, the batsman only blocks it with a dull tap, nobody cheers, two boys look uneasily over their shoulders toward the farm, mist crawls over the ground. Slow pull-back Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఇంకో పది నిమిషాలు ఆడారు. కానీ ఎవ్వరూ నవ్వట్లేదు.",
+    "hi": "दस मिनट और खेले। पर अब कोई हँस नहीं रहा था।"
+   },
+   "like": [
+    "h06"
+   ],
+   "tail": 0.107,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, uneasy",
+   "clipSeconds": 4
+  },
+  {
+   "id": "u02",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Close shot from directly behind the cropped boy in the white T-shirt, his bare neck and the back of his head fill the middle of the picture, goosebumps on the skin, beyond him the tall boy in sky-blue stands small and blurred on the empty ground. Sickly bruised grey-violet sky without any sun, cold dim light, thin mist, everything looks drained of colour, ominous but clearly readable. Nobody else",
+   "motion": "The camera creeps slowly closer to the boy's bare neck like someone breathing on it; the tiny hairs on his neck rise; at second 2.8 he puts one hand on his neck and turns his head halfway around with frightened eyes, there is nobody. Slow creeping push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "మెడ వెనక నుంచి... ఎవరో చూస్తున్నట్టు అనిపించింది.",
+    "hi": "जैसे गर्दन के पीछे से... कोई घूर रहा हो।"
+   },
+   "like": [
+    "u01"
+   ],
+   "tail": 0.098,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; barely above a whisper, very close to the ear",
+   "clipSeconds": 4
+  },
+  {
+   "id": "u03",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Wide shot of a narrow South Indian village lane at nightfall between old lime-washed walls and tiled roofs, one single dim yellow street lamp on a wooden pole: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) walk toward us in a loose group, tired and silent, the tall one carries the bat, the curly one carries three wooden stumps under his arm. Behind them the lane disappears in blue-black darkness. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The six boys walk slowly toward us, tired, looking at the ground, the street lamp flickers twice; far behind them in the darkness of the lane something tall and black stands for a moment. The camera moves slowly backwards in front of them Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "చీకటి పడింది. ఆరుగురూ ఇళ్ళకి బయల్దేరారు.",
+    "hi": "अंधेरा हुआ। छहों घर की ओर चल दिए।"
+   },
+   "like": [],
+   "tail": 0.182,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, ominous",
+   "clipSeconds": 4
+  },
+  {
+   "id": "u04",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Very low shot just above the dusty ground of the village lane at night: in the background the canvas shoes and lower legs of the boys walk away from us toward the dim yellow street lamp, in the near foreground the empty dusty lane with two fresh bare human footprints of dark grey ash, clear toes and heels, in the light of the lamp. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The boys' shoes walk away from us in the background; in the dust between them and us bare footprints of dark grey ash appear out of nowhere one after another, left, right, left, right, one every half second, following the shoes; there is no person above them, a little dust jumps up with every print. Locked low camera Mouths closed, nobody speaks.",
+   "seconds": 4.6,
+   "clipSeconds": 5,
+   "like": [
+    "u03"
+   ],
+   "i2v": true
+  },
+  {
+   "id": "u05",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Wide shot of a long pale lime-washed village wall at night, lit by a dim yellow street lamp, no people in the picture, only shadows on the wall: the sharp dark shadows of six walking boys of normal height in a row, one of them with a cricket bat, moving to the left, and behind them on the right edge a seventh shadow, twice as tall, terribly thin and stooped, with very long hanging fingers",
+   "motion": "The six shadows of the boys walk along the wall to the left at the same calm speed; the seventh, terribly tall thin shadow follows them on the wall with slow long steps and slowly stretches one long-fingered hand toward the last boy's shadow. Locked camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "వాళ్ళ వెనక నడుస్తున్న ఏడో నీడని... ఎవ్వరూ గమనించలేదు.",
+    "hi": "पीछे चलती सातवीं परछाई को... किसी ने नहीं देखा।"
+   },
+   "like": [],
+   "tail": 0.9,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, ominous",
+   "clipSeconds": 6,
+   "clipFrom": {
+    "te": 1.2,
+    "hi": 1.2
+   }
+  },
+  {
+   "id": "u06",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium wide shot at night from the dark lane: a simple old South Indian village house with lime-washed wall, a dark wooden front door with a stone threshold painted with yellow turmeric and red kumkum dots, and right beside the door outside a brass water tap on a short pipe over a wet stone slab with a small brass pot. Arjun, tired, clothes and shoes covered with dust, is just stepping over the painted threshold through the open door into the warm yellow light, he does not look at the water tap beside him. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "Arjun walks tired over the painted threshold into the house with his dusty shoes, small clouds of dust fall from them, the warm light swallows him; at second 4 the door slowly swings half shut behind him. A drop falls from the tap. Slow push-in to the door Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "దుమ్ము కొట్టుకుపోయి, అలసిపోయి, అందరూ నేరుగా ఇంట్లోకి వెళ్ళారు.",
+    "hi": "थके हुए, धूल में सने, सब सीधे घर में घुस गए।"
+   },
+   "like": [],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, regretful",
+   "clipSeconds": 6,
+   "clipFrom": {
+    "te": 0.95,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "u07",
+   "characters": [
+    "arjun",
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "",
+   "motion": " Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "షూస్ లోపలే విప్పి, మంచాల మీద వాలిపోయారు.",
+    "hi": "जूते अंदर उतारे, और बिस्तर पर गिर पड़े।"
+   },
+   "like": [],
+   "tail": 0.35,
+   "i2v": false,
+   "shots": [
+    {
+     "characters": [
+      "arjun"
+     ],
+     "like": [],
+     "visual": "Very low close shot of a smooth grey cement floor inside a village house at night, warm yellow light: a boy's legs in beige track pants, one dusty white canvas shoe is just being pushed off with the other foot, grey-black dust and ash fall from the shoes onto the clean floor",
+     "motion": "He kicks the first dusty shoe off, then the second one, the shoes tumble onto the floor and grey-black dust spills out over the clean floor, then the feet walk out of the picture to the right. Locked low camera. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    },
+    {
+     "characters": [
+      "arjun",
+      "bell"
+     ],
+     "like": [],
+     "visual": "Medium wide shot of Arjun's small village bedroom: pale blue-green lime-washed walls with cracks, a simple wooden bed with a white sheet and a pillow, one barred window with cold moonlight, beside the bed a small old wooden study table with a few closed books and the silver ghungroo lying alone at its front edge, a ceiling fan. No pictures on the walls. In the near foreground on the left the study table with the silver ghungroo, behind it Arjun in his brick-red T-shirt and beige track pants falls backwards onto the bed, exhausted, eyes closing. Dim warm light from the door mixes with cold moonlight",
+     "motion": "Arjun drops heavily onto the bed on his back, the mattress bounces, his arm falls beside him and he falls asleep at once. The silver bell in the foreground stays perfectly still. Slow push-in toward the bell. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    }
+   ],
+   "cutAt": {
+    "te": [
+     3
+    ],
+    "hi": [
+     4
+    ]
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, regretful"
+  },
+  {
+   "id": "u08",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Close medium shot at night of the brass water tap beside the closed dark wooden front door, an unused dry small brass pot under it on the stone slab, one drop of water hangs from the tap, the painted threshold at the right. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. No people",
+   "motion": "One drop falls slowly from the tap into the empty pot; at second 3.4 a bare footprint of dark grey ash appears out of nowhere on the stone slab, then a second one on the painted threshold, directly before the closed door; there is nobody. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "బయట కాళ్ళు కడుక్కోవడానికి... ఒక్కడు కూడా ఆగలేదు.",
+    "hi": "बाहर पैर धोने के लिए... एक भी नहीं रुका।"
+   },
+   "like": [
+    "u06"
+   ],
+   "tail": 0.9,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, regretful, ominous",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 1.0,
+    "hi": 1.0
+   }
+  },
+  {
+   "id": "u09",
+   "characters": [
+    "shadow"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Low shot from inside a village house at night looking out through the open front door: in the near foreground on the warm lit cement floor two clean wet bare feet of a boy have just stepped in, wet shining footprints behind them, then the stone threshold painted with yellow turmeric and red kumkum dots, and outside in the blue moonlight behind the threshold stands the tall black faceless shadow, stopped, it cannot come in",
+   "motion": "The clean wet feet walk on toward us and out of the picture; the tall black shadow outside stretches one long ash-grey hand over the painted threshold, the threshold glows faintly golden, and at second 3.4 the hand jerks back as if burnt and the shadow shrinks away into the night. Locked low camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "కాళ్ళు కడుక్కుని ఉంటే... వెంట వచ్చింది, గుమ్మం దగ్గరే ఆగిపోయేది.",
+    "hi": "पैर धो लेते... तो जो पीछे आया था, दरवाज़े पर ही रुक जाता।"
+   },
+   "like": [],
+   "tail": 0.2,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, regretful",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 0.45,
+    "hi": 0.45
+   }
+  },
+  {
+   "id": "u10",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Low shot along the floor of a dark passage inside the village house at night: on the clean grey cement floor dusty shoe prints lead from us to an open bedroom door, beside them the first bare footprints of black ash, through the open door the wooden bed with sleeping Arjun in brick-red T-shirt in cold moonlight. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. Nobody else",
+   "motion": "Bare footprints of black ash appear out of nowhere one after another on the floor, left, right, left, right, always closer to the open bedroom door and to the bed where Arjun sleeps; there is nobody. The camera follows them slowly just above the floor Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "కానీ ఆ పొలం దుమ్మునీ, శాపాన్నీ... నేరుగా పడకగదిలోకి తెచ్చారు.",
+    "hi": "पर वो उसकी धूल, और उसका श्राप... सीधे कमरे तक ले आए।"
+   },
+   "like": [
+    "u07_2"
+   ],
+   "tail": 0.7,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, fateful",
+   "clipSeconds": 7
+  },
+  {
+   "id": "n01",
+   "characters": [
+    "arjun",
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Wide shot of Arjun's small village bedroom: pale blue-green lime-washed walls with cracks, a simple wooden bed with a white sheet and a pillow, one barred window with cold moonlight, beside the bed a small old wooden study table with a few closed books and the silver ghungroo lying alone at its front edge, a ceiling fan. No pictures on the walls: Arjun sleeps on his back on the bed in his brick-red T-shirt, deep blue darkness, one stripe of moonlight falls exactly on the study table and the silver ghungroo in the foreground. The fan turns slowly. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The ceiling fan turns slowly, the curtainless window lets moonlight move over the floor, Arjun's chest rises and falls, everything is quiet. Very slow push-in toward the silver bell on the table Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "రాత్రి, రెండుంపావు.",
+    "hi": "रात के सवा दो बजे।"
+   },
+   "like": [
+    "u07_2"
+   ],
+   "tail": 1.3,
+   "i2v": false,
+   "text": {
+    "te": "2:15 AM",
+    "hi": "2:15 AM",
+    "position": "top",
+    "at": 0.3,
+    "until": 1.75,
+    "size": 1.9
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper",
+   "clipSeconds": 4
+  },
+  {
+   "id": "n02",
+   "characters": [
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Extreme close-up of the silver ghungroo with red thread and black hair lying alone on the old wooden study table in a stripe of cold moonlight, the sleeping boy only a dark blur behind. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. No hands",
+   "motion": "The bell lies still; at second 2.6 it trembles, then it jerks up and shakes hard by itself, three violent shakes one after another, the red thread whips, the bell dances on the wood; nobody touches it. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "అర్జున్ టేబుల్ మీద మువ్వ... దానంతటదే మోగింది.",
+    "hi": "अर्जुन की मेज़ पर घुँघरू... अपने आप बजने लगा।"
+   },
+   "like": [
+    "n01"
+   ],
+   "tail": 1.9,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, dread",
+   "clipSeconds": 6,
+   "clipFrom": {
+    "te": 1.3,
+    "hi": 1.5
+   }
+  },
+  {
+   "id": "n03",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Low angle shot from a bed straight up to an old brown three-bladed ceiling fan spinning fast under a dark cracked village ceiling, cold moonlight from the side throws the shadows of the blades over the ceiling. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. No people",
+   "motion": "The fan spins fast, then slows down more and more and at second 3.0 stops dead with a small jerk; its shadow on the ceiling stays still. Locked camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "అదే క్షణంలో, ఆరు ఇళ్ళల్లో, ఫ్యాన్లు ఆగిపోయాయి.",
+    "hi": "उसी पल, छहों घरों में, पंखे रुक गए।"
+   },
+   "like": [],
+   "tail": 0.5,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, dread",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 0.9,
+    "hi": 1.2
+   }
+  },
+  {
+   "id": "n04",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "",
+   "motion": " Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఆరుగురి కళ్ళూ ఒకేసారి తెరుచుకున్నాయి. [0.3s] చల్లని చెమట. శరీరం... కదలడం లేదు.",
+    "hi": "छहों की आँखें एक साथ खुलीं। [0.3s] ठंडा पसीना। शरीर... हिल नहीं रहा।"
+   },
+   "like": [],
+   "tail": 0.5,
+   "i2v": false,
+   "shots": [
+    {
+     "characters": [],
+     "grid": "a",
+     "visual": "six bedrooms at once (made free by grid.py from the clips g1 to g6)",
+     "motion": "made by grid.py Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    },
+    {
+     "characters": [
+      "arjun"
+     ],
+     "like": [
+      "n01"
+     ],
+     "visual": "Extreme close-up from above of Arjun's face on the white pillow, eyes wide open in terror staring straight up, beads of cold sweat on forehead and temples, lips pressed together, wavy black hair stuck to the skin. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+     "motion": "Only his eyes move, darting left and right in panic, sweat runs down his temple, his jaw trembles, he strains with all his strength but his head and body do not move at all. Very slow push-in. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    }
+   ],
+   "cutAt": {
+    "te": [
+     4
+    ],
+    "hi": [
+     6
+    ]
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; breathless whisper"
+  },
+  {
+   "id": "n05",
+   "characters": [
+    "shadow"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "",
+   "motion": " Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ప్రతి మంచం చివరా... ఒక పొడవాటి, నల్లటి నీడ నిలబడి ఉంది.",
+    "hi": "छहों बिस्तरों के पैताने... एक-एक लंबी, काली परछाई खड़ी थी।"
+   },
+   "like": [],
+   "tail": 1.0,
+   "i2v": false,
+   "shots": [
+    {
+     "characters": [],
+     "grid": "b",
+     "visual": "six bedrooms at once (made free by grid.py from the clips g1 to g6)",
+     "motion": "made by grid.py Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    },
+    {
+     "characters": [
+      "shadow"
+     ],
+     "like": [
+      "n01"
+     ],
+     "visual": "Low angle shot from the pillow of the bed over the white sheet toward the foot of the bed in Arjun's small village bedroom: pale blue-green lime-washed walls with cracks, a simple wooden bed with a white sheet and a pillow, one barred window with cold moonlight, beside the bed a small old wooden study table with a few closed books and the silver ghungroo lying alone at its front edge, a ceiling fan. No pictures on the walls: behind the wooden foot of the bed stands the tall faceless pitch-black shadow, so tall that its bent neck and hollow head press against the ceiling, long ash-grey fingers rest on the wooden foot of the bed. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. Nobody else",
+     "motion": "The shadow stands motionless, black smoke crawls off its edges; at second 1.6 it slowly bends forward over the foot of the bed toward us, its long grey fingers tighten around the wood one after another. Almost still camera. Mouths closed, nobody speaks.",
+     "clipSeconds": 5
+    }
+   ],
+   "cutAt": {
+    "te": [
+     3
+    ],
+    "hi": [
+     4
+    ]
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; breathless whisper, terrified"
+  },
+  {
+   "id": "n06",
+   "characters": [
+    "shadow"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Very low close shot on a dark bedroom floor: two thin ash-grey bare lower legs and feet of a ghost figure, the feet twisted backward so that both heels point toward us, black ash on the floor, black smoke around the shins, behind them the wooden front of a bed. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "Black smoke sinks around the ankles; at second 1.8 one foot lifts slowly and steps toward us, heel first, leaving a black ash print on the floor. Locked low camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "దాని పాదాలు... వెనక్కి తిరిగి ఉన్నాయి.",
+    "hi": "उसके पैर... पीछे की तरफ़ मुड़े थे।"
+   },
+   "like": [
+    "n05_2"
+   ],
+   "tail": 1.0,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; barely a whisper, horror",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 1.0,
+    "hi": 0.6
+   }
+  },
+  {
+   "id": "n07",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Close shot from the side of Arjun lying flat on his back in bed, head pressed into the pillow, mouth wide open in a silent scream, eyes huge with terror, arms stiff at his sides, a tall black shadow falls over the white sheet. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "Arjun screams with a wide open mouth without moving his body, his whole face trembles, veins show at his neck, the black shadow creeps up over the sheet to his chest. Very slow push-in He does not speak, the scream is completely silent.",
+   "narration": {
+    "te": "అందరూ అరిచారు. [0.3s] కానీ, శబ్దం రాలేదు.",
+    "hi": "सब चीख़े। [0.3s] पर आवाज़ नहीं निकली।"
+   },
+   "like": [
+    "n04_2"
+   ],
+   "tail": 0.5,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; breathless whisper",
+   "clipSeconds": 5
+  },
+  {
+   "id": "n08",
+   "characters": [
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Close shot of the old wooden study table in cold moonlight with the silver ghungroo lying on it, from the dark right side one very long, thin, ash-grey hand with black nails has crept over the edge of the table, its long fingers spread around the bell without touching it yet. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. Nobody else",
+   "motion": "The long ash-grey fingers creep over the wood toward the bell like spider legs; at second 2.5 they snatch the bell with one sudden jerk and pull it away into the darkness on the right, the table stays empty. Locked camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "అది, తన మువ్వని లాగేసుకుంది.",
+    "hi": "उसने, अपना घुँघरू झपट लिया।"
+   },
+   "like": [
+    "n02"
+   ],
+   "tail": 0.7,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, tense",
+   "clipSeconds": 4,
+   "clipFrom": {
+    "te": 1.2,
+    "hi": 1.3
+   }
+  },
+  {
+   "id": "n09",
+   "characters": [
+    "arjun",
+    "shadow"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Extreme close side view: Arjun lies on his back on the pillow, eyes wide, mouth wide open; from the upper right hangs the hollow faceless black head of the shadow very close above his face, thick black smoke pours from the hollow head into his open mouth. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The thick black smoke flows steadily out of the hollow black head down into his open mouth, the head sinks slowly even closer, his eyes tremble and roll upward. He lies rigid. Very slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఆ తర్వాత... వాళ్ళ నోళ్ళలోకి, చల్లని నల్లటి పొగ ఊదింది.",
+    "hi": "और फिर... उनके मुँह में, ठंडा काला धुआँ फूँक दिया।"
+   },
+   "like": [
+    "n07"
+   ],
+   "tail": 0.5,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, horror, slower",
+   "clipSeconds": 7
+  },
+  {
+   "id": "n10",
+   "characters": [
+    "arjun"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Extreme macro close-up of one single wide open dark-brown human eye of Arjun, seen from the front, brown skin and eyelashes with sweat, a small reflection of a tall black figure in the pupil, cold blue light. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "Black ink spreads from the pupil over the iris and then over the whole white of the eye until the entire eye is shiny pitch black at second 2.6; the eye does not blink. Slow push-in Mouths closed, nobody speaks.",
+   "seconds": 3.6,
+   "clipSeconds": 4,
+   "like": [],
+   "i2v": true
+  },
+  {
+   "id": "n11",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Very wide symmetrical shot down an empty South Indian village street at night, three old tiled houses on the left and three on the right, all six front doors stand open and are black inside, in each doorway stands exactly one of the six friends, stiff, arms hanging, facing the street: brick-red, sky-blue and bottle-green shirts on the left, mustard-yellow, white and violet shirts on the right. Fog, one dim street lamp. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "At second 2.4 all six boys take one stiff step out of their doorways at exactly the same moment and stop, arms hanging, fog rolls along the street. Nobody else appears. Slow push-in down the street Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "తెల్లవారుజాము మూడున్నర. ఆరు తలుపులు తెరుచుకున్నాయి.",
+    "hi": "सुबह के साढ़े तीन। छह दरवाज़े खुले।"
+   },
+   "like": [],
+   "tail": 0.9,
+   "i2v": true,
+   "text": {
+    "te": "3:30 AM",
+    "hi": "3:30 AM",
+    "position": "middle",
+    "at": 0.2,
+    "until": 2.2,
+    "size": 1.9
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, cold",
+   "clipSeconds": 6
+  },
+  {
+   "id": "n12",
+   "characters": [
+    "arjun",
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "",
+   "motion": " Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "కళ్ళు పూర్తిగా నల్లగా. ముఖాల మీద, వికృతమైన నవ్వు.",
+    "hi": "आँखें पूरी तरह काली। चेहरों पर, एक भयानक मुस्कान।"
+   },
+   "like": [],
+   "tail": 1.0,
+   "i2v": false,
+   "shots": [
+    {
+     "characters": [
+      "arjun"
+     ],
+     "like": [],
+     "visual": "Frontal close-up of Arjun on the foggy night street, brick-red T-shirt, pale ashen skin, both eyes completely shiny pitch black without any white, looking straight at us, mouth closed, face empty. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable, dim yellow street lamp behind him",
+     "motion": "He stares at us without blinking; the corners of his closed mouth slowly begin to pull upwards. Slow push-in. Mouths closed, nobody speaks.",
+     "clipSeconds": 4
+    },
+    {
+     "characters": [
+      "six"
+     ],
+     "like": [
+      "n11"
+     ],
+     "visual": "Medium shot from the waist up of the six friends standing shoulder to shoulder facing us on the foggy night street, ashen grey skin, completely shiny pitch-black eyes, the same unnaturally wide stiff joyless grin on every face. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+     "motion": "They stand perfectly still like dolls, grinning without blinking, only fog moves; at second 1.6 all six heads tilt slowly to the same side at exactly the same moment and all take one stiff step toward us. Slow push-in Mouths closed, nobody speaks.",
+     "clipSeconds": 5
+    }
+   ],
+   "cutAt": {
+    "te": [
+     3
+    ],
+    "hi": [
+     4
+    ]
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, cold horror"
+  },
+  {
+   "id": "n13",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Very wide shot from behind all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) walking in one line away from us over the dark cricket ground toward the abandoned farm right beside the ground: dense dry thorny bushes, dead grey trees, a broken old wooden fence, in the farm between the dead trees stands the tiny outline of a very tall thin black figure waiting. Big pale moon behind the dead trees, fog. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The six boys walk away from us in perfect step toward the black farm, fog closes behind them; the tall figure between the trees slowly raises one long arm. Slow crane up Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "నిశ్శబ్దంగా, మళ్ళీ ఆ పొలం వైపే నడిచారు.",
+    "hi": "चुपचाप, फिर उसी खेत की ओर चल पड़े।"
+   },
+   "like": [
+    "h01"
+   ],
+   "tail": 0.5,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 0.9,
+    "hi": 1.6
+   }
+  },
+  {
+   "id": "n14",
+   "characters": [
+    "shadow",
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Extreme low close-up on ash-covered ground between thorny twigs: one thin ash-grey bare foot twisted backward, heel toward us, toes away from us, around the ankle a faded red thread with the silver ghungroo tied to it, black smoke around the leg. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable. Nobody else",
+   "motion": "The ash-grey foot lifts slowly and sets down hard at second 1.6 and again at second 3.0, each time the silver bell on the ankle swings and jumps and black ash puffs up. Locked low camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "తన మువ్వ తిరిగి దొరికినా, అది వెళ్ళిపోలేదు.",
+    "hi": "घुँघरू लेकर भी, उसने पीछा नहीं छोड़ा।"
+   },
+   "like": [
+    "n06"
+   ],
+   "tail": 0.8,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, fateful",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 0.9,
+    "hi": 1.2
+   }
+  },
+  {
+   "id": "n15",
+   "characters": [
+    "six",
+    "shadow"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium wide frontal shot at night in front of the dead trees of the farm: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) stand close together in one row facing us, pitch-black eyes, heads slightly bowed, behind them the giant faceless black shadow towers over all of them, its two long arms spread out around the group, the very long ash-grey fingers lie on the shoulders of the two outer boys. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The giant shadow slowly pulls its long arms closer around the six boys like a cage, its fingers curl on their shoulders; at second 5 all six lift their heads at the same moment and smile. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "కాళ్ళు కడగకుండా, వాళ్ళే ఇంట్లోకి తెచ్చారు. [0.3s] ఇప్పుడు వాళ్ళు... దాని సొంతం.",
+    "hi": "बिना पैर धोए, वही उसे घर लाए थे। [0.3s] अब वो... उसी के हैं।"
+   },
+   "like": [],
+   "tail": 0.9,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; low, fateful, the last words slow",
+   "clipSeconds": 8
+  },
+  {
+   "id": "n16",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium wide shot in bright warm daylight: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) sit together on a low stone platform around a big banyan tree in the village, holding small tea glasses, laughing and chatting, normal healthy faces and normal brown eyes, Arjun in brick-red sits in the middle and faces us. Friendly sunny village behind them",
+   "motion": "The friends laugh and chat with natural gestures; at second 3.8 Arjun in the middle stops laughing, slowly turns his face straight to the camera and his eyes are suddenly completely black while the others go on laughing. Slow push-in to Arjun No audible speech.",
+   "narration": {
+    "te": "ఇప్పటికీ పగలు, అందరిలాగే నవ్వుతారు, మాట్లాడతారు.",
+    "hi": "आज भी दिन में, सबकी तरह हँसते हैं, बातें करते हैं।"
+   },
+   "like": [],
+   "tail": 0.7,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; calm on the surface, uneasy underneath",
+   "clipSeconds": 6,
+   "clipFrom": {
+    "te": 2.1,
+    "hi": 1.35
+   }
+  },
+  {
+   "id": "n17",
+   "characters": [
+    "six"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Medium shot from behind at the edge of the dense black thorny bushes at midnight, full moon: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) walk one behind the other into a narrow black gap in the bushes, the first two already half swallowed by the darkness, Arjun in brick-red is the last one. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "One boy after another disappears into the black gap in the bushes; Arjun, the last one, stops at second 3.5, slowly turns his head back over his shoulder toward us with pitch-black eyes and a wide smile, then he goes in. Slow push-in Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "కానీ ప్రతి అర్ధరాత్రీ... మళ్ళీ ఆ పొదల్లోకి నడుస్తారు.",
+    "hi": "पर हर आधी रात... फिर उन्हीं झाड़ियों में चले जाते हैं।"
+   },
+   "like": [
+    "n13"
+   ],
+   "tail": 0.14,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; whisper, ominous",
+   "clipSeconds": 5,
+   "clipFrom": {
+    "te": 0.19,
+    "hi": 0.19
+   }
+  },
+  {
+   "id": "n18",
+   "characters": [
+    "six",
+    "shadow"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "High wide shot at night into a clearing between black thorny bushes and dead trees: all six friends (brick-red, sky-blue, bottle-green, mustard-yellow, white and violet shirts) kneel in a circle, seen from behind and from above, heads bowed to the ground before the giant faceless black shadow standing in the middle of the circle with spread arms, a big ring of black ash around them. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The six kneeling boys slowly rock forward and back in the same rhythm, black smoke rises from the ash ring and flows into the giant shadow, which grows taller. Slow crane up. Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "మనిషి చేయకూడని పనులు... ఆ నీడ కోసం చేస్తున్నారు.",
+    "hi": "जो काम इंसान को नहीं करने चाहिए... उस परछाई के लिए करते हैं।"
+   },
+   "like": [
+    "n15"
+   ],
+   "tail": 0.94,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; slow, chilling whisper",
+   "clipSeconds": 7
+  },
+  {
+   "id": "e01",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "black picture (made free by cards.py)",
+   "motion": "made by cards.py",
+   "tail": 1.0,
+   "card": true,
+   "clipSeconds": 4,
+   "narration": {
+    "te": "ఎక్కడున్నా సరే... ఈ రెండు నియమాలు మర్చిపోకండి.",
+    "hi": "कहीं भी रहें... ये दो नियम मत भूलिएगा।"
+   },
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; slow, chilling, direct to the listener",
+   "seconds": 5.6
+  },
+  {
+   "id": "e02",
+   "characters": [
+    "bell"
+   ],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "A lonely crossroads of four pale dusty village paths at night under a full moon, seen slightly from above, exactly where the paths cross lies a thin circle of black ash with one gleaming silver ghungroo inside, far behind stands one motionless boy as a dark outline. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "The silver bell gleams in the moonlight, mist drifts over the crossroads; the dark figure of the boy in the far background slowly tilts his head. Slow push-in to the bell Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "పొలంలో, పొదల్లో, కూడలిలో... వింత వస్తువు కనిపిస్తే, ఎంత విలువైనదైనా ముట్టుకోవద్దు.",
+    "hi": "खेत में, झाड़ियों में, चौराहे पर... कोई अनजान चीज़ दिखे, तो कितनी भी क़ीमती लगे, मत उठाइएगा।"
+   },
+   "like": [],
+   "tail": 0.4,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; slow, chilling, direct to the listener",
+   "clipSeconds": 9
+  },
+  {
+   "id": "e03",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Low medium shot at night: a simple old South Indian village house with lime-washed wall, a dark wooden front door with a stone threshold painted with yellow turmeric and red kumkum dots, and right beside the door outside a brass water tap on a short pipe over a wet stone slab with a small brass pot, the tap is running, a young Indian woman in a plain teal salwar kameez holds up the hem a little and washes her bare feet under the running water, black ash flows away from her feet over the stone, warm light from the open door. Moonlit night, cold deep-blue light, thin ground mist, dark but every shape clearly readable",
+   "motion": "Clear water runs over her feet and black ash streams away over the stone into the dark, she rubs one foot over the other; at second 3.9 she turns off the tap. Slow push-in to the feet Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "చీకటి పడ్డాక ఇంటికొస్తే, బయటే కాళ్ళు కడుక్కోండి.",
+    "hi": "अंधेरे में घर लौटें, तो बाहर ही पैर धो लीजिएगा।"
+   },
+   "like": [
+    "u06"
+   ],
+   "tail": 0.3,
+   "i2v": false,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; slow, chilling, direct to the listener",
+   "clipSeconds": 6
+  },
+  {
+   "id": "e04",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "Low frontal shot along the floor of a dark modern Indian home hallway at night, the closed wooden front door in the centre at the far end, a trail of black ash prints of bare feet comes from the door over the pale tiles toward the camera. No people",
+   "motion": "New black ash footprints of bare feet appear out of nowhere one after another on the tiles, left, right, left, right, always closer to the camera, faster and faster, the last one directly in front of us; nobody is there. The door stays closed. Locked low camera Mouths closed, nobody speaks.",
+   "narration": {
+    "te": "ఎందుకంటే... మీ వెనకే ఇంటిదాకా, ఏం నడిచొచ్చిందో... మీకు తెలియదు.",
+    "hi": "क्योंकि... आपके पीछे-पीछे घर तक, कौन आया है... आपको नहीं पता।"
+   },
+   "like": [],
+   "tail": 0.5,
+   "i2v": true,
+   "voiceStyle": "Master Indian horror storyteller, deep male voice very close to the microphone, low and intimate, natural native speaker with everyday spoken rhythm, not an announcer, hushed dread, gripping like a viral horror reel, fast-paced urgent telling with hardly any pauses, every word clear. Only the words, no laughing, no sighs, no breaths; slowest and quietest, a whisper into the ear",
+   "clipSeconds": 7
+  },
+  {
+   "id": "e05",
+   "characters": [],
+   "animate": true,
+   "camera": "static",
+   "effect": "none",
+   "transition": "none",
+   "captionPosition": "bottom",
+   "visual": "black picture (made free by cards.py)",
+   "motion": "made by cards.py",
+   "tail": 0.4,
+   "card": true,
+   "clipSeconds": 4,
+   "seconds": 2.6
+  }
+ ],
+ "rooms": [
+  {
+   "id": "g1",
+   "visual": "Wide 16:9 shot at night in a simple South Indian village bedroom with pale blue-green cracked walls, the camera close beside the pillow at mattress height: the face of the sleeping boy lies large in the lower left on the pillow, seen from the side and slightly from above, his body under a thin sheet leads away to the foot of the bed in the upper right, behind the foot of the bed a big empty dark corner of the room. Deep blue moonlit darkness. Nobody else in the room. He is asleep with closed eyes and closed mouth: Arjun, slim boy of 17 with wavy black hair, brick-red T-shirt",
+   "motion": "He sleeps; at second 1.0 his eyes snap wide open in terror and he lies completely rigid, only his eyes move, mouth closed; at second 2.6 the darkness in the corner behind the foot of the bed gathers into an extremely tall, very thin, stooped pitch-black faceless figure with smoky edges and long ash-grey fingers, which rises slowly behind the foot of the bed until it stands there motionless. Locked camera, no camera movement. Mouths closed, nobody speaks."
+  },
+  {
+   "id": "g2",
+   "visual": "Wide 16:9 shot at night in a simple South Indian village bedroom with plain grey brick walls, the camera close beside the pillow at mattress height: the face of the sleeping boy lies large in the lower left on the pillow, seen from the side and slightly from above, his body under a thin sheet leads away to the foot of the bed in the upper right, behind the foot of the bed a big empty dark corner of the room. Deep blue moonlit darkness. Nobody else in the room. He is asleep with closed eyes and closed mouth: the tall boy of 17, long face, sky-blue shirt",
+   "motion": "He sleeps; at second 1.0 his eyes snap wide open in terror and he lies completely rigid, only his eyes move, mouth closed; at second 2.6 the darkness in the corner behind the foot of the bed gathers into an extremely tall, very thin, stooped pitch-black faceless figure with smoky edges and long ash-grey fingers, which rises slowly behind the foot of the bed until it stands there motionless. Locked camera, no camera movement. Mouths closed, nobody speaks."
+  },
+  {
+   "id": "g3",
+   "visual": "Wide 16:9 shot at night in a simple South Indian village bedroom with faded pink walls, the camera close beside the pillow at mattress height: the face of the sleeping boy lies large in the lower left on the pillow, seen from the side and slightly from above, his body under a thin sheet leads away to the foot of the bed in the upper right, behind the foot of the bed a big empty dark corner of the room. Deep blue moonlit darkness. Nobody else in the room. He is asleep with closed eyes and closed mouth: the chubby boy of 17 with a round face, bottle-green T-shirt, his round glasses folded beside the pillow",
+   "motion": "He sleeps; at second 1.0 his eyes snap wide open in terror and he lies completely rigid, only his eyes move, mouth closed; at second 2.6 the darkness in the corner behind the foot of the bed gathers into an extremely tall, very thin, stooped pitch-black faceless figure with smoky edges and long ash-grey fingers, which rises slowly behind the foot of the bed until it stands there motionless. Locked camera, no camera movement. Mouths closed, nobody speaks."
+  },
+  {
+   "id": "g4",
+   "visual": "Wide 16:9 shot at night in a simple South Indian village bedroom with yellowish walls and a small wooden cupboard, the camera close beside the pillow at mattress height: the face of the sleeping boy lies large in the lower left on the pillow, seen from the side and slightly from above, his body under a thin sheet leads away to the foot of the bed in the upper right, behind the foot of the bed a big empty dark corner of the room. Deep blue moonlit darkness. Nobody else in the room. He is asleep with closed eyes and closed mouth: the curly-haired boy of 17, mustard-yellow T-shirt",
+   "motion": "He sleeps; at second 1.0 his eyes snap wide open in terror and he lies completely rigid, only his eyes move, mouth closed; at second 2.6 the darkness in the corner behind the foot of the bed gathers into an extremely tall, very thin, stooped pitch-black faceless figure with smoky edges and long ash-grey fingers, which rises slowly behind the foot of the bed until it stands there motionless. Locked camera, no camera movement. Mouths closed, nobody speaks."
+  },
+  {
+   "id": "g5",
+   "visual": "Wide 16:9 shot at night in a simple South Indian village bedroom with rough mud walls, the camera close beside the pillow at mattress height: the face of the sleeping boy lies large in the lower left on the pillow, seen from the side and slightly from above, his body under a thin sheet leads away to the foot of the bed in the upper right, behind the foot of the bed a big empty dark corner of the room. Deep blue moonlit darkness. Nobody else in the room. He is asleep with closed eyes and closed mouth: the boy of 17 with very short cropped hair, white T-shirt",
+   "motion": "He sleeps; at second 1.0 his eyes snap wide open in terror and he lies completely rigid, only his eyes move, mouth closed; at second 2.6 the darkness in the corner behind the foot of the bed gathers into an extremely tall, very thin, stooped pitch-black faceless figure with smoky edges and long ash-grey fingers, which rises slowly behind the foot of the bed until it stands there motionless. Locked camera, no camera movement. Mouths closed, nobody speaks."
+  },
+  {
+   "id": "g6",
+   "visual": "Wide 16:9 shot at night in a simple South Indian village bedroom with white walls and a barred window, the camera close beside the pillow at mattress height: the face of the sleeping boy lies large in the lower left on the pillow, seen from the side and slightly from above, his body under a thin sheet leads away to the foot of the bed in the upper right, behind the foot of the bed a big empty dark corner of the room. Deep blue moonlit darkness. Nobody else in the room. He is asleep with closed eyes and closed mouth: the small boy of 17 with side-parted hair, violet T-shirt",
+   "motion": "He sleeps; at second 1.0 his eyes snap wide open in terror and he lies completely rigid, only his eyes move, mouth closed; at second 2.6 the darkness in the corner behind the foot of the bed gathers into an extremely tall, very thin, stooped pitch-black faceless figure with smoky edges and long ash-grey fingers, which rises slowly behind the foot of the bed until it stands there motionless. Locked camera, no camera movement. Mouths closed, nobody speaks."
+  }
+ ]
+}

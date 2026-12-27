@@ -161,7 +161,7 @@ def clip_jobs(d: Path, s: dict, fmts: list[str], only: set | None = None, force:
                     continue
                 if (d / "clips" / fmt / f"{shot['id']}.mp4").exists() and not force:
                     continue
-                jobs.append((fmt, shot, sec))
+                jobs.append((fmt, shot, max(4, min(15, math.ceil(shot["clipSeconds"]))) if shot.get("clipSeconds") else sec))  # one shot may need more than its share
     return jobs
 
 

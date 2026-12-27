@@ -82,3 +82,20 @@ broke it in the middle and in the accident part. The owner saw it at once, and t
 
 Send the videos only when every scene matches its line. Then report: length, what was changed in the story, what it cost,
 and that nobody has listened to it yet. Any paid repair after delivery: price first, then wait for a yes.
+
+## 6. Dialogue stories: what worked for "Colony Racha Banda" (3:24, Telugu only, all clips)
+
+- Quote the line in Latin letters in the clip prompt (`lines`), then listen to what the clip really says before anything else
+  (transcribe the clip's own sound, compare with the script). 15 of 17 lines were right at the first try.
+- One person who speaks only on camera: keep the clip's **own** speech, cleaned and levelled (`own_voice.py` in that story).
+  The lips fit exactly and the voice stayed the same from clip to clip. A person who also speaks off camera: our cast voice,
+  fitted with `pipeline/dub.py`, so both kinds of line sound the same.
+- Sounds after the line ("hmm", nonsense words): give an end second and leave them out. A repeated half sentence: cut it out
+  between two sentences and go on 14% closer (`cut.py`), it looks like an edit.
+- Group shots of five or more: `CLIP_TASK=image_to_video`, a keyframe that already shows everybody, "everybody stays in
+  place". Otherwise strangers or a second copy of somebody walk in.
+- "prohibited_content" for a harmless line: blocked tries cost nothing. Say the same thing in other everyday words
+  ("fix cheddaam" instead of "fix cheseddaam") and change the script line to what is then really said.
+- `finlips.py`, `offset.py`, `watch.py` in that story check the finished file: all mouths in 10 seconds, milliseconds between
+  lips and sound, and a retelling plus fault list by a model that has never seen the script. Look at every fault it names:
+  it found a real one (a man walked in, then sat on a motorcycle one second later), fixed free with a tighter frame.

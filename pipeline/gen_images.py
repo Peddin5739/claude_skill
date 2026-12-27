@@ -203,7 +203,7 @@ def main() -> None:
         out = Path(c["sheet"])
         if out.exists() and c.get("shared") and a.force:
             print(f"  kept series sheet {out} (every episode uses it; delete the file to redraw it)")
-        if out.exists() and (c.get("shared") or not a.force):
+        if out.exists() and (c.get("shared") or not a.force or (a.only and not a.characters_only)):  # --only s03 --force pays for that picture, not for every sheet again
             continue
         save_png(generate(a.provider, character_prompt(style, c["description"]), [], None, f"char {cid}"), out)
     if a.characters_only:

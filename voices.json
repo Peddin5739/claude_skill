@@ -1,0 +1,7 @@
+{
+  "vasistha-multiverse": {
+    "NARRATOR": {"voice_id": "gemini:Algenib", "speed": 1.0, "pitch_hz": 103, "max_drift_semitones": 2.0},
+    "RAMA": {"voice_id": "gemini:Achird", "speed": 1.0, "pitch_hz": 172, "max_drift_semitones": 2.0},
+    "VASISTHA": {"voice_id": "gemini:Orus", "speed": 1.0, "pitch_hz": 107, "max_drift_semitones": 2.0}
+  }
+}

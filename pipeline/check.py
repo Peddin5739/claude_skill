@@ -4,6 +4,8 @@
   check.py voice STORY [--lang te] [--only s03,s05]   transcribe every recorded line and compare with story.json
   check.py video STORY [--lang te] [--at 2,6,10,...]  frame sheet + transcript + "is any line hard to hear?"
   check.py frames STORY [--lang te]                   free: the finished video every 0.5 s, next to the script lines
+  check.py board STORY [--chapter c1]                 free: every picture as the video will cut it, next to the script lines;
+                                                      look at it before paying for clips
   check.py lips STORY s03:.4,.1,.8,.6 ... [--lang te] free: mouths every 0.16 s; green bar = the voice is speaking
 
 --format: portrait when the story has it, otherwise the story's own format.
@@ -19,7 +21,7 @@ import tempfile
 
 from PIL import Image, ImageDraw
 
-from common import FORMATS, LANGS, die, load_story, story_dir, story_formats
+from common import FORMATS, LANGS, die, load_story, pick_ids, scene_shots, shot_animated, story_dir, story_formats
 from sync import ff, grab, speech_spans, strip
 
 NAMES = {"en": "English", "hi": "Hindi (Devanagari)", "te": "Telugu", "ta": "Tamil"}
@@ -67,8 +69,8 @@ def voice(d: Path, lang: str, only: list[str]) -> None:
             print(f"{lang}/{i} {'-' if score is None else f'{score:.2f}'}" + ("" if ok else f"\n  script {said}\n  heard  {heard}"))
 
 
-def video(d: Path, lang: str, fmt: str, at: list[float]) -> None:
-    f = d / "out" / f"{d.name}_{lang}_{fmt}.mp4"
+def video(d: Path, lang: str, fmt: str, at: list[float], chapter: str | None) -> None:
+    f, _ = video_file(d, lang, fmt, chapter)
     if not f.exists():
         die(f"missing {f} - run render.py")
     from mutagen.mp4 import MP4
@@ -87,24 +89,29 @@ def video(d: Path, lang: str, fmt: str, at: list[float]) -> None:
     print(f"{f.name}: {total:.1f}s\nframes: {out}\n{text}")
 
 
-def finished(d: Path, lang: str, fmt: str) -> tuple[Path, list[tuple[float, float, dict]]]:
-    """The rendered file and (start, end, scene) of every scene in it."""
-    from render import build
+def video_file(d: Path, lang: str, fmt: str, chapter: str | None) -> tuple[Path, set[str] | None]:
+    """The finished video, or with --chapter c1 the sample of that chapter when it is the newer file."""
     f = d / "out" / f"{d.name}_{lang}_{fmt}.mp4"
+    if chapter:
+        part = f.with_name(f"{f.stem}_{chapter.replace(',', '-')}.mp4")
+        if part.exists() and (not f.exists() or part.stat().st_mtime > f.stat().st_mtime):
+            return part, set(chapter.split(","))
+    return f, None
+
+
+def finished(d: Path, lang: str, fmt: str, chapter: str | None = None) -> tuple[Path, list[tuple[float, float, dict]]]:
+    """The rendered file and (start, end, scene) of every scene in it."""
+    from render import timeline
+    f, part = video_file(d, lang, fmt, chapter)
     if not f.exists():
         die(f"missing {f} - run render.py")
     if f.stat().st_mtime < (d / "story.json").stat().st_mtime:
         print("note: story.json is newer than this video - render again, or the scene names below may be off")
-    props, _ = build(d, load_story(d), lang, fmt, False, None)
-    t, spans = 0.0, []
-    for s in props["scenes"]:
-        spans.append((t, t + s["durationInFrames"] / props["fps"], s))
-        t += (s["durationInFrames"] - s["transitionFrames"]) / props["fps"]
-    return f, spans
+    return f, timeline(d, load_story(d), lang, fmt, part)
 
 
-def frames(d: Path, lang: str, fmt: str) -> None:
-    f, spans = finished(d, lang, fmt)
+def frames(d: Path, lang: str, fmt: str, only: set[str] | None, chapter: str | None) -> None:
+    f, spans = finished(d, lang, fmt, chapter)
     w, cols, per = (320, 6, 42) if fmt == "landscape" else (190, 10, 40)
     with tempfile.TemporaryDirectory() as tmp:
         ff("-i", f.resolve(), "-r", 2, "-vf", f"scale={w}:-2", f"{tmp}/%04d.png")
@@ -112,6 +119,8 @@ def frames(d: Path, lang: str, fmt: str) -> None:
         for i, png in enumerate(sorted(Path(tmp).glob("*.png"))):
             x = max(0.0, i * 0.5 - 0.75)  # ffmpeg repeats the first frame, then keeps the middle of each half second
             start, _, s = ([q for q in spans if q[0] <= x < q[1]] or [spans[-1]])[-1]
+            if only and s["id"] not in only:
+                continue
             m = Image.open(png).convert("RGB")
             cell = Image.new("RGB", (m.width, m.height + 18))  # label above the picture, so it hides no title
             cell.paste(m, (0, 18))
@@ -127,14 +136,51 @@ def frames(d: Path, lang: str, fmt: str) -> None:
     print("\nEvery picture must show what its line says:")
     story = {s["id"]: s for s in load_story(d)["scenes"]}
     for start, end, s in spans:
+        if only and s["id"] not in only:
+            continue
         line = ((story.get(s["id"], {}).get("narration") or {}).get(lang) or "").strip()
         print(f"{s['id']:5} {int(start // 60)}:{start % 60:04.1f}-{int(end // 60)}:{end % 60:04.1f}  {line or '(no words)'}")
 
 
-def lips(d: Path, lang: str, fmt: str, shots: list[str]) -> None:
+def board(d: Path, lang: str, fmt: str, only: set[str] | None) -> None:
+    from render import view_of
+    s = load_story(d)
+    w, h = (320, 180) if fmt == "landscape" else (190, 338)
+    cols, per = (6, 36) if fmt == "landscape" else (10, 40)
+    cells, labels, lines = [], [], []
+    for sc in s["scenes"]:
+        if only and sc["id"] not in only:
+            continue
+        for sh in scene_shots(sc):
+            pic = d / "images" / fmt / f"{sh['image']}.png"
+            cell = Image.new("RGB", (w, h + 18))
+            if pic.exists():
+                m = Image.open(pic)
+                m.draft("RGB", (w * 4, h * 4))
+                m = m.convert("RGB")
+                v = view_of(sh) or {"x": 50, "y": 50, "zoom": 1}
+                cw, ch = m.width / v["zoom"], m.height / v["zoom"]
+                x = min(max(m.width * v["x"] / 100 - cw / 2, 0), m.width - cw)
+                y = min(max(m.height * v["y"] / 100 - ch / 2, 0), m.height - ch)
+                cell.paste(m.resize((w, h), box=(x, y, x + cw, y + ch)), (0, 18))
+            cells.append(cell)
+            labels.append(sh["id"] + (" CLIP" if shot_animated(s, sc, sh) else f" = {sh['of']}" if sh["of"] else "") + ("" if pic.exists() else " NOT DRAWN"))
+        lines.append(f"{sc['id']:5} {((sc.get('narration') or {}).get(lang) or '').strip() or '(no words)'}")
+    (d / "build").mkdir(exist_ok=True)
+    for old in (d / "build").glob(f"board_{fmt}_*.jpg"):
+        old.unlink()
+    for k in range(0, len(cells), per):
+        out = d / "build" / f"board_{fmt}_{k // per + 1}.jpg"
+        strip(cells[k:k + per], labels[k:k + per], cells[0].size, cols).save(out, quality=85)
+        print(out)
+    print("\nEvery picture must show what its line says:")
+    print("\n".join(lines))
+
+
+def lips(d: Path, lang: str, fmt: str, shots: list[str], chapter: str | None) -> None:
     if not shots:
         die("name the talking scenes, e.g. s03 or s03:.4,.1,.8,.6 (crop = x0,y0,x1,y1 as fractions)")
-    f, spans = finished(d, lang, fmt)
+    f, spans = finished(d, lang, fmt, chapter)
     fps = int(load_story(d).get("fps", 30))
     size, cols, rows = (136, 136), 14, []
     for shot in shots:
@@ -170,25 +216,29 @@ def lips(d: Path, lang: str, fmt: str, shots: list[str]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["voice", "video", "frames", "lips"])
+    ap.add_argument("what", choices=["voice", "video", "frames", "board", "lips"])
     ap.add_argument("story")
     ap.add_argument("shots", nargs="*", help="lips: scene ids, optionally with a crop")
     ap.add_argument("--lang", default="te", choices=LANGS)
     ap.add_argument("--format", choices=list(FORMATS))
     ap.add_argument("--only", default="")
+    ap.add_argument("--chapter", default=None, help="only these chapters")
     ap.add_argument("--at", default="", help="comma-separated seconds")
     a = ap.parse_args()
     d = story_dir(a.story)
     have = story_formats(load_story(d))
     fmt = a.format or ("portrait" if "portrait" in have else have[0])
+    only = pick_ids(load_story(d), a.only or None, a.chapter)
     if a.what == "frames":
-        frames(d, a.lang, fmt)
+        frames(d, a.lang, fmt, only, a.chapter)
+    elif a.what == "board":
+        board(d, a.lang, fmt, only)
     elif a.what == "lips":
-        lips(d, a.lang, fmt, a.shots)
+        lips(d, a.lang, fmt, a.shots, a.chapter)
     elif a.what == "voice":
-        voice(d, a.lang, [x for x in a.only.split(",") if x])
+        voice(d, a.lang, sorted(only or []))
     else:
-        video(d, a.lang, fmt, [float(x) for x in a.at.split(",") if x])
+        video(d, a.lang, fmt, [float(x) for x in a.at.split(",") if x], a.chapter)
 
 
 if __name__ == "__main__":

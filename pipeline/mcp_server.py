@@ -174,7 +174,7 @@ def create_story_video(slug: str, story: dict | str, overwrite: bool = False, ca
         return "ERROR: story.json is too large."
     if d.exists() and overwrite:  # keep old generated assets out of the way (recoverable)
         old = d / "build" / "old" / time.strftime("%Y%m%d-%H%M%S")
-        for sub in ("characters", "images", "clips", "audio", "out"):
+        for sub in ("characters", "images", "depth", "clips", "audio", "out"):
             if (d / sub).exists():
                 old.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(d / sub), str(old / sub))

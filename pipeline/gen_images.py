@@ -1,9 +1,11 @@
 """Generate character sheets and scene images.
 
 python pipeline/gen_images.py stories/<slug> [--provider auto|gemini|openai|placeholder]
-       [--format portrait,landscape] [--only s01,s03_2] [--characters-only] [--force]
+       [--format portrait,landscape] [--only s01,s03_2] [--chapter c1] [--characters-only] [--force] [--batch|--now] [--no-wait]
 
 One image per shot: images/<format>/<shot id>.png (shot id = scene id, or <scene>_<n> for multi-shot scenes).
+Shots with "of" show a part of another picture and are not drawn.
+"batchImages": true in story.json (or --batch) orders the pictures at half price; they take minutes to hours.
 
 Env: GEMINI_API_KEY (or GOOGLE_API_KEY), OPENAI_API_KEY,
      GEMINI_IMAGE_MODEL (default gemini-3.1-flash-image-preview), GEMINI_IMAGE_SIZE (default 2K),
@@ -22,12 +24,15 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, story_dir, story_formats,
+from common import (FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, pick_ids, scene_animated, scene_shots, story_dir, story_formats,
                     story_tier, style_text)
 
 GEMINI_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
 MIXED_MODEL = "gemini-nano-banana-2.1"  # tier "mixed": $0.05 per 2K image instead of $0.10
-IMAGE_USD = {MIXED_MODEL: 0.05, "gemini-3.1-flash-image-preview": 0.10}  # per 2K image, Dec 2026
+IMAGE_USD = {MIXED_MODEL: {"1K": 0.0336, "2K": 0.0504, "4K": 0.113},  # per picture, ai.google.dev/gemini-api/docs/pricing, Dec 2026
+             "gemini-3.1-flash-image-preview": {"1K": 0.067, "2K": 0.101, "4K": 0.151}}
+BATCH_MODELS = {MIXED_MODEL}  # half price as a batch
+BATCH_FROM = 6  # fewer pictures than this are drawn at once: waiting hours for a repair is not worth ten cents
 GEMINI_SIZE = os.environ.get("GEMINI_IMAGE_SIZE", "2K").upper()
 OPENAI_MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-1")
 OPENAI_QUALITY = os.environ.get("OPENAI_IMAGE_QUALITY", "medium")
@@ -37,12 +42,22 @@ def image_model(s: dict) -> str:
     return MIXED_MODEL if story_tier(s) == "mixed" and not os.environ.get("GEMINI_IMAGE_MODEL") else GEMINI_MODEL
 
 
+def wants_batch(s: dict) -> bool:
+    return bool(s.get("batchImages")) and image_model(s) in BATCH_MODELS
+
+
+def picture_usd(s: dict, size: str | None = None, batch: bool = False) -> float | None:
+    """Price of one picture; None when it is not known."""
+    usd = IMAGE_USD.get(image_model(s), {}).get((size or GEMINI_SIZE).upper())
+    return usd / 2 if usd and batch else usd
+
+
 class FatalError(Exception):
     """Errors that retrying will not fix (billing, auth, safety)."""
 
 
 # ---------------------------------------------------------------- providers
-def gemini_image(prompt: str, refs: list[Path], aspect: str) -> bytes:
+def gemini_image(prompt: str, refs: list[Path], aspect: str, picture_size: str | None = None) -> bytes:
     from google import genai
     from google.genai import types
 
@@ -52,7 +67,7 @@ def gemini_image(prompt: str, refs: list[Path], aspect: str) -> bytes:
     ]
     image_cfg = {"aspect_ratio": aspect}
     if "2.5" not in GEMINI_MODEL:
-        image_cfg["image_size"] = GEMINI_SIZE
+        image_cfg["image_size"] = picture_size or GEMINI_SIZE
     cfg = types.GenerateContentConfig(
         response_modalities=["IMAGE"], image_config=types.ImageConfig(**image_cfg)
     )
@@ -104,7 +119,7 @@ def placeholder_image(label: str, text: str, fmt: str | None) -> bytes:
     return buf.getvalue()
 
 
-def generate(provider: str, prompt: str, refs: list[Path], fmt: str | None, label: str) -> bytes:
+def generate(provider: str, prompt: str, refs: list[Path], fmt: str | None, label: str, picture_size: str | None = None) -> bytes:
     if provider == "placeholder":
         return placeholder_image(label, prompt.split("Scene: ")[-1], fmt)
     has_gemini = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
@@ -119,7 +134,7 @@ def generate(provider: str, prompt: str, refs: list[Path], fmt: str | None, labe
         for attempt in range(3):
             try:
                 if p == "gemini":
-                    return gemini_image(prompt, refs, aspect)
+                    return gemini_image(prompt, refs, aspect, picture_size)
                 return openai_image(prompt, refs, fmt)
             except FatalError as e:
                 last = e
@@ -155,10 +170,17 @@ def character_prompt(style: str, desc: str) -> str:
 
 
 def scene_prompt(style: str, shot: dict, chars: list[dict], fmt: str, recompose: bool, cinematic: bool, like: int = 0) -> str:
-    lines = [f"{style}.", f"Scene: {shot['visual']}."]
+    # what a picture must never lose stands first: image models drop what comes late ("mark" of a character)
+    marks = "; ".join(f"{c['id']} has {c['mark']}" for c in chars if c.get("mark"))
+    lines = [f"Clearly visible: {marks}."] if marks else []
+    lines += [f"{style}.", f"Scene: {shot['visual']}."]
+    empty = not chars and "no people" in shot["visual"].lower()  # else the look and the next line invite strangers in
     if cinematic:
-        lines.append("This is the first frame of an animated shot: cinematic keyframe, characters mid-action with "
-                     "clear readable poses and faces, strong foreground/background depth, room for camera motion.")
+        lines.append("This is the first frame of an animated shot: cinematic keyframe, "
+                     + ("" if empty else "characters mid-action with clear readable poses and faces, ")
+                     + "strong foreground/background depth, room for camera motion.")
+    if empty:
+        lines.append("The picture is completely empty of people: no person, no face, no body, no hand anywhere.")
     if chars:
         refs = "; ".join(f"reference image {i + 1} = {c['id']}: {c['description']}" for i, c in enumerate(chars))
         lines.append(f"Characters must match their reference images exactly ({refs}).")
@@ -186,6 +208,10 @@ def main() -> None:
     ap.add_argument("--only", default=None, help="comma-separated scene ids")
     ap.add_argument("--characters-only", action="store_true")
     ap.add_argument("--force", action="store_true", help="overwrite existing images")
+    ap.add_argument("--chapter", default=None, help="only these chapters")
+    ap.add_argument("--batch", action="store_true", help="half price, ready in minutes to hours")
+    ap.add_argument("--now", action="store_true", help="normal price at once, even with \"batchImages\": true")
+    ap.add_argument("--no-wait", action="store_true", help="with --batch: order or collect, but do not wait for the pictures")
     a = ap.parse_args()
 
     d = story_dir(a.story)
@@ -198,39 +224,68 @@ def main() -> None:
     fmts.sort(key=lambda f: f != "portrait")
     chars = {c["id"]: c for c in s.get("characters", [])}
 
-    print("Character sheets")
+    only = pick_ids(s, a.only, a.chapter)
+    # what to draw, in order. Prompts and references are made at the last moment: a picture may copy one drawn just before it
+    todo: list[dict] = []
+    needed = {c for sc in s["scenes"] for sh in scene_shots(sc) for c in sh["characters"]
+              if not sh["of"] and (not only or sc["id"] in only or sh["id"] in only)}
     for cid, c in chars.items():
         out = Path(c["sheet"])
+        if a.chapter and not a.characters_only and cid not in needed:
+            continue  # a sample chapter pays only for the people in it
         if out.exists() and c.get("shared") and a.force:
             print(f"  kept series sheet {out} (every episode uses it; delete the file to redraw it)")
-        if out.exists() and (c.get("shared") or not a.force or (a.only and not a.characters_only)):  # --only s03 --force pays for that picture, not for every sheet again
+        if out.exists() and (c.get("shared") or not a.force or (only and not a.characters_only)):  # --only s03 --force pays for that picture, not for every sheet again
             continue
-        save_png(generate(a.provider, character_prompt(style, c["description"]), [], None, f"char {cid}"), out)
-    if a.characters_only:
-        return
-
-    only = set(a.only.split(",")) if a.only else None
-    for fmt in fmts:
-        print(f"Shots ({fmt})")
+        todo.append({"id": f"char:{cid}", "label": f"char {cid}", "out": out, "fmt": None, "aspect": "1:1", "size": GEMINI_SIZE, "needs": set(),
+                     "prompt": lambda c=c: character_prompt(style, c["description"]), "refs": lambda: []})
+    for fmt in ([] if a.characters_only else fmts):
         for sc in s["scenes"]:
             for shot in scene_shots(sc):
-                if only and sc["id"] not in only and shot["id"] not in only:
+                if shot["of"] or (only and sc["id"] not in only and shot["id"] not in only):
                     continue
                 out = d / "images" / fmt / f"{shot['id']}.png"
                 if out.exists() and not a.force:
                     continue
                 sh_chars = [chars[c] for c in shot["characters"] if c in chars]
-                refs = [Path(c["sheet"]) for c in sh_chars]
                 like = [d / "images" / fmt / f"{p}.png" for p in shot.get("like", [])]
-                like = [p for p in like if p.exists() and p != out]
-                refs += like
                 portrait = d / "images" / "portrait" / f"{shot['id']}.png"
-                recompose = fmt == "landscape" and portrait.exists()
-                if recompose:
-                    refs.append(portrait)
-                prompt = scene_prompt(style, shot, sh_chars, fmt, recompose,
-                                      story_tier(s) != "motion-comic" and scene_animated(s, sc), len(like))
-                save_png(generate(a.provider, prompt, refs, fmt, f"{shot['id']} {fmt}"), out)
+
+                def refs(sh_chars=sh_chars, like=like, out=out, portrait=portrait, fmt=fmt):
+                    return ([Path(c["sheet"]) for c in sh_chars] + [p for p in like if p.exists() and p != out]
+                            + ([portrait] if fmt == "landscape" and portrait.exists() else []))
+
+                def prompt(shot=shot, sh_chars=sh_chars, like=like, out=out, portrait=portrait, fmt=fmt, sc=sc):
+                    return scene_prompt(style, shot, sh_chars, fmt, fmt == "landscape" and portrait.exists(),
+                                        story_tier(s) != "motion-comic" and scene_animated(s, sc), len([p for p in like if p.exists() and p != out]))
+
+                needs = {f"char:{c['id']}" for c in sh_chars} | {f"{fmt}:{p}" for p in shot.get("like", []) if p != shot["id"]}
+                if fmt == "landscape":
+                    needs.add(f"portrait:{shot['id']}")
+                todo.append({"id": f"{fmt}:{shot['id']}", "label": f"{shot['id']} {fmt}", "out": out, "fmt": fmt, "aspect": FORMATS[fmt]["aspect"],
+                             "size": (shot.get("size") or GEMINI_SIZE).upper(), "needs": needs, "prompt": prompt, "refs": refs})
+
+    batch = (a.batch or wants_batch(s)) and not a.now and a.provider in ("auto", "gemini")
+    waiting = (d / "build" / "picture_batch.json").exists()
+    if batch and GEMINI_MODEL not in BATCH_MODELS:
+        die(f"no batch price known for {GEMINI_MODEL} - use --now")
+    if batch and 0 < len(todo) < BATCH_FROM and not a.batch and not waiting:
+        print(f"Only {len(todo)} pictures: drawn now at the normal price (--batch waits for the half price)")
+        batch = False
+    if waiting and not batch and a.provider in ("auto", "gemini"):
+        die("a picture batch is already ordered (build/picture_batch.json) - run gen_images.py --batch first to collect it")
+    if batch and (todo or waiting):
+        import batch_images
+        if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+            die("GEMINI_API_KEY is required for picture batches (put it in .env)")
+        failed = batch_images.run(d, GEMINI_MODEL, todo, save_png, not a.no_wait)
+        for sid, why in failed.items():
+            print(f"  NOT DRAWN {sid}: {why}")
+        if failed:
+            die(f"{len(failed)} pictures are missing - rephrase their visual if a filter stopped them, then run the same command")
+    else:
+        for j in todo:
+            save_png(generate(a.provider, j["prompt"](), j["refs"](), j["fmt"], j["label"], j["size"]), j["out"])
     print("Done")
 
 

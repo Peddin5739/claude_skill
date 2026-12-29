@@ -7,6 +7,7 @@
     b.crack(32.4); b.shimmer(62.4); b.lock(28.9); b.splat(47.1)   # hits on exact moments
     b.save("stories/<slug>/sfx.wav")               # story.json: "music": "sfx.wav", "musicVolume": 1
 
+Not for calm or sacred videos: the owner hates quick "ta ta ta" sounds (shimmer, pluck runs, splash, drum loops). Use real music there.
 Get scene starts from `sync.py times STORY`. Keep beds quiet (0.01-0.06): the voice always wins.
 """
 import wave
@@ -91,6 +92,30 @@ class Bed:
         u = self._u(4)
         self.put(sum(a * np.sin(2 * np.pi * f * r * u) * np.exp(-u / d) for r, a, d in
                      ((1, 1, 1.4), (2.01, .6, .9), (2.76, .4, .6), (5.4, .2, .3))) * np.minimum(u / .004, 1), at, gain)
+
+    def tanpura(self, start, end, gain=.05, sa=130.8, step=1.05):
+        """Plucked tanpura: Pa, Sa, Sa, low Sa, again and again; the overtones open one after the other (jivari)."""
+        u, t, k = self._u(5), start, 0
+        while t < end - .3:
+            f = (sa * .75, sa, sa * 1.002, sa / 2)[k % 4]
+            x = sum(np.sin(2 * np.pi * f * h * (1 + 4e-5 * h * h) * u) * np.exp(-u / (2.6 / h ** .35)) * (.25 + np.exp(-((u - .045 * h) / .35) ** 2)) / h ** .75
+                    for h in range(1, 15))
+            left = min(len(u), int((end - t) * R))
+            x = x[:left] * np.minimum(u[:left] / .008, 1) * np.clip((left / R - u[:left]) / .8, 0, 1)
+            self.put(x / 4, t, gain, (-.35, .2, -.1, .35)[k % 4])
+            t, k = t + step, k + 1
+
+    def flute(self, notes, at, gain=.04):
+        """Bansuri: [(Hz, seconds), ...] in one breath, gliding from note to note, with a little air and vibrato."""
+        f = np.concatenate([np.full(int(s * R), float(hz)) for hz, s in notes])
+        w = int(.09 * R)
+        f = np.convolve(np.pad(f, (w, w), "edge"), np.hanning(2 * w + 1) / np.hanning(2 * w + 1).sum(), "valid")[:len(f)]
+        u = np.arange(len(f)) / R
+        f = f * (1 + .006 * np.sin(2 * np.pi * 5.2 * u) * np.clip(u - .3, 0, 1))
+        ph = 2 * np.pi * np.cumsum(f) / R
+        air = self.noise(len(f) / R + .01, 900, 5000)[:len(f)]
+        x = np.sin(ph) + .28 * np.sin(2 * ph) + .1 * np.sin(3 * ph) + .07 * air
+        self.put(x * np.minimum(u / .12, 1) * np.clip((u[-1] - u) / .45, 0, 1), at, gain)
 
     # hits
     def drum(self, at, gain=.15, f=60):

@@ -13,7 +13,7 @@ STORIES_DIR = ROOT / "stories"
 SERIES_DIR = ROOT / "series"
 # an episode ("series": "<name>" in story.json) takes these from series/<name>/series.json unless it sets its own
 SERIES_KEYS = ("style", "tier", "languages", "formats", "fps", "accent", "voiceRate", "voicePitch", "voiceStyle",
-               "moralStyle", "musicVolume", "look", "endCard", "budgetUsd")
+               "moralStyle", "musicVolume", "look", "endCard", "budgetUsd", "living", "batchImages", "voiceTake", "titleStyle", "endPad", "endFade")
 
 
 def _load_env_file(path: Path) -> None:
@@ -200,14 +200,59 @@ def scene_animated(story: dict, scene: dict) -> bool:
 
 def scene_shots(scene: dict) -> list[dict]:
     """Expand a scene into shots. A scene without "shots" is one shot whose id is the scene id;
-    otherwise shot ids are <scene>_1, <scene>_2, ... Shots inherit characters from the scene."""
+    otherwise shot ids are <scene>_1, <scene>_2, ... Shots inherit characters from the scene.
+    "image" is the picture a shot shows: its own, or with "of" another shot's picture (nothing to pay), cut by "view"."""
     shots = scene.get("shots") or []
     if not shots:
         return [{"id": scene["id"], "visual": scene.get("visual", ""), "motion": scene.get("motion", ""),
-                 "characters": scene.get("characters", []), "like": scene.get("like", [])}]
-    return [{"id": f"{scene['id']}_{i}", "visual": sh.get("visual", ""), "motion": sh.get("motion", ""),
-             "characters": sh.get("characters", scene.get("characters", [])), "like": sh.get("like", scene.get("like", [])), "clipFrom": sh.get("clipFrom"), "clipSeconds": sh.get("clipSeconds")}
-            for i, sh in enumerate(shots, 1)]
+                 "characters": scene.get("characters", []), "like": scene.get("like", []),
+                 "of": scene.get("of"), "image": scene.get("of") or scene["id"], "view": scene.get("view"),
+                 "camera": None, "size": scene.get("size")}]  # the scene's own camera move
+    out = []
+    for i, sh in enumerate(shots, 1):
+        sid = f"{scene['id']}_{i}"
+        out.append({"id": sid, "visual": sh.get("visual", ""), "motion": sh.get("motion", ""),
+                    "characters": sh.get("characters", scene.get("characters", [])),
+                    "like": sh.get("like", scene.get("like", [])), "clipFrom": sh.get("clipFrom"),
+                    "clipSeconds": sh.get("clipSeconds"), "of": sh.get("of"), "image": sh.get("of") or sid,
+                    "view": sh.get("view"), "camera": sh.get("camera"), "size": sh.get("size", scene.get("size")),
+                    "animate": sh.get("animate")})
+    return out
+
+
+def shot_animated(story: dict, scene: dict, shot: dict) -> bool:
+    """Inside an animated scene a view of another picture, or a shot with "animate": false, stays a still."""
+    return scene_animated(story, scene) and not shot["of"] and shot.get("animate") is not False
+
+
+def own_pictures(story: dict) -> dict[str, dict]:
+    """Every picture that has to be drawn: shot id -> shot (views of other pictures are left out)."""
+    return {sh["id"]: sh for sc in story["scenes"] for sh in scene_shots(sc) if not sh["of"]}
+
+
+def story_chapters(story: dict) -> list[dict]:
+    """"chapters": [{"id": "c1", "from": "s01", ...}] with their scenes filled in; [] for a story without chapters."""
+    chapters = story.get("chapters") or []
+    ids = [sc["id"] for sc in story["scenes"]]
+    for c in chapters:
+        if c.get("from") not in ids:
+            die(f"chapter {c.get('id')!r}: \"from\" must be the id of its first scene, not {c.get('from')!r}")
+    starts = [ids.index(c["from"]) for c in chapters]
+    if chapters and (starts[0] != 0 or starts != sorted(set(starts))):
+        die("chapters must start at the first scene and follow the order of the scenes")
+    return [{**c, "scenes": story["scenes"][a:b]} for c, a, b in zip(chapters, starts, [*starts[1:], len(ids)])]
+
+
+def pick_ids(story: dict, only: str | None, chapter: str | None) -> set[str] | None:
+    """--only and --chapter as one set of scene/shot ids; None = everything."""
+    ids = set(only.split(",")) if only else set()
+    if chapter:
+        have = {c["id"]: c for c in story_chapters(story)}
+        for name in chapter.split(","):
+            if name not in have:
+                die(f"no chapter {name!r}; this story has {list(have) or 'none'}")
+            ids |= {sc["id"] for sc in have[name]["scenes"]}
+    return ids or None
 
 
 def parse_list(value: str | None, allowed: list[str], default: list[str]) -> list[str]:

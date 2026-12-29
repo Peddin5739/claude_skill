@@ -4,6 +4,8 @@ This repo produces animated Indian story videos (fables, mythology, life lessons
 9:16 and 16:9.
 
 - For any video or story request, use the `indian-story-video` skill (`.claude/skills/indian-story-video/SKILL.md`).
+- Episodes of The Vasistha Multiverse (Yoga Vasistha, anime look): use the `vasistha-multiverse` skill first; it builds on the one above.
+  `pipeline/qa.py STORY` must say "QA OK" before one of its videos is sent.
 - Run all commands from the repo root with the venv Python: `.venv/bin/python pipeline/<script>.py`.
 - `story.json` is the single source of truth. Never hand-edit generated files in `audio/`, `images/` or `out/`.
   Regenerate them with the scripts instead.
@@ -19,6 +21,8 @@ This repo produces animated Indian story videos (fables, mythology, life lessons
 - Telugu only, 9:16, about 60 seconds, unless asked for something else. Finish with a Telugu thumbnail.
 - A longer pasted script (over about 90 seconds) or "landscape": 16:9 in Telugu **and** Hindi, no English, thumbnails in
   both. Follow `.claude/skills/indian-story-video/references/landscape-workflow.md` step by step.
+- 10 minutes or longer: `.claude/skills/indian-story-video/references/long-workflow.md`. About $19 for 20 minutes, so quote it, wait for a
+  yes, and make chapter 1 as a sample first.
 - 16:9 for anything else on request: `"formats": ["landscape"]` (or both; both cost about twice one).
 - **Every picture must show what is being said at that moment.** Compare each picture with its line before paying for clips,
   and check the finished video with `pipeline/check.py frames` (every half second, free) before sending it.

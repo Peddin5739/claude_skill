@@ -19,7 +19,7 @@ const presentation = (name: TransitionName, i: number): TransitionPresentation<a
 };
 
 export const Story: React.FC<StoryProps> = (props) => {
-	const {scenes, moral, music, musicVolume, totalFrames, look, blackFrom} = props;
+	const {fps, scenes, moral, music, musicVolume, totalFrames, look, blackFrom, musicFrom, fadeIn = 0, fadeOut = 0} = props;
 	const frame = useCurrentFrame();
 	return (
 		<AbsoluteFill style={{backgroundColor: '#000'}}>
@@ -57,16 +57,30 @@ export const Story: React.FC<StoryProps> = (props) => {
 					}}
 				/>
 			) : null}
+			{fadeIn || fadeOut ? (
+				<AbsoluteFill
+					style={{
+						backgroundColor: '#000',
+						opacity: Math.max(
+							fadeIn ? interpolate(frame, [0, fadeIn], [1, 0], {extrapolateRight: 'clamp'}) : 0,
+							fadeOut ? interpolate(frame, [totalFrames - fadeOut - 2, totalFrames - 2], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0,
+						),
+					}}
+				/>
+			) : null}
 			{blackFrom && frame >= blackFrom ? <AbsoluteFill style={{backgroundColor: '#000'}} /> : null}
 			{music ? (
 				<Audio
 					src={staticFile(music)}
-					loop
+					loop={musicFrom === undefined}
+					trimBefore={musicFrom ? Math.round(musicFrom * fps) : undefined}
 					volume={(f) =>
-						interpolate(f, [0, 30, totalFrames - 45, totalFrames], [0, musicVolume, musicVolume, 0], {
-							extrapolateLeft: 'clamp',
-							extrapolateRight: 'clamp',
-						})
+						musicFrom === undefined
+							? interpolate(f, [0, 30, totalFrames - 45, totalFrames], [0, musicVolume, musicVolume, 0], {
+									extrapolateLeft: 'clamp',
+									extrapolateRight: 'clamp',
+								})
+							: musicVolume
 					}
 				/>
 			) : null}

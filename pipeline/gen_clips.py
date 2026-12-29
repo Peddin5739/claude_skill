@@ -5,7 +5,7 @@ tier "mixed": scenes with "animate": true get the same full animation, the rest 
 tier "motion-comic": scenes with "animate": true get subtle motion.
 Run gen_voice.py first: clip lengths are matched to the narration of each scene.
 
-python pipeline/gen_clips.py stories/<slug> [--format portrait,landscape] [--only s03,s05_2] [--force] [--dry-run]
+python pipeline/gen_clips.py stories/<slug> [--format portrait,landscape] [--only s03,s05_2] [--chapter c1] [--force] [--dry-run]
 
 Env: GEMINI_API_KEY
      CLIP_MODEL      default gemini-omni-1.2-flash (Gemini API, 3-15 s clips).
@@ -27,7 +27,7 @@ import re
 import time
 from pathlib import Path
 
-from common import (fixed_seconds, CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, scene_animated, scene_shots, speak_seconds,
+from common import (fixed_seconds, CLIP_USD, FORMATS, FULL_FRAME, NO_TEXT, die, load_story, parse_list, pick_ids, scene_animated, scene_shots, shot_animated, speak_seconds,
                     stop_on_daily_limit, story_dir, story_formats, story_langs, story_tier, style_text)
 
 CLIP_MODEL = os.environ.get("CLIP_MODEL") or os.environ.get("VEO_MODEL") or "gemini-omni-1.2-flash"
@@ -145,12 +145,14 @@ def clip_jobs(d: Path, s: dict, fmts: list[str], only: set | None = None, force:
             if not scene_animated(s, sc):
                 continue
             shots = scene_shots(sc)
-            sec = clip_seconds(scene_seconds(d, s, sc) / len(shots))
+            n_shots = len(shots)
+            sec = clip_seconds(scene_seconds(d, s, sc) / n_shots)
             slot = fixed_seconds(sc)
-            if slot and len(shots) == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
+            if slot and n_shots == 1 and slot >= scene_seconds(d, s, sc) - 0.8 and not USE_VEO:
                 sec = max(4, min(15, math.ceil(sc.get("clipSeconds") or slot)))  # fixed slot has no cuts to move: no headroom needed
-            elif sc.get("clipSeconds") and len(shots) == 1 and not USE_VEO:
+            elif sc.get("clipSeconds") and n_shots == 1 and not USE_VEO:
                 sec = max(4, min(15, math.ceil(sc["clipSeconds"])))
+            shots = [sh for sh in shots if shot_animated(s, sc, sh)]
             if sc.get("lines"):  # spoken on camera: one clip per language so the lips fit each voice
                 names = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil"}
                 shots = [{**sh, "image": sh["id"], "id": f"{sh['id']}_{l}",
@@ -171,6 +173,7 @@ def main() -> None:
     ap.add_argument("story")
     ap.add_argument("--format", default=None)
     ap.add_argument("--only", default=None, help="scene or shot ids")
+    ap.add_argument("--chapter", default=None, help="only these chapters")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="list clips and total seconds without calling Veo")
     a = ap.parse_args()
@@ -178,7 +181,7 @@ def main() -> None:
     d = story_dir(a.story)
     s = load_story(d)
     fmts = parse_list(a.format, list(FORMATS), story_formats(s))
-    only = set(a.only.split(",")) if a.only else None
+    only = pick_ids(s, a.only, a.chapter)
     cinematic = story_tier(s) in ("cinematic", "mixed")  # full acting, not subtle motion
     style = style_text(s)
 

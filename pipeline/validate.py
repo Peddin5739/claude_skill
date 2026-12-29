@@ -2,15 +2,56 @@
 import argparse
 import re
 
-from common import FORMATS, LANGS, STYLES, TIERS, load_story, scene_animated, scene_shots, story_dir, story_langs, story_tier
+from common import (FORMATS, LANGS, STYLES, TIERS, load_story, own_pictures, scene_animated, scene_shots, shot_animated, story_chapters, story_dir,
+                    story_langs, story_tier)
 
 CAMERAS = {"zoom-in", "zoom-out", "pan-left", "pan-right", "pan-up", "pan-down",
            "push-in-left", "push-in-right", "static"}
-EFFECTS = {"none", "fireflies", "petals", "dust", "rain", "mist", "diya", "divine", "embers", "water"}
+EFFECTS = {"none", "fireflies", "petals", "dust", "rain", "mist", "diya", "divine", "embers", "water", "smoke", "light"}
 TRANSITIONS = {"fade", "slide", "wipe", "flip", "none"}
 CAPTION_POS = {"bottom", "middle", "top"}
 SCRIPT_RANGES = {"hi": r"[\u0900-\u097F]", "te": r"[\u0C00-\u0C7F]", "ta": r"[\u0B80-\u0BFF]"}
 WORDS_PER_SEC_EN = 2.6
+
+
+def long_story(d, s: dict, chapters: list[dict]) -> list[str]:
+    """What keeps people watching a long video made mostly of pictures (references/long-workflow.md)."""
+    from gen_clips import scene_seconds
+    out, now, last_clip, first30, used = [], 0.0, 0.0, 0.0, {}
+    if not s.get("living"):
+        out.append('"living": true is missing - the pictures would only zoom, without depth')
+    for i, c in enumerate(chapters):
+        start, clips = now, 0
+        for sc in c["scenes"]:
+            shots = scene_shots(sc)
+            sec = scene_seconds(d, s, sc)
+            sec = max(sec, max(sc["seconds"].values()) if isinstance(sc.get("seconds"), dict) else sc.get("seconds") or 0)
+            each = sec / len(shots)
+            if each > 6.5 and not all(shot_animated(s, sc, sh) for sh in shots):
+                out.append(f"{sc['id']}: one picture stays {each:.0f} s - add a shot with \"of\" and \"view\" (free), at most about 5 s each")
+            for sh in shots:
+                used[sh["image"]] = used.get(sh["image"], 0) + 1
+                if shot_animated(s, sc, sh):
+                    clips += 1
+                    if now - last_clip > 90:
+                        out.append(f"{sh['id']}: {now - last_clip:.0f} s without a moving clip before it - at most about 90")
+                    last_clip = now + each
+                    first30 += max(0.0, min(30.0, now + each) - now)
+                now += each
+        length = now - start
+        if not clips:
+            out.append(f"chapter {c['id']}: no moving clip - animate its turning point")
+        if length > 330:
+            out.append(f"chapter {c['id']}: {length / 60:.1f} min is long - split it, 2 to 5 min each")
+        print(f"Chapter {c['id']}: {int(start // 60)}:{start % 60:02.0f} to {int(now // 60)}:{now % 60:02.0f}, {len(c['scenes'])} scenes, {clips} clips")
+    if now - last_clip > 90:
+        out.append(f"the last {now - last_clip:.0f} s have no moving clip - animate the ending")
+    if first30 < 12:
+        out.append(f"only {first30:.0f} s of the first 30 s are moving clips - at least 12, viewers decide there")
+    often = sorted((k for k, n in used.items() if n > 3), key=lambda k: -used[k])
+    if often:
+        out.append(f"shown more than 3 times: {', '.join(f'{k} ({used[k]}x)' for k in often[:8])}")
+    return out
 
 
 def main() -> None:
@@ -58,6 +99,7 @@ def main() -> None:
     if not scenes:
         errors.append("no scenes")
     seen, en_words, n_clips = set(), 0, 0
+    drawn, shown = own_pictures(s) if scenes else {}, []
     for sc in scenes:
         sid = sc.get("id", "?")
         if sid in seen:
@@ -70,15 +112,28 @@ def main() -> None:
         if len(shots) > 4:
             warnings.append(f"{sid}: {len(shots)} shots - more than 4 cuts in one scene feels frantic")
         for sh in shots:
-            if not sh["visual"].strip():
+            if sh["of"]:
+                if sh["of"] not in drawn:
+                    errors.append(f"{sh['id']}: \"of\" must name a shot with its own picture, not {sh['of']!r}")
+                elif not sh["view"] and sh["of"] in shown[-3:]:
+                    warnings.append(f"{sh['id']}: same picture as just before - give it a \"view\" (another part of it)")
+            elif not sh["visual"].strip():
                 errors.append(f"{sh['id']}: visual is empty")
+            v = sh["view"] or {}
+            if v and not (1 <= float(v.get("zoom", 1.5)) <= 4 and all(0 <= float(v.get(k, 50)) <= 100 for k in "xy")):
+                errors.append(f"{sh['id']}: view needs x and y in % (0-100) and zoom 1-4")
+            elif v and float(v.get("zoom", 1.5)) > (2.9 if str(drawn.get(sh["image"], {}).get("size")).upper() == "4K" else 2.0):
+                warnings.append(f"{sh['id']}: zoom {v.get('zoom')} looks soft - at most 2, or \"size\": \"4K\" on {sh['image']} and at most 2.9")
+            if sh["camera"] and sh["camera"] not in CAMERAS:
+                errors.append(f"{sh['id']}: camera must be one of {sorted(CAMERAS)}")
+            shown.append(sh["image"])
             for cid in sh["characters"]:
                 if cid not in char_ids:
                     errors.append(f"{sh['id']}: unknown character {cid!r}")
-            if scene_animated(s, sc) and not sh["motion"].strip():
+            if shot_animated(s, sc, sh) and not sh["motion"].strip():
                 warnings.append(f"{sh['id']}: animated but no motion prompt (action + camera move)")
         if scene_animated(s, sc):
-            n_clips += len(shots)
+            n_clips += sum(shot_animated(s, sc, sh) for sh in shots)
         if sc.get("camera", "zoom-in") not in CAMERAS:
             errors.append(f"{sid}: camera must be one of {sorted(CAMERAS)}")
         if sc.get("effect", "none") not in EFFECTS:
@@ -102,6 +157,9 @@ def main() -> None:
         errors.append('tier mixed: mark the key scenes with "animate": true')
     elif story_tier(s) == "mixed" and moving > len(scenes) / 2:
         warnings.append(f"tier mixed: {moving} of {len(scenes)} scenes are animated - over half loses most of the saving")
+
+    if s.get("chapters") and not errors:
+        warnings += long_story(d, s, story_chapters(s))
 
     est = en_words / WORDS_PER_SEC_EN
     if s.get("series"):

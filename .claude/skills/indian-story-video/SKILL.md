@@ -28,6 +28,7 @@ write story.json for the user's story, call `create_story_video`, then `video_st
 | 3. Validate | `python pipeline/validate.py stories/<slug>` | errors / warnings |
 | 4. Images | `python pipeline/gen_images.py stories/<slug>` | `characters/*.png`, `images/<format>/<shot>.png` |
 | 5. Voice | `python pipeline/gen_voice.py stories/<slug>` | `audio/<lang>/*.mp3` + word timings |
+| 5b. Depth (free) | `python pipeline/depth.py stories/<slug>` with `"living": true` | `depth/<format>/<shot>.png`: people stand out, the camera moves past them |
 | 6. Motion (paid) | `python pipeline/gen_clips.py stories/<slug>` (`--dry-run` first) | `clips/<format>/<shot>.mp4` |
 | 7. Preview | `python pipeline/render.py stories/<slug> --preview --lang en --format portrait` | Remotion Studio |
 | 8. Render | `python pipeline/render.py stories/<slug>` | `out/<slug>_<lang>_<format>.mp4` (one per language) |
@@ -44,6 +45,9 @@ landscape, and keeping an episode inside its budget.
 **Longer landscape story in Telugu and Hindi** (YouTube, pasted scripts): follow
 [references/landscape-workflow.md](references/landscape-workflow.md): settings, cast voices, picture-to-line table, checks.
 
+**Long story, 10 to 25 minutes, cheap:** follow [references/long-workflow.md](references/long-workflow.md): chapters, two or three
+shots cut from each picture, living pictures with depth, half-price batches, clips only at the big moments, sample first.
+
 **Formats:** `"formats": ["portrait"]` = 9:16 (1080x1920), `["landscape"]` = 16:9 (1920x1080), or both. Every script
 uses the story's formats unless `--format` says otherwise. Each format needs its own pictures and clips: both
 together cost about twice one.
@@ -51,7 +55,7 @@ together cost about twice one.
 The title is overlaid on scene 1 (no separate title card — better retention on Shorts).
 
 `/indian-story-video all <idea>` = do steps 1-8 end to end. Other arguments run one step.
-Every script supports `--help`; most accept `--only s03` (one scene) and `--force` (regenerate).
+Every script supports `--help`; most accept `--only s03` (one scene), `--chapter c1` and `--force` (regenerate).
 
 ## AUTOMATED mode (`./auto.sh "story"` or a prompt that says AUTOMATED)
 
@@ -166,13 +170,15 @@ Follow [references/shorts-workflow.md](references/shorts-workflow.md). Extra too
 | `pipeline/sfx_kit.py` (`Bed`) | build an original background sound for the story |
 | `python pipeline/check.py video stories/<slug>` | frame sheet and transcript of the finished video |
 | `python pipeline/check.py frames stories/<slug> --lang te` | free: the finished video every half second, plus the list of lines to compare |
+| `python pipeline/check.py board stories/<slug>` | free: every picture as the video will cut it, before paying for clips |
 | `python pipeline/check.py lips stories/<slug> s03 --lang te` | free: talking mouths every 0.16 s with a bar when the voice speaks |
 | `python pipeline/thumbnail.py stories/<slug> --scene s01 --top ... --bottom ...` | free thumbnail with Telugu text |
 | `python pipeline/cost.py stories/<slug>` | price before paying; fails when over `budgetUsd` |
 | `python pipeline/audition.py --name <role> ...` | the same line in several voices, on one page to listen to |
 | `python pipeline/series.py new\|episode\|status ...` | series bible, next episode, overview |
 
-`sync.py` and `thumbnail.py` work on portrait unless given `--format landscape`; `check.py` uses the story's own format.
+`thumbnail.py` works on portrait unless given `--format landscape`; `sync.py` and `check.py` use the story's own format
+(portrait when it has both).
 
 ## Quality checklist (verify before saying "done")
 
@@ -192,6 +198,9 @@ Follow [references/shorts-workflow.md](references/shorts-workflow.md). Extra too
 |---------|-----|
 | `npx remotion` missing | `bash setup.sh` |
 | Render stops with "No frame found at position" | Run the same render again; the clip is usually fine |
+| "depth model missing" | `python pipeline/depth.py --setup` (99 MB, once, free) |
+| "a picture batch is already ordered" | Run `gen_images.py` again without `--now`: it collects the pictures that are already paid |
+| Pictures with depth render black or stop | `RENDER_GL=swangle` in front of the command: slower, needs no graphics chip |
 | Short over 60s | Shorten narration; render.py warns with per-scene seconds |
 | Indic captions show boxes | Fonts load from Google Fonts at render time — needs internet |
 | Edge TTS 403 / timeout | Retry; upgrade `pip install -U edge-tts` |

@@ -12,6 +12,8 @@ fi
 .venv/bin/pip install --quiet --upgrade pip
 .venv/bin/pip install --quiet -r requirements.txt
 
+.venv/bin/python pipeline/depth.py --setup   # depth model for living pictures, 99 MB, once
+
 (cd engine && npm install --no-fund --no-audit)
 
 echo

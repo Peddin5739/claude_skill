@@ -3,7 +3,10 @@
 A voice written as "gemini:<Name>" (e.g. "gemini:Algenib") uses the paid, more expressive Gemini TTS instead;
 story.json "voiceStyle" (or a scene's own "voiceStyle") sets how it acts. Raw takes are kept in build/voice_raw.
 
-python pipeline/gen_voice.py stories/<slug> [--lang en,hi,te,ta] [--only s01] [--force]
+python pipeline/gen_voice.py stories/<slug> [--lang en,hi,te,ta] [--only s01] [--chapter c1] [--force]
+
+"voiceTake": 300 in story.json records neighbouring lines of one voice and one direction together, up to 300 letters
+(takes.py): about half as many recordings, because Google allows 100 a day and a 20 minute story has about 170 lines.
 """
 from __future__ import annotations
 
@@ -24,7 +27,8 @@ from pathlib import Path
 import edge_tts
 from mutagen.mp3 import MP3
 
-from common import fixed_seconds, DEFAULT_VOICES, ENGINE_DIR, LANGS, load_story, parse_list, stop_on_daily_limit, story_dir, story_langs, write_json
+import takes
+from common import fixed_seconds, DEFAULT_VOICES, ENGINE_DIR, LANGS, load_story, parse_list, pick_ids, stop_on_daily_limit, story_dir, story_langs, write_json
 
 TICKS = 10_000_000  # edge-tts offsets are in 100 ns units
 
@@ -303,21 +307,44 @@ def behind_glass(pcm: array.array, sr: int) -> array.array:
     return array.array("h", (int(max(-32767, min(32767, x * gain))) for x in wet))
 
 
+def raw_file(d: Path, label: str, text: str, voice: str, style: str) -> tuple[Path, str]:
+    """Where the untouched recording of a line is kept; the name changes with the words, the voice and the direction."""
+    key = hashlib.sha1(f"{GEMINI_TTS}|{text}|{voice}|{style}".encode()).hexdigest()[:12]
+    return d / "build" / "voice_raw" / f"{label.replace('/', '_')}_{key}.wav", key
+
+
+async def record(text: str, voice: str, style: str, raw: Path, label: str) -> None:
+    for attempt in range(4):
+        try:
+            return await asyncio.to_thread(gemini_raw, text, voice, style, raw)
+        except Exception as e:
+            if attempt == 3 or any(k in str(e) for k in ("per day", "PerDay", "credits", "INVALID_ARGUMENT")):
+                raise SystemExit(f"TTS failed for {label}: {str(e)[:400]}")
+            await asyncio.sleep(15 * (attempt + 1))
+
+
+async def take_job(sem, lines: list[dict], d: Path) -> None:
+    """Several lines in one recording, cut into one raw file per line. Lines without a certain cut are recorded alone later."""
+    label = f"{lines[0]['label']}-{lines[-1]['label'].split('/')[-1]}"
+    whole, _ = raw_file(d, f"take_{label}", "|".join(x["text"] for x in lines), lines[0]["voice"], lines[0]["style"])
+    async with sem:
+        if not whole.exists() or any(x["force"] for x in lines):
+            await record(" <long pause> ".join(x["text"] for x in lines), lines[0]["voice"], lines[0]["style"], whole, label)
+    pcm, sr = takes.read(whole)
+    pieces = takes.split(pcm, sr, [x["text"] for x in lines])
+    for x, piece in zip(lines, pieces):
+        if piece is not None:
+            takes.save(piece, sr, x["raw"])
+    alone = [x["label"] for x, piece in zip(lines, pieces) if piece is None]
+    print(f"  take {label}: {len(lines)} lines in one recording" + (f"; recorded alone, cut not certain: {', '.join(alone)}" if alone else ""), flush=True)
+
+
 async def gemini_job(sem, text, voice, style, d: Path, base: Path, force: bool, label: str, slot: float,
                      lead: float = 0, effect: str = "", pause: float | None = None, parts_at: list | None = None) -> None:
-    raw_key = hashlib.sha1(f"{GEMINI_TTS}|{text}|{voice}|{style}".encode()).hexdigest()[:12]
-    raw = d / "build" / "voice_raw" / f"{label.replace('/', '_')}_{raw_key}.wav"
+    raw, raw_key = raw_file(d, label, text, voice, style)
     async with sem:
-        for attempt in range(4):
-            if raw.exists() and not force:
-                break
-            try:
-                await asyncio.to_thread(gemini_raw, text, voice, style, raw)
-                break
-            except Exception as e:
-                if attempt == 3 or any(k in str(e) for k in ("per day", "PerDay", "credits", "INVALID_ARGUMENT")):
-                    raise SystemExit(f"TTS failed for {label}: {str(e)[:400]}")
-                await asyncio.sleep(15 * (attempt + 1))
+        if force or not raw.exists():
+            await record(text, voice, style, raw, label)
         mp3 = base.with_suffix(".mp3")
         words, tempo = await asyncio.to_thread(
             fit_gemini, text if pause is None else PAUSE.sub(f"[{pause}s]", text), raw, mp3, slot, effect, parts_at)
@@ -388,21 +415,48 @@ def style_for(style, lang: str) -> str:
     return style.get(lang, "") if isinstance(style, dict) else style
 
 
+def finished(d: Path, lang: str, sc: dict) -> bool:
+    """"ready": true = a scene copied from another video (a series' fixed ending): its recording is never made or fitted again."""
+    return bool(sc.get("ready")) and (d / "audio" / lang / f"{sc['id']}.mp3").exists() and (d / "audio" / lang / f"{sc['id']}.json").exists()
+
+
 async def run(a) -> None:
     d = story_dir(a.story)
     s = load_story(d)
     langs = parse_list(a.lang, LANGS, story_langs(s))
-    only = set(a.only.split(",")) if a.only else None
+    only = pick_ids(s, a.only, a.chapter)
     rate, pitch = s.get("voiceRate", "+0%"), s.get("voicePitch", "+0Hz")
     sem = asyncio.Semaphore(2)
     tasks = []
+    letters = int(s.get("voiceTake") or 0)
+    if letters:
+        together = []
+        for lang in langs:
+            lines = []
+            for n, sc in enumerate(s["scenes"]):
+                text = ((sc.get("narration") or {}).get(lang) or "").strip()
+                v = (sc["voice"] if sc.get("speaker") and sc.get("voice") else s.get("voices", {}).get(lang) or DEFAULT_VOICES[lang])
+                if (only and sc["id"] not in only) or finished(d, lang, sc) or not text or sc.get("speech") or PAUSE.search(text) or not v.startswith("gemini:"):
+                    continue
+                x = {"n": n, "label": f"{lang}/{sc['id']}", "text": text, "voice": v.split(":", 1)[1], "force": a.force,
+                     "style": style_for(sc.get("voiceStyle", s.get("voiceStyle", "")), lang)}
+                x["raw"], _ = raw_file(d, x["label"], text, x["voice"], x["style"])
+                if a.force:
+                    x["raw"].unlink(missing_ok=True)
+                if not x["raw"].exists():
+                    lines.append(x)
+            together += [g for g in takes.group(lines, letters) if len(g) > 1]
+        fresh = {x["label"] for g in together for x in g}
+        await asyncio.gather(*(take_job(sem, g, d) for g in together))
+    else:
+        fresh = set()
     for lang in langs:
         voice = s.get("voices", {}).get(lang) or DEFAULT_VOICES[lang]
         out = d / "audio" / lang
         gem = voice.split(":", 1)[1] if voice.startswith("gemini:") else None
         style = s.get("voiceStyle", "")
         for sc in s["scenes"]:
-            if only and sc["id"] not in only:
+            if (only and sc["id"] not in only) or finished(d, lang, sc):
                 continue
             text = ((sc.get("narration") or {}).get(lang) or "").strip()
             if not text:  # no words in this scene
@@ -421,7 +475,8 @@ async def run(a) -> None:
             # a cast member's line ("speaker") is in that character's voice even without a lip window
             v = sc["voice"] if sc.get("speaker") and sc.get("voice") else voice
             if v.startswith("gemini:"):
-                tasks.append(gemini_job(sem, text, v.split(":", 1)[1], style_for(sc.get("voiceStyle", style), lang), d, out / sc["id"], a.force,
+                tasks.append(gemini_job(sem, text, v.split(":", 1)[1], style_for(sc.get("voiceStyle", style), lang), d, out / sc["id"],
+                                        a.force and f"{lang}/{sc['id']}" not in fresh,
                                         f"{lang}/{sc['id']}", fixed_seconds(sc, lang)))
                 continue
             tasks.append(job(sem, text, v, rate, pitch, out / sc["id"], a.force, f"{lang}/{sc['id']}",
@@ -443,6 +498,7 @@ def main() -> None:
     ap.add_argument("story")
     ap.add_argument("--lang", default=None, help="comma-separated (default: story languages)")
     ap.add_argument("--only", default=None, help="comma-separated scene ids")
+    ap.add_argument("--chapter", default=None, help="only these chapters")
     ap.add_argument("--force", action="store_true")
     stop_on_daily_limit()
     asyncio.run(run(ap.parse_args()))

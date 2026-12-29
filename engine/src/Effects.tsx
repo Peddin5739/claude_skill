@@ -211,7 +211,9 @@ export const Effects: React.FC<{effect: Effect}> = ({effect}) => {
 		case 'petals': return <Petals />;
 		case 'dust': return <Dust />;
 		case 'rain': return <Rain />;
-		case 'mist': return <Mist />;
+		case 'mist':
+		case 'smoke': return <Mist />; // with a depth map Living.tsx draws these instead
+		case 'light': return <Dust />;
 		case 'diya': return <Diya />;
 		case 'divine': return <Divine />;
 		case 'embers': return <Embers />;

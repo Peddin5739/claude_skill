@@ -20,7 +20,9 @@ export type Effect =
 	| 'diya'
 	| 'divine'
 	| 'embers'
-	| 'water';
+	| 'water'
+	| 'smoke'
+	| 'light';
 export type TransitionName = 'fade' | 'slide' | 'wipe' | 'flip' | 'none';
 export type CaptionPosition = 'bottom' | 'middle' | 'top';
 
@@ -37,7 +39,17 @@ export type ShotProps = {
 	/** seconds skipped at the start of the clip */
 	clipFrom?: number;
 	durationInFrames: number;
+	/** part of the picture that fills the frame: centre in % and zoom (1 = the whole picture) */
+	view?: View | null;
+	/** camera move of this shot; empty = the scene's */
+	camera?: Camera | null;
+	/** grey map, white = near: the picture is drawn with depth (Living.tsx) */
+	depth?: string | null;
+	/** depth (0-1) that stays put while the camera moves */
+	focus?: number;
 };
+
+export type View = {x: number; y: number; zoom: number};
 
 /** On-screen text of one scene. "note" = handwriting for letters and paper notes. Lines split on \n. */
 export type ScreenText = {
@@ -52,6 +64,8 @@ export type ScreenText = {
 	rotate: number;
 	/** 1 = normal size, 2 = twice as big */
 	size?: number;
+	/** the words as a finished transparent picture, as large as the video (titles.py); text is then not drawn */
+	image?: string | null;
 	/** seconds after the scene starts when the text is gone; empty = stays */
 	until?: number;
 };
@@ -96,6 +110,13 @@ export type StoryProps = {
 	blackFrom?: number;
 	music: string | null;
 	musicVolume: number;
+	/** seconds of the music file skipped at the start: one long track under a video made of chapters */
+	musicFrom?: number;
+	/** this file is chapter 2, 3, ...: no title on its first scene */
+	laterChapter?: boolean;
+	/** frames of black at the start and end of a chapter */
+	fadeIn?: number;
+	fadeOut?: number;
 	scenes: SceneProps[];
 	moral: MoralProps;
 	totalFrames: number;

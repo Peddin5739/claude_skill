@@ -87,6 +87,10 @@ Procedural overlays rendered in Remotion (free, no API):
 | `divine` | Rotating light rays + glow — gods appearing, enlightenment |
 | `embers` | Rising sparks — war, anger, fire |
 | `water` | Shimmering ripple light — rivers, ponds |
+| `smoke` | Slow rising smoke — fire, ash, battle |
+| `light` | Sun rays from the top left — morning, temples |
+
+With `"living": true` pictures have depth: `mist`, `smoke`, `rain` and `light` then lie behind the people, not over them.
 
 ## Transitions (`scenes[].transition`, into the NEXT scene)
 

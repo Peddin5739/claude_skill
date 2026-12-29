@@ -12,6 +12,7 @@ engine/build/
 stories/*/images/
 stories/*/characters/
 stories/*/clips/
+stories/*/depth/
 stories/*/audio/
 stories/*/out/
 stories/*/build/
@@ -20,6 +21,7 @@ stories/*/music/
 stories/*/*.wav
 series/*/characters/
 voice-lab/
+models/
 
 # Secrets
 .env

@@ -21,7 +21,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from common import ENGINE_DIR, story_dir
+from common import ENGINE_DIR, load_story, story_dir, story_formats
 from gen_voice import ffmpeg_cmd
 
 
@@ -79,14 +79,14 @@ def main() -> None:
         p = sub.add_parser(name)
         p.add_argument("story")
         p.add_argument("shots", nargs="+")
-        p.add_argument("--format", default="portrait")
+        p.add_argument("--format", default=None, help="default: portrait when the story has it, otherwise its own format")
         p.add_argument("--out")
         if name == "frames":
             p.add_argument("--at", required=True, help="comma-separated seconds")
     p = sub.add_parser("times")
     p.add_argument("story")
     p.add_argument("--lang", default="te")
-    p.add_argument("--format", default="portrait")
+    p.add_argument("--format", default=None, help="default: portrait when the story has it, otherwise its own format")
     a = ap.parse_args()
 
     if a.cmd == "speech":
@@ -94,15 +94,14 @@ def main() -> None:
             print(Path(f).name, speech_spans(Path(f)))
         return
     d = story_dir(a.story)
+    s = load_story(d)
+    a.format = a.format or ("portrait" if "portrait" in story_formats(s) else story_formats(s)[0])
     if a.cmd == "times":
-        from render import build
-        from common import load_story
-        props, _ = build(d, load_story(d), a.lang, a.format, False, None)
-        t = 0.0
-        for s in props["scenes"]:
-            print(f"{s['id']}  starts {t:6.2f}  length {s['durationInFrames'] / props['fps']:5.2f}  clip {s['shots'][0]['clipDuration']:.2f}")
-            t += (s["durationInFrames"] - s["transitionFrames"]) / props["fps"]
-        print(f"total {t:.2f}")
+        from render import timeline
+        spans = timeline(d, s, a.lang, a.format)
+        for start, end, sc in spans:
+            print(f"{sc['id']}  starts {start:6.2f}  length {end - start:5.2f}  clip {sc['shots'][0]['clipDuration']:.2f}")
+        print(f"total {spans[-1][1]:.2f}")
         return
     rows = []
     for shot in a.shots:

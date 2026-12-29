@@ -1,0 +1,49 @@
+{
+  "name": "vasistha-multiverse",
+  "style": "High-budget 2D painted anime cinema look, clearly drawn and never photorealistic: crisp fine thin linework instead of heavy black outlines, cel-shaded faces with soft gradient shadows and large expressive eyes, richly hand-painted backgrounds with visible brushwork and glowing light, dramatic volumetric lighting, rich atmospheric depth, subtle animation-film grain, original character designs, ancient India, no modern clothing or objects, no extra limbs",
+  "tier": "mixed",
+  "languages": [
+    "te",
+    "hi"
+  ],
+  "formats": [
+    "landscape"
+  ],
+  "living": true,
+  "batchImages": true,
+  "voiceTake": 300,
+  "fps": 30,
+  "accent": "#F5C04A",
+  "titleStyle": "gold",
+  "thumbnail": {
+    "title": "THE VASISTHA MULTIVERSE",
+    "landscape": "thumbnail_landscape.png",
+    "topX": 53.5
+  },
+  "endPad": 2,
+  "endFade": 1,
+  "budgetUsd": 3.5,
+  "voices": {
+    "te": "gemini:Algenib",
+    "hi": "gemini:Algenib",
+    "en": "gemini:Algenib",
+    "ta": "gemini:Algenib"
+  },
+  "voiceStyle": "master storyteller of ancient cosmic tales, warm resonant deep male voice, human-paced and gripping, short pauses, natural native speech, not an announcer",
+  "characters": [
+    {
+      "id": "rama",
+      "description": "Young Prince Rama, luminous sky-blue skin, on his forehead a tall U-shaped tilak of two white upright lines meeting in a V between the brows, a red teardrop inside it and a tiny gold dot below; a teenage boy of 16, youthful soft oval face with smooth cheeks and a slender neck, lean slim athletic build, blue skin on face, chest, arms, hands and feet, expressive dark brown eyes, wavy shoulder-length black hair tied partly back with a simple gold band, clean-shaven, minimalist cream and muted-gold dhoti and angavastram, simple rudraksha bracelet on the right wrist, no crown, calm divine presence, contemplative and questioning",
+      "voice": "gemini:Achird",
+      "voiceStyle": "a prince of sixteen, clear sincere young male voice, thoughtful and curious, natural everyday speech",
+      "mark": "sky-blue skin and a U-shaped white tilak with a red teardrop inside and a tiny gold dot below"
+    },
+    {
+      "id": "vasistha",
+      "description": "Sage Vasistha, three crisp horizontal white vibhuti ash lines across his forehead, no red dot and no other mark; tall serene ancient rishi, weathered bronze skin, kind serene face, dark brown eyes with clearly visible dark pupils and a small warm light in them, long full white moustache and beard that cover the mouth, silver-white matted hair tied in a high jata topknot, simple saffron-ochre and unbleached cotton drapes, white sacred thread across the chest, subtle warm golden rim light",
+      "voice": "gemini:Orus",
+      "voiceStyle": "a very old serene sage, deep calm resonant male voice, kind and completely certain, natural everyday speech",
+      "mark": "three horizontal white vibhuti ash lines on the forehead, no red dot"
+    }
+  ]
+}

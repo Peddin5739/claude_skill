@@ -64,7 +64,7 @@ title, the scenes and guest characters (people who appear in this episode only).
 
 - Set `"formats"` in `series.json`; one episode can differ with its own `"formats"` (a long 16:9 special).
 - Every script takes the formats from there. `make_video.py` renders all of them; `thumbnail.py`, `check.py video`
-  and `sync.py` need `--format landscape` for the wide version.
+  and, when a story has both formats, `sync.py` need `--format landscape` for the wide version.
 - Pictures and clips are made per format, so both formats cost about twice one. With both, the landscape picture is
   redrawn from the portrait one, so the two versions show the same moment.
 - Cheapest: one format per episode. Offer both only when the owner asks, and quote `cost.py` first.

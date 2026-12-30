@@ -77,6 +77,7 @@ def main() -> None:
 
     unit = min(w, h)
     rows = [(a.top, .11, .15), (a.middle, .67 if a.reel else .73, .115), (a.bottom, .785 if a.reel else .865, .17)]
+    titles.choose(story)
     if story.get("titleStyle") == "gold":  # the same metallic letters as in the video
         bad = titles.misspelled(" ".join(r[0] for r in rows))
         if bad:

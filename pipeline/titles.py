@@ -21,10 +21,18 @@ from common import FORMATS, ROOT, die, load_story, story_dir, story_formats, sto
 
 FONTS = {"te": ("NotoSerifTelugu-Bold", "Noto Serif Telugu:wght@700"), "hi": ("NotoSerifDevanagari-Bold", "Noto Serif Devanagari:wght@700"),
          "ta": ("NotoSerifTamil-Bold", "Noto Serif Tamil:wght@700"), "en": ("NotoSerifDisplay-Bold", "Noto Serif Display:wght@700")}
+SANS = {k: (n.replace("NotoSerifDisplay", "NotoSans").replace("NotoSerif", "NotoSans"), w.replace("Noto Serif Display", "Noto Sans").replace("Noto Serif", "Noto Sans"))
+        for k, (n, w) in FONTS.items()}  # "titleFont": "sans" in story.json
+SERIF = dict(FONTS)
 INDIC = re.compile(r"[\u0900-\u0d7f\u200c\u200d]+")
 GOLD = [(0, (255, 246, 206)), (.3, (247, 212, 118)), (.5, (214, 158, 52)), (.56, (255, 236, 168)), (.78, (226, 172, 68)), (1, (142, 92, 26))]
 # words that were read wrongly once, or that one wrong stroke turns into another word: wrong -> right
 WRONG = {"నిమిప": "నిమిష", "పేర్ ": "షేర్ ", "పేర్ చేయ": "షేర్ చేయ", "వసిప్ఠ": "వసిష్ఠ", "వశిష్ట": "వసిష్ఠ", "సబ్స్క్రై": "సబ్‌స్క్రై"}
+
+
+def choose(story: dict) -> None:
+    """The letters this story uses: Noto Serif, or Noto Sans with "titleFont": "sans"."""
+    FONTS.update(SANS if story.get("titleFont") == "sans" else SERIF)
 
 
 def font(lang: str, size: int) -> ImageFont.FreeTypeFont:
@@ -137,6 +145,7 @@ def main() -> None:
     a = ap.parse_args()
     d = story_dir(a.story)
     s = load_story(d)
+    choose(s)
     fmt = story_formats(s)[0]
     for lang in a.lang.split(",") if a.lang else story_langs(s):
         made = [d / p for sc in s["scenes"] if (p := draw(d, sc, lang, fmt))]

@@ -62,6 +62,7 @@ being said. `"like": ["s14"]` on a scene or shot copies the place and objects of
 | `batchImages` | story | `true`: pictures at half price, ready in minutes to hours |
 | `voiceTake` | story | `300`: lines with one voice and direction are recorded together, up to so many letters |
 | `titleStyle` | story | `"gold"`: the words of `text` and of the thumbnail in metallic gold Noto Serif (`titles.py`), letters shaped correctly |
+| `titleFont` | story | `"sans"`: the gold words in Noto Sans (Telugu, Devanagari, Tamil, Latin) instead of Noto Serif |
 | `endPad`, `endFade` | story | seconds of picture after the last word (`2`), seconds of fade to black and silence at the very end (`1`) |
 | `mark` | character | forehead mark in a few words; stands in front of every picture prompt with this character, tested by `qa.py` |
 | `chapters` | story | `[{"id": "c1", "from": "a01", "music": "music/c1.mp3", "musicVolume": 0.2}]`: `from` = first scene; rendered separately, joined, short fade to black between |
@@ -101,6 +102,7 @@ Scene level:
 | `seconds` | minimum scene length, so an action can finish after the voice |
 | `clipSeconds` | force the length of the AI clip |
 | `clipFrom` | start the clip this many seconds in (skips a slow beginning); one number or `{"te": 0.4, "hi": 0.2}`; also allowed on one shot |
+| `dubTail` | with `dub`: seconds kept after the last word (e.g. 0.3); without it the scene lasts 1.5 s longer than the line |
 | `lips` | when the mouth is really seen speaking in the clip, for `dub.py`: `{"hi": [[0.54, 1.36], [1.74, 2.66]]}`. After a `fade` into a talking scene the voice starts one fade (0.4 s) later than the clip: let the clip wait as long at its start, or cut hard, then check with `check.py lips` |
 | `ready` | `true`: this scene came finished from another video (a series' ending): `gen_voice.py` leaves its recording alone |
 | `lines` | on-camera line per language in Latin letters: one clip per language, so the lips fit both (`{language}` and `{line}` in `motion`; `{end}` = the second in `lineEnd`: {"te": 4.2, "hi": 4.1} at which the line is over). Write "spoken exactly once, nothing else is said", or the model repeats or adds words |

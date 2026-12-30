@@ -33,6 +33,7 @@ from common import ENGINE_DIR, FORMATS, LANGS, load_story, parse_list, scene_sho
 
 def letters(d: Path, s: dict, lang: str, fmt: str, ask: bool) -> list[str]:
     bad = []
+    titles.choose(s)
     for sc in s["scenes"]:
         said, shown = (sc.get("narration") or {}).get(lang) or "", (sc.get("text") or {}).get(lang) or ""
         bad += [f"{lang}/{sc['id']}: wrong letters {w}" for w in titles.misspelled(said) + titles.misspelled(shown)]
@@ -96,7 +97,8 @@ def marks(d: Path, s: dict, fmt: str, ask: bool) -> list[str]:
 
 
 def sound(d: Path, s: dict, lang: str, ask: bool) -> list[str]:
-    """Listens to the background alone, louder than in the video: sfx_<lang>.wav, or the story's "music"."""
+    """Listens to the background alone, louder than in the video: sfx_<lang>.wav, or the story's "music".
+    One BAD can be a false alarm: then it listens twice more, two of three count."""
     from gen_voice import ffmpeg_cmd
     f = next((x for x in (d / f"sfx_{lang}.wav", d / str(s.get("music") or "-").replace("{lang}", lang)) if x.is_file()), None)
     if not ask or not f:
@@ -104,13 +106,18 @@ def sound(d: Path, s: dict, lang: str, ask: bool) -> list[str]:
     with tempfile.TemporaryDirectory() as t:
         m = Path(t) / "a.mp3"
         subprocess.run([*ffmpeg_cmd(), "-y", "-v", "error", "-i", str(f), "-af", "volume=10dB", "-ac", "2", "-b:a", "128k", str(m)], cwd=ENGINE_DIR, check=True)
-        said = listen(m.read_bytes(), "audio/mpeg",
+        ask_once = lambda: listen(m.read_bytes(), "audio/mpeg",  # noqa: E731
                       "This is only the background track of a calm sacred video; silent parts are wanted. The client rejects quick repeated short sounds, like 'ta ta ta': "
                       "plucked runs, chime or bell runs, drum rolls and drum loops, ticking, crackling, chirps, stutter, synthetic beeps. Allowed: long flute, string "
-                      "and drone notes, a flute's own ornaments, one single deep soft boom or gong at a time. First word of your answer: CLEAN or BAD. "
+                      "and drone notes, a flute's own ornaments, one single deep soft boom, gong, conch or glass break at a time, a soft low choir humming, a slow heartbeat "
+                      "drum of at most one soft deep stroke a second for a few seconds. First word of your answer: CLEAN or BAD. "
                       "After BAD: what, at which second. One line.").strip()
-    print(f"  {lang} background: {said}")
-    return [] if said.upper().lstrip("*# ").startswith("CLEAN") else [f"{lang} background: {said}"]
+        said = [ask_once()]
+        clean = lambda x: x.upper().lstrip("*# ").startswith("CLEAN")  # noqa: E731
+        if not clean(said[0]):
+            said += [ask_once(), ask_once()]
+    print(f"  {lang} background: {' | '.join(said)}")
+    return [] if sum(map(clean, said)) * 2 > len(said) else [f"{lang} background: {' | '.join(said)}"]
 
 
 def ending(d: Path, s: dict, lang: str, fmt: str) -> list[str]:

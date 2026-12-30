@@ -13,7 +13,7 @@ STORIES_DIR = ROOT / "stories"
 SERIES_DIR = ROOT / "series"
 # an episode ("series": "<name>" in story.json) takes these from series/<name>/series.json unless it sets its own
 SERIES_KEYS = ("style", "tier", "languages", "formats", "fps", "accent", "voiceRate", "voicePitch", "voiceStyle",
-               "moralStyle", "musicVolume", "look", "endCard", "budgetUsd", "living", "batchImages", "voiceTake", "titleStyle", "endPad", "endFade")
+               "moralStyle", "musicVolume", "look", "endCard", "budgetUsd", "living", "batchImages", "voiceTake", "titleStyle", "titleFont", "endPad", "endFade")
 
 
 def _load_env_file(path: Path) -> None:

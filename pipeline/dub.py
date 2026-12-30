@@ -8,7 +8,7 @@ clip's speech (dynamic time warping of the sound, then a pitch-true stretch), li
   dub.py STORY [--lang te] [--only s04,s15]
 
 Works on scenes with "lines" and "dub": true (optional "lips": {"te": [0.5, 3.2]} = when the mouth is seen speaking;
-[[0.4, 1.0], [1.4, 2.6]] = phrase by phrase, when the clip's own sound misleads). Needs the raw take (run gen_voice.py first) and the clip.
+[[0.4, 1.0], [1.4, 2.6]] = phrase by phrase, when the clip's own sound misleads; "dubTail": 0.4 = a short scene end). Needs the raw take (run gen_voice.py first) and the clip.
 Writes audio/<lang>/<scene>.mp3 + .json, timed to the clip after its "clipFrom". Run it again after gen_voice.py.
 """
 from __future__ import annotations
@@ -210,7 +210,7 @@ def main() -> None:
     def one(job):
         sc, lang = job
         meta = d / "audio" / lang / f"{sc['id']}.json"
-        clip = next((p for p in (d / "clips" / sub / f"{sc['id']}_{lang}.mp4" for sub in ("raw", story_formats(s)[0])) if p.exists()), None)
+        clip = next((p for p in (d / "clips" / sub / f"{name}_{lang}.mp4" for name in (sc["id"], f"{sc['id']}_1") for sub in ("raw", story_formats(s)[0])) if p.exists()), None)
         if not meta.exists() or not clip:
             return f"{lang}/{sc['id']}: skipped (needs gen_voice.py and gen_clips.py first)"
         key = json.loads(meta.read_text(encoding="utf-8"))["key"]
@@ -220,6 +220,8 @@ def main() -> None:
         start = float(start.get(lang, 0) if isinstance(start, dict) else start) + RENDER_DELAY
         out = level(out[int(start * SR):])
         end = np.flatnonzero(np.abs(out) > .01)[-1] / SR
+        if sc.get("dubTail"):  # seconds kept after the last word; the scene lasts as long as this recording
+            out = out[:int((end + float(sc["dubTail"])) * SR)]
         with tempfile.TemporaryDirectory() as tmp:
             w = Path(tmp) / "o.wav"
             with wave.open(str(w), "wb") as h:

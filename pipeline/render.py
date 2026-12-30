@@ -125,6 +125,7 @@ def build(d: Path, s: dict, lang: str, fmt: str, captions: bool, music: str | No
           sync_langs: list[str] | None = None) -> tuple[dict, str]:
     """sync_langs: languages whose narration sets scene length. A single-language video uses only its
     own narration (tight sync); multi-audio uses all, so every track fits the same picture."""
+    titles.choose(s)
     fps = int(s.get("fps", 30))
     all_langs = sync_langs or [lang]
     acted = story_tier(s) in ("cinematic", "mixed")

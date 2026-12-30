@@ -14,6 +14,8 @@ Where the two disagree on look or story, this skill wins; on money, checks and c
 The look and the cast live in `series/vasistha-multiverse/series.json`. The scripts add them to every picture by
 themselves: never repeat the style or a cast description in an episode.
 
+**Before the first recording, song or picture: `references/divine-direction.md`** (how Rama and Vasistha sound, which music, dress and marks from the
+scriptures, sacred places). The viewer should feel spiritual awe, not watch a cartoon.
 **Before any video is sent: `references/qa-guardrails.md`** (letters, forehead marks, voices, ending). Read it before the first picture too.
 
 ## 1. Series bible
@@ -123,7 +125,7 @@ The cold open shows the strangest moment but never says that it is an illusion: 
 
 | Time | Picture | Sound |
 |---|---|---|
-| 0:48-0:53 | Metallic gold title card rises out of stardust: THE VASISTHA MULTIVERSE, below it fades in "Episode 1: The 5-Minute Lifetime - Coming Soon" (the current episode) | one deep soft gong, then the flute comes back |
+| 0:48-0:53 | Metallic gold title card rises out of stardust: THE VASISTHA MULTIVERSE, below it fades in "Episode 1: The 5-Minute Lifetime - Coming Soon" (the current episode) | one second of silence, one deep temple gong, a soft shankha, then the flute comes back |
 | 0:53-1:04 | The outro on the terrace (signature motif 3): Vasistha, then Rama's blessing | their voices over the quiet flute |
 
 Draw only the stardust; the title is the scene's `text`, drawn in metallic gold by `titles.py`.
@@ -158,10 +160,11 @@ The same in `story.json`. Cues never go into `narration`: everything there is re
 
 1. **Palettes first.** World A (baseline), e.g. torchlit gold, sandstone, deep crimson. World B (illusion), e.g. cold desaturated teal,
    ash-grey dust, stark shadows. Every `visual` names the colours and light of its world: the series style does not know them.
+   Two or three things from the list of sacred places in `divine-direction.md`, section 4, go into every `visual`.
    Pictures without people need the words `no people`, or strangers appear in them. Palaces and temples: "stepped stone temple
    towers, pillared halls, no onion domes, no minarets", or they look like the Taj Mahal.
 2. **Character reference** for each new lead (Lavana, Lila, Karkati ...) before any scene: **forehead mark first**, then outfit, face, hair, in
-   the episode's `characters`, plus `"mark"`. A new speaker also goes into `voices.json`. A lead who looks different in World B (older, ragged) gets a second entry,
+   the episode's `characters`, plus `"mark"`; dress and ornaments by the table in `divine-direction.md`, section 3. A new speaker also goes into `voices.json`. A lead who looks different in World B (older, ragged) gets a second entry,
    e.g. `lavana` and `lavana-exile`: same face words, other clothes.
 3. **Shot table:** `Shot and time | Script line | Keyframe image prompt | Video motion prompt | Transition`.
    Every picture shows what its line says.
@@ -179,6 +182,9 @@ camera". `"transition": "none"`, then World B as a hard cut. One shot does not h
 - About 9 drawn pictures a minute, each cut into two or three shots with `of` and `view`; a new shot every 3-5 seconds.
 - 9 clips in 5 minutes, 11 in 8, each with a line of at most 35 Telugu letters (longer lines cost about $1.20 more): cold open (12 s of the first 30 s move), Rama's question, Vasistha's answer, every Mandala
   Fracture, the twist, the ending. Never 90 seconds without a clip.
+- Rama's talking clip: `"dub": true` with `lines`, then `dub.py STORY --only <scene>` in both languages; the match must be 0.8 or more. His scene and the one before it
+  have `"transition": "none"` (a fade delays the voice against the lips) and `"dubTail": 0.3`, so the clip is never slowed. If the clip pauses where the
+  recording does not, put `[0.6s]` there in `narration` and the times of the moving mouth into `lips`.
 - Rama and Vasistha talk on camera only in those clips; `lines` clips are paid once per language. The hero of the tale and
   his people do not talk on camera: the narrator tells it.
 - Chapters: cold open and terrace, the other world (one or two), the break and the ending.
@@ -193,10 +199,12 @@ lamp, the stars, the next episode's place). His beard hides small lip errors; Ra
 
 - **Voice:** warm, resonant, human pace, `[0.5s]` to `[1s]` of breath before a big twist. Narrator `gemini:Algenib`.
   Rama is `gemini:Achird`, Vasistha `gemini:Orus` (the owner agreed on 2026-12-29); both are in `series.json` and never change.
-  `voices.json` locks voice, speed and pitch; `voice_lock.py STORY --fix` corrects a line that drifted.
+  `voices.json` locks voice, speed and pitch; `voice_lock.py STORY --fix` corrects a line that drifted. How to
+  write their lines: `divine-direction.md`, section 1. No echo, no new voices (owner, 2026-12-30: "existing voices are good").
 - **Background: clean and calm.** The owner about the first trailer: "that crap background noise, ta ta ta". Never in this series: plucked runs, chimes,
-  shimmer, tanpura or veena plucks, damaru or drum loops, drum hits on cuts, glass, crackle, splashes, chirps, beeps, sounds made from maths as music.
-- **Music:** real, original music with long notes only (bansuri, bowed strings, soft drone), one mood per part of the story. Never an anime soundtrack.
+  shimmer, tanpura plucks, quick veena or sitar, drum rolls and loops, drum hits on cuts, crackle, splashes, chirps, beeps, sounds made from maths as music.
+- **Music:** real, original music with long notes only (bansuri, esraj, sarangi, bowed strings, tanpura hum), one mood per part of the story: the table of
+  moments is in `divine-direction.md`, section 2. Never an anime soundtrack.
   Three songs are bought already and free for every episode, in `stories/vasistha-trailer/music/`; use only their clean parts:
 
   | File | Clean part | Mood |
@@ -205,10 +213,20 @@ lamp, the stars, the next episode's place). His beard hides small lip errors; Ra
   | `b.mp3` | 4-32 s and 50-78 s | low dark strings: the other world, danger |
   | `a.mp3` | none, a guitar is plucked all the time | do not use |
 
-  A long episode needs more: write the cue like the ones in `make_music.py` (about $0.08 a song, in the quote), then listen to each part before using it.
-- **Level:** 19 dB below the voice while somebody speaks, 9 dB below in pauses, gliding, never jumping. Real silence around the twist.
-- **Effects:** at most one soft sound for a big moment: the mandala (a breath of wind, one deep note), the title (one soft gong). Nothing else.
-- Copy `stories/vasistha-trailer/make_sound.py`: it does all of this from the finished scene lengths (`render.py STORY --props-only` first) and writes one
+  Bought for episode 1, in `stories/five-minute-life/music/`, free for every later episode as well:
+
+  | File | Clean part | Mood |
+  |---|---|---|
+  | `darbari.mp3` | 98-119 s (a voice sings in 0-47 s) | bowed esraj, night, the royal court |
+  | `shivaranjani.mp3` | 20-45 s (a voice at 98 s) | grief, hunger, loss |
+  | `reveal.mp3` | 24-61 s, swells at 30 s (a guitar at 62 s) | gong, conch, strings: the great truth |
+  | `life.mp3` | 0-118 s | warm flute: family, love, years passing |
+
+  A long episode may need more: write the cue like the ones in `make_music.py` (about $0.08 a song, in the quote), then listen to each part before using it.
+- **Level:** 20 dB below the voice while somebody speaks, 10 dB below at crossings and the title, gliding, never jumping. Real silence around the twist.
+- **Effects:** only for a big moment, each sound once: the mandala (a breath of wind, one clean glass break, one deep note), the title or divine reveal
+  (1.0 second of silence, one temple gong, a deep shankha). The only drum is a slow damaru heartbeat before a crossing, at most one soft stroke a second.
+- Copy `stories/vasistha-trailer/make_sound.py`, set `UNDER, ALONE = -20, -10`: it does the rest from the finished scene lengths (`render.py STORY --props-only` first) and writes one
   `sfx_<lang>.wav` per language: `render.py STORY --lang te --music STORY/sfx_te.wav`. `qa.py` listens to it and refuses quick repeated sounds.
 
 - **Subtitles:** only Shorts of this series have them, not the landscape episodes: `make_video.py STORY --captions`, or `render.py STORY --captions`.
@@ -227,7 +245,7 @@ lamp, the stars, the next episode's place). His beard hides small lip errors; Ra
 
 1. The faces and voices of Rama and Vasistha are done and approved; every episode uses them for free. A new lead: draw the sheet first and look
    at it. King Lavana and Queen Lila exist already: copy them from `stories/vasistha-trailer/characters/`.
-2. Script and shot table, `validate.py`, `cost.py`, price in one line. Then the steps and checks of `long-workflow.md`
+2. Script and shot table, the list in `divine-direction.md`, section 5, `validate.py`, `cost.py`, price in one line. Then the steps and checks of `long-workflow.md`
    and `landscape-workflow.md`.
 3. Price in Telugu and Hindi, tested with `cost.py`: 5 minutes 6 to 8 US dollars, 8 minutes 8 to 10 (the higher number has the redone
    pictures, clips and music in it). `budgetUsd` in `series.json` is still the $3.50 of a Short, so

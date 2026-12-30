@@ -1,6 +1,6 @@
 {
   "name": "vasistha-multiverse",
-  "style": "High-budget 2D painted anime cinema look, clearly drawn and never photorealistic: crisp fine thin linework instead of heavy black outlines, cel-shaded faces with soft gradient shadows and large expressive eyes, richly hand-painted backgrounds with visible brushwork and glowing light, dramatic volumetric lighting, rich atmospheric depth, subtle animation-film grain, original character designs, ancient India, no modern clothing or objects, no extra limbs",
+  "style": "High-budget 2D painted anime cinema look, clearly drawn and never photorealistic: crisp fine thin linework instead of heavy black outlines, cel-shaded faces with soft gradient shadows and large expressive eyes, richly hand-painted backgrounds with visible brushwork and glowing light, dramatic volumetric lighting, rich atmospheric depth, subtle animation-film grain, original character designs, ancient India with authentic temple architecture and traditional draped clothing, sacred Vedic atmosphere, fine dust motes floating in the light, no modern clothing or objects, no European armour, no fantasy leather straps, no neon or science-fiction glow, no extra limbs",
   "tier": "mixed",
   "languages": [
     "te",
@@ -33,7 +33,7 @@
   "characters": [
     {
       "id": "rama",
-      "description": "Young Prince Rama, luminous sky-blue skin, on his forehead a tall U-shaped tilak of two white upright lines meeting in a V between the brows, a red teardrop inside it and a tiny gold dot below; a teenage boy of 16, youthful soft oval face with smooth cheeks and a slender neck, lean slim athletic build, blue skin on face, chest, arms, hands and feet, expressive dark brown eyes, wavy shoulder-length black hair tied partly back with a simple gold band, clean-shaven, minimalist cream and muted-gold dhoti and angavastram, simple rudraksha bracelet on the right wrist, no crown, calm divine presence, contemplative and questioning",
+      "description": "Young Prince Rama, luminous sky-blue skin, on his forehead a tall U-shaped tilak of two white upright lines meeting in a V between the brows, a red teardrop inside it and a tiny gold dot below; a teenage boy of 16, youthful soft oval face with smooth cheeks and a slender neck, lean slim athletic build, blue skin on face, chest, arms, hands and feet, expressive dark brown eyes, wavy shoulder-length black hair tied partly back with a simple gold band, clean-shaven, minimalist cream and muted-gold dhoti and angavastram, simple rudraksha bracelet on the right wrist, no crown, calm divine presence, noble upright posture, compassionate eyes, soft natural golden rim light around head and shoulders, contemplative and questioning",
       "voice": "gemini:Achird",
       "voiceStyle": "a prince of sixteen, clear sincere young male voice, thoughtful and curious, natural everyday speech",
       "mark": "sky-blue skin and a U-shaped white tilak with a red teardrop inside and a tiny gold dot below"

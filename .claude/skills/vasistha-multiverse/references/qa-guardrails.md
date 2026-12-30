@@ -12,7 +12,8 @@ After it, still look at the `check.py frames` sheets yourself: every face, every
 ## 1. Letters
 
 - Never ffmpeg `drawtext`: it breaks joined Telugu, Hindi and Tamil letters. Words on screen are transparent pictures from
-  `pipeline/titles.py` (Noto Serif, Pillow with raqm). `"titleStyle": "gold"` in `series.json` switches this on.
+  `pipeline/titles.py` (Pillow with raqm). `"titleStyle": "gold"` in `series.json` switches this on.
+  The owner asked for **Noto Sans** Telugu and Devanagari in the episodes (2026-12-30): `"titleFont": "sans"` in `story.json`. The trailer has Noto Serif.
 - The rounded Baloo font hides the small stroke of ష, so it is read as ప. Never use it for words on screen in this series.
 - Look: metallic gold serif, dark drop shadow, soft outer glow. Never flat yellow or white block letters, thumbnails included.
 - Read these letters twice: ష / ప, శ / స, joined letters. Right: `ఐదు నిమిషాల జీవితం`, `లైక్ · షేర్ · సబ్‌స్క్రైబ్`, `వసిష్ఠ`.
@@ -27,7 +28,8 @@ Every royal, sage, queen and deity has the right mark in **every shot**: picture
 |---|---|
 | Rama | sky-blue skin everywhere (face, neck, ears, chest, arms, hands, feet); U-shaped white tilak that meets in a V between the brows, red teardrop inside, tiny gold dot below. Eyes stay dark brown with white around them. |
 | Vasistha | three horizontal white vibhuti lines. **No red bottu**: the owner took it off ("only rama i said"). |
-| Kings and queens (Lavana, Lila) | royal kumkum-chandan tilak, or a red bottu |
+| Other rishis | horizontal vibhuti lines with a small chandan-kumkum dot |
+| Kings, warriors, queens, goddesses | bold royal kumkum-chandan tilak, or a red bottu (Lavana, Lila) |
 
 - The mark stands in the first 25 words of the character's `description` and in its `"mark"`: `gen_images.py` puts `mark` in front of every picture prompt.
 - Look at all pictures of Rama and Vasistha **before** the clips are paid: a clip repeats the mistakes of its picture.
@@ -54,7 +56,7 @@ Every royal, sage, queen and deity has the right mark in **every shot**: picture
 
 - Soft fades between scenes. A hard cut only after the Mandala Fracture and where a shock is wanted.
 - **No quick "ta ta ta" sounds in the background** (owner, 2026-12-29): no plucked runs, chimes, drum loops, crackle or beeps. Only long flute and string
-  notes, quiet under speech. `qa.py` listens to the background alone and prints CLEAN or BAD. How to build it: `SKILL.md`, section 4.
+  notes, quiet under speech; gong, shankha or glass break once at a big moment, a damaru only as a slow heartbeat. `qa.py` listens to the background alone and prints CLEAN or BAD. How to build it: `SKILL.md`, section 4.
 - **Rama never winks:** look at both eyes in every talking clip, frame by frame. Both close together, or none.
 
 The owner's text broke off inside section 4, so section 6 is written from its title line only. If the rest arrives, add it here.

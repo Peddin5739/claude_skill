@@ -53,7 +53,7 @@ The rules in `SKILL.md` section 4 (clean, calm, nothing quick) stand above every
 | Divine reveal, title card | **1.0 second of complete silence**, one heavy temple gong, then a deep shankha and low brass swell | `reveal.mp3`: gong, conch, strings |
 
 These songs are bought and free for every episode: `darbari.mp3`, `shivaranjani.mp3` and `reveal.mp3` in `stories/five-minute-life/music/`, plus
-`life.mp3` for family and passing years. Their clean parts are listed in `SKILL.md`, section 4. For another song (about $0.08, into the episode's quote)
+`life.mp3` for family and passing years. Their clean parts are listed in `SKILL.md`, section 4. For another song (`lyria-4`, $0.10, into the episode's quote)
 write the cue like those in `make_music.py`: instrument, raga, "tanpura hum in C", long notes, then its `CLEAN` sentence; where a gong or choir is
 wanted, take "no bells" and "no voices" out of that sentence. Listen to it from start to end and note its clean parts in `SKILL.md`.
 

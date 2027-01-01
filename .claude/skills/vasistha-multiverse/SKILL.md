@@ -222,7 +222,7 @@ lamp, the stars, the next episode's place). His beard hides small lip errors; Ra
   | `reveal.mp3` | 24-61 s, swells at 30 s (a guitar at 62 s) | gong, conch, strings: the great truth |
   | `life.mp3` | 0-118 s | warm flute: family, love, years passing |
 
-  A long episode may need more: write the cue like the ones in `make_music.py` (about $0.08 a song, in the quote), then listen to each part before using it.
+  A long episode may need more: write the cue like the ones in `make_music.py` (`lyria-4`, $0.10 a song, in the quote), then listen to each part before using it.
 - **Level:** 20 dB below the voice while somebody speaks, 10 dB below at crossings and the title, gliding, never jumping. Real silence around the twist.
 - **Effects:** only for a big moment, each sound once: the mandala (a breath of wind, one clean glass break, one deep note), the title or divine reveal
   (1.0 second of silence, one temple gong, a deep shankha). The only drum is a slow damaru heartbeat before a crossing, at most one soft stroke a second.

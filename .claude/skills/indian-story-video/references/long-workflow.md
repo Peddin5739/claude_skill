@@ -11,7 +11,7 @@ A 20 minute comedy full of talking faces is another thing: nearly every second m
 | Pictures | 180, half price as a batch | $4.50 |
 | Moving clips | 150 s at $0.07 | $10.50 |
 | Voice | about 170 lines | $0.60 per language |
-| Music | 5-6 full songs (`lyria-3.5`) | $0.50 |
+| Music | 5-6 full songs (`pipeline/music.py`, `lyria-4`) | $0.60 |
 
 Hindi on top costs only its voice while nobody talks on camera; `lines` clips are paid once per language.
 The risk is known: "like watching audio when photos are moving" (Pelli Ayyaka Scam). Everything below is there to prevent it.

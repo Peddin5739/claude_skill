@@ -28,6 +28,7 @@ This repo produces animated Indian story videos (fables, mythology, life lessons
   and check the finished video with `pipeline/check.py frames` (every half second, free) before sending it.
 - A series with recurring characters: follow `.claude/skills/indian-story-video/references/series.md`.
 - Run `pipeline/cost.py` and quote the price before any paid step.
+- New background music always comes from `lyria-4` through `pipeline/music.py` ($0.10 a song, owner's choice). No other music model.
 - Stylized 3D animation, never photorealistic. Tier `mixed`.
 - Shorts: follow `.claude/skills/indian-story-video/references/shorts-workflow.md` step by step.
 - Commit code, rules and config only. Do not commit stories or videos unless asked.

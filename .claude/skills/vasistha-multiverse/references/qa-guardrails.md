@@ -57,6 +57,7 @@ Every royal, sage, queen and deity has the right mark in **every shot**: picture
 - Soft fades between scenes. A hard cut only after the Mandala Fracture and where a shock is wanted.
 - **No quick "ta ta ta" sounds in the background** (owner, 2026-12-29): no plucked runs, chimes, drum loops, crackle or beeps. Only long flute and string
   notes, quiet under speech; gong, shankha or glass break once at a big moment, a damaru only as a slow heartbeat. `qa.py` listens to the background alone and prints CLEAN or BAD. How to build it: `SKILL.md`, section 4.
+  A battle for which the owner's script asks for war drums: `"warDrums": ["first scene", "last scene"]` in `story.json`. `qa.py` then judges everything except those scenes and says so.
 - **Rama never winks:** look at both eyes in every talking clip, frame by frame. Both close together, or none.
 
 The owner's text broke off inside section 4, so section 6 is written from its title line only. If the rest arrives, add it here.

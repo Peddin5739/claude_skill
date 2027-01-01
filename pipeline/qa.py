@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import io
+import json
 import subprocess
 import tempfile
 import wave
@@ -96,6 +97,17 @@ def marks(d: Path, s: dict, fmt: str, ask: bool) -> list[str]:
     return bad
 
 
+def span(d: Path, s: dict, lang: str, first: str, last: str) -> tuple[float, float]:
+    """Seconds in the finished video from the start of one scene to the end of another."""
+    p = json.loads((d / "build" / f"{d.name}_{lang}_landscape.props.json").read_text(encoding="utf-8"))
+    t, at, end = 0.0, {}, {}
+    for sc in p["scenes"]:
+        at[sc["id"]] = t
+        t += (sc["durationInFrames"] - sc["transitionFrames"]) / p["fps"]
+        end[sc["id"]] = t
+    return at[first], end[last]
+
+
 def sound(d: Path, s: dict, lang: str, ask: bool) -> list[str]:
     """Listens to the background alone, louder than in the video: sfx_<lang>.wav, or the story's "music".
     One BAD can be a false alarm: then it listens twice more, two of three count."""
@@ -103,9 +115,14 @@ def sound(d: Path, s: dict, lang: str, ask: bool) -> list[str]:
     f = next((x for x in (d / f"sfx_{lang}.wav", d / str(s.get("music") or "-").replace("{lang}", lang)) if x.is_file()), None)
     if not ask or not f:
         return []
+    quiet, war = "", s.get("warDrums")  # a battle the owner's script asks for: ["first scene", "last scene"] is not judged, the rest is
+    if war:
+        a, z = span(d, s, lang, *war)
+        quiet = f",volume=0:enable='between(t,{a:.2f},{z:.2f})'"
+        print(f"  {lang} background: war drums wanted at {a:.0f}-{z:.0f} s, not judged there")
     with tempfile.TemporaryDirectory() as t:
         m = Path(t) / "a.mp3"
-        subprocess.run([*ffmpeg_cmd(), "-y", "-v", "error", "-i", str(f), "-af", "volume=10dB", "-ac", "2", "-b:a", "128k", str(m)], cwd=ENGINE_DIR, check=True)
+        subprocess.run([*ffmpeg_cmd(), "-y", "-v", "error", "-i", str(f), "-af", "volume=10dB" + quiet, "-ac", "2", "-b:a", "128k", str(m)], cwd=ENGINE_DIR, check=True)
         ask_once = lambda: listen(m.read_bytes(), "audio/mpeg",  # noqa: E731
                       "This is only the background track of a calm sacred video; silent parts are wanted. The client rejects quick repeated short sounds, like 'ta ta ta': "
                       "plucked runs, chime or bell runs, drum rolls and drum loops, ticking, crackling, chirps, stutter, synthetic beeps. Allowed: long flute, string "

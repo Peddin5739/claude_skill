@@ -105,7 +105,7 @@ def main() -> None:
     whole = pics_usd + sec_all * clip_usd + voice_usd
     print(f"{'Chapter ' + a.chapter if a.chapter else 'Whole story'} ${whole:.2f}   still to pay ${pics_todo_usd + sec_todo * clip_usd:.2f} + voices"
           + (f"   budget ${budget:.2f}" if budget else ""))
-    print(f"With {REDO:.0%} for redone pictures and clips: ${whole + (pics_usd + sec_all * clip_usd) * REDO:.2f} (music and checks: about $0.50 more)")
+    print(f"With {REDO:.0%} for redone pictures and clips: ${whole + (pics_usd + sec_all * clip_usd) * REDO:.2f} (music at $0.10 a song and checks: about $0.50 to $0.80 more)")
     days = max(math.ceil(len(todo) / DAY["clips"]), math.ceil(n_rec / DAY["voice recordings"]))
     if days > 1:
         print(f"Needs {days} days: Google allows {DAY['clips']} clips and {DAY['voice recordings']} voice recordings a day")

@@ -61,7 +61,7 @@ broke it in the middle and in the accident part. The owner saw it at once, and t
 
 ## 4. Sound
 
-- Film music cues (`lyria-3-clip-preview`, about $0.04 each) plus effects from `sfx_kit.Bed` and real sounds from the clips. One file per
+- Film music from `pipeline/music.py` (`lyria-4`, $0.10 a song of 45 seconds to 5 minutes, so one song can carry several scenes) plus effects from `sfx_kit.Bed` and real sounds from the clips. One file per
   language, because scene lengths differ: `render.py STORY --lang te --music STORY/sfx_te.wav`.
 - The music steps back while somebody speaks. Half a second of silence after a deadpan line makes the joke.
 - Changed a scene length, `cutAt` or a voice? Build the sound files again before rendering.
